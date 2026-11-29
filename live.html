@@ -7,21 +7,27 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/fix-webm-duration@1.0.6/fix-webm-duration.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="plan-guard.js"></script>
 
   <style>
     :root { --bg-dark:#070b12; --card-bg:#111827; --panel-bg:#0b1220; --border-color:#1f2937; --primary:#38bdf8; --accent:#f59e0b; --danger:#ef4444; --success:#10b981; --text:#f8fafc; --text-muted:#94a3b8; }
     * { margin:0; padding:0; box-sizing:border-box; font-family:'Cairo',sans-serif; -webkit-tap-highlight-color:transparent; }
-    body { background-color:var(--bg-dark); color:var(--text); padding:12px; min-height:100vh; overflow-x:hidden; }
+    html, body { max-width:100%; overflow-x:hidden; background-color:var(--bg-dark); color:var(--text); min-height:100vh; }
+    body { padding:12px; }
     .main-wrapper { max-width:1440px; margin:auto; display:flex; flex-direction:column; gap:12px; }
 
     .top-nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:var(--card-bg); padding:12px 18px; border-radius:12px; border:1px solid var(--border-color); }
-    .brand-title { font-size:1.15rem; font-weight:800; color:#f87171; display:flex; align-items:center; gap:10px; }
-    .nav-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .brand-title { font-size:1.12rem; font-weight:800; color:#f87171; display:flex; align-items:center; gap:9px; }
+    .nav-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
     .autosave-badge { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:#4ade80; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.3); padding:5px 12px; border-radius:20px; }
     .autosave-badge.saving { color:var(--accent); background:rgba(245,158,11,0.12); border-color:rgba(245,158,11,0.35); }
-    .btn-top { background:#1f2937; color:var(--primary); border:1px solid var(--primary); padding:6px 15px; border-radius:7px; cursor:pointer; font-weight:800; text-decoration:none; display:inline-flex; align-items:center; gap:7px; font-size:13px; transition:0.2s; }
+    .btn-top { background:#1f2937; color:var(--primary); border:1px solid var(--primary); padding:6px 14px; border-radius:7px; cursor:pointer; font-weight:800; text-decoration:none; display:inline-flex; align-items:center; gap:6px; font-size:12.5px; transition:0.2s; }
     .btn-top:hover { background:var(--primary); color:#070b12; }
+    .btn-qr-sync { background:linear-gradient(135deg,#059669,#10b981); color:#fff; border:1px solid #34d399; padding:6px 14px; border-radius:7px; cursor:pointer; font-weight:800; display:inline-flex; align-items:center; gap:7px; font-size:12.5px; transition:0.2s; }
+    .btn-qr-sync:hover { filter:brightness(1.1); }
+    .qr-peer-count { background:#070b12; color:#4ade80; padding:1px 7px; border-radius:999px; font-size:11px; font-weight:900; display:none; }
 
     .scoreboard-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:var(--card-bg); border:1px solid var(--border-color); border-radius:10px; padding:10px 16px; }
     .score-team-box { display:flex; align-items:center; gap:8px; flex:1; min-width:180px; }
@@ -50,7 +56,6 @@
     .live-rec-indicator { position:absolute; top:12px; right:12px; background:rgba(220,38,38,0.9); color:#fff; padding:4px 12px; border-radius:20px; font-size:12px; font-weight:800; display:none; align-items:center; gap:6px; z-index:5; animation:pulseRed 1.4s infinite; }
     .wakelock-pill { position:absolute; top:12px; left:12px; background:rgba(15,23,42,0.85); border:1px solid rgba(16,185,129,0.5); color:#4ade80; padding:3px 10px; border-radius:16px; font-size:11px; font-weight:700; display:none; align-items:center; gap:5px; z-index:5; }
 
-    /* شريط التحكم العائم داخل شاشة الكاميرا لوضع التصوير بالعرض */
     .cam-hud-bar { display:none; position:absolute; top:8px; left:8px; right:8px; z-index:12; justify-content:space-between; align-items:center; gap:6px; pointer-events:none; }
     .cam-hud-group { display:flex; align-items:center; gap:6px; pointer-events:auto; flex-wrap:wrap; }
     .hud-btn { background:rgba(7,11,18,0.78); backdrop-filter:blur(4px); color:#fff; border:1px solid rgba(255,255,255,0.28); padding:5px 10px; border-radius:20px; font-size:11.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:5px; }
@@ -65,6 +70,7 @@
     .btn-record-main:hover { background:#dc2626; }
     .btn-record-main.recording { background:#b91c1c; animation:pulseRed 1.5s infinite; }
     @keyframes pulseRed { 0% { box-shadow:0 0 0 0 rgba(239,68,68,0.7); } 50% { box-shadow:0 0 0 10px rgba(239,68,68,0); } 100% { box-shadow:0 0 0 0 rgba(239,68,68,0); } }
+    @keyframes pulseGreen { 0% { box-shadow:0 0 0 0 rgba(16,185,129,0.7); } 50% { box-shadow:0 0 0 10px rgba(16,185,129,0); } 100% { box-shadow:0 0 0 0 rgba(16,185,129,0); } }
 
     .live-actions-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:9px; }
     .btn-live-action { background:linear-gradient(135deg,#1e293b,#0f172a); border:1.5px solid var(--border-color); color:#fff; padding:13px 10px; border-radius:10px; font-size:13px; font-weight:800; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; transition:0.2s; box-shadow:0 4px 12px rgba(0,0,0,0.35); }
@@ -87,6 +93,59 @@
     .btn-del { background:#991b1b; color:#fff; padding:5px 9px; border-radius:6px; font-size:12px; border:none; cursor:pointer; }
     .status-badge { color:var(--accent); font-weight:700; font-size:12px; }
 
+    /* نافذة الـ QR Code */
+    .qr-box-wrap { background:#fff; padding:14px; border-radius:14px; display:inline-flex; justify-content:center; align-items:center; margin:12px auto; min-width:218px; min-height:218px; box-shadow:0 8px 28px rgba(0,0,0,0.5); }
+    .qr-status-pill { display:inline-flex; align-items:center; gap:7px; padding:5px 14px; border-radius:999px; font-size:12px; font-weight:800; background:rgba(16,185,129,0.14); border:1px solid rgba(16,185,129,0.45); color:#4ade80; margin-bottom:8px; }
+    .qr-link-box { display:flex; gap:6px; margin-top:10px; }
+    .qr-link-box input { flex:1; background:#070b12; color:#94a3b8; border:1px solid #334155; border-radius:7px; padding:7px 10px; font-size:11.5px; direction:ltr; outline:none; }
+
+    /* ============================================================
+       واجهة جهاز الدكة (المستقبِل عبر QR — لقطات مصنّفة فقط بدون بث)
+       ============================================================ */
+    #receiverAppUI { display:none; max-width:1100px; margin:auto; flex-direction:column; gap:12px; }
+    .bench-nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:var(--card-bg); padding:12px 16px; border-radius:12px; border:1px solid var(--border-color); }
+    .bench-status { display:inline-flex; align-items:center; gap:7px; padding:5px 12px; border-radius:999px; font-size:12px; font-weight:800; }
+    .bench-status.connecting { background:rgba(245,158,11,0.16); color:#fde68a; border:1px solid rgba(245,158,11,0.45); }
+    .bench-status.connected { background:rgba(16,185,129,0.16); color:#4ade80; border:1px solid rgba(16,185,129,0.45); }
+    .bench-status.disconnected { background:rgba(239,68,68,0.16); color:#fca5a5; border:1px solid rgba(239,68,68,0.45); }
+
+    .btn-mute-toggle { background:#1f2937; color:#38bdf8; border:1px solid rgba(56,189,248,0.5); padding:6px 13px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+    .btn-mute-toggle.muted { color:#fca5a5; border-color:rgba(239,68,68,0.5); }
+
+    .bench-score-banner { display:flex; justify-content:center; align-items:center; gap:14px; flex-wrap:wrap; background:linear-gradient(135deg,#0f172a,#111827); border:1px solid rgba(56,189,248,0.28); border-radius:12px; padding:12px 16px; text-align:center; }
+    .bench-team-name { font-size:16px; font-weight:900; color:#f8fafc; }
+    .bench-score-pill { background:#070b12; border:1px solid var(--accent); color:var(--accent); padding:4px 16px; border-radius:10px; font-size:20px; font-weight:900; direction:ltr; }
+    .bench-half-tag { font-size:12px; font-weight:800; color:var(--primary); background:rgba(56,189,248,0.14); padding:3px 10px; border-radius:20px; }
+
+    .bench-transfer-bar { display:none; flex-direction:column; gap:6px; background:rgba(16,185,129,0.12); border:1px solid var(--success); border-radius:10px; padding:10px 14px; }
+    .bench-prog-track { width:100%; height:7px; background:#1f2937; border-radius:999px; overflow:hidden; }
+    .bench-prog-fill { height:100%; width:0%; background:linear-gradient(90deg,#10b981,#38bdf8); transition:width 0.12s; }
+
+    .bench-cat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; }
+    .bench-cat-card { position:relative; background:linear-gradient(135deg,#1e293b,#0f172a); border:1.5px solid #334155; border-radius:12px; padding:14px 10px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; transition:0.2s; color:#fff; }
+    .bench-cat-card:hover { transform:translateY(-2px); border-color:var(--primary); }
+    .bench-cat-card.selected { border-color:var(--primary); background:linear-gradient(135deg,#0c4a6e,#0f172a); box-shadow:0 0 18px rgba(56,189,248,0.35); }
+    .bench-cat-card.has-new { animation:pulseGreen 1.8s infinite; border-color:#10b981; }
+    .bench-cat-card i { font-size:20px; }
+    .bench-cat-title { font-size:13px; font-weight:800; }
+    .bench-cat-count { font-size:11.5px; font-weight:800; color:#cbd5e1; background:#070b12; padding:2px 10px; border-radius:999px; border:1px solid #334155; }
+    .bench-new-badge { position:absolute; top:7px; left:7px; background:#ef4444; color:#fff; font-size:10.5px; font-weight:900; padding:1px 7px; border-radius:999px; }
+
+    .bench-player-box { display:none; background:var(--card-bg); border:1.5px solid var(--primary); border-radius:12px; padding:12px; flex-direction:column; gap:10px; }
+    .bench-player-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+    #benchVideoPlayer { width:100%; max-height:54vh; background:#000; border-radius:9px; }
+
+    .bench-clips-section { background:var(--card-bg); border:1px solid var(--border-color); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:10px; }
+    .bench-clips-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:1px solid var(--border-color); padding-bottom:8px; }
+    .bench-clips-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(265px,1fr)); gap:10px; }
+    .bench-clip-card { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:11px; display:flex; flex-direction:column; gap:8px; transition:0.2s; }
+    .bench-clip-card.playing { border-color:var(--primary); box-shadow:0 0 14px rgba(56,189,248,0.28); }
+    .bench-clip-top { display:flex; justify-content:space-between; align-items:center; gap:6px; }
+    .bench-clip-tag { font-size:13px; font-weight:800; color:var(--primary); }
+    .bench-clip-meta { font-size:11.5px; color:var(--text-muted); font-weight:700; }
+    .bench-clip-actions { display:flex; gap:7px; }
+    .bench-clip-actions button { flex:1; justify-content:center; padding:8px; font-size:12.5px; }
+
     .modal-overlay { display:none; position:fixed; inset:0; background:rgba(2,6,23,0.88); backdrop-filter:blur(5px); z-index:9999; justify-content:center; align-items:center; padding:16px; }
     .modal-card { background:#111827; border:1px solid rgba(56,189,248,0.5); border-radius:16px; padding:22px; width:100%; max-width:450px; text-align:center; box-shadow:0 20px 55px rgba(0,0,0,0.85); }
     .modal-card.preview-wide { max-width:780px; }
@@ -105,12 +164,10 @@
       .record-timer { font-size:21px; }
       .live-actions-grid { grid-template-columns:repeat(2,1fr); }
       .btn-live-action { padding:11px 6px; font-size:12px; }
+      .bench-cat-grid { grid-template-columns:repeat(2,1fr); gap:8px; }
+      .bench-clips-list { grid-template-columns:1fr; }
     }
 
-    /* ============================================================
-       وضع المصوّر اليدوي أو التصوير بالعرض على الموبايل (Landscape)
-       الكاميرا فوق + الـ 8 زراير تحتها فوراً في نفس الشاشة بدون سكرول
-       ============================================================ */
     body.cameraman-mode { padding:4px; background:#000; }
     body.cameraman-mode .top-nav,
     body.cameraman-mode .scoreboard-bar,
@@ -126,7 +183,6 @@
     body.cameraman-mode .btn-live-action { flex-direction:row; padding:8px 6px; font-size:11.5px; border-radius:8px; min-height:40px; gap:5px; }
     body.cameraman-mode .btn-live-action i { font-size:14px; }
 
-    /* التفعيل التلقائي عند لف التليفون بالعرض أثناء تشغيل الكاميرا (مع إمكانية إظهار القوائم) */
     @media (orientation:landscape) and (max-height:560px) {
       body.cam-active:not(.show-full-ui) { padding:4px; background:#000; }
       body.cam-active:not(.show-full-ui) .top-nav,
@@ -143,8 +199,6 @@
       body.cam-active:not(.show-full-ui) .btn-live-action { flex-direction:row; padding:7px 4px; font-size:11px; border-radius:8px; min-height:38px; gap:4px; }
       body.cam-active:not(.show-full-ui) .btn-live-action i { font-size:13px; }
       body.cam-active:not(.show-full-ui) .toast-msg { bottom:100px; }
-
-      /* حتى قبل فتح الكاميرا: تنسيق مدمج في العرض يسهّل الوصول للكاميرا والزراير */
       body:not(.cam-active) .video-container { height:56dvh; min-height:170px; }
       body:not(.cam-active) .live-actions-grid { grid-template-columns:repeat(4, 1fr); gap:6px; }
       body:not(.cam-active) .btn-live-action { flex-direction:row; padding:8px 5px; font-size:11.5px; gap:5px; }
@@ -165,7 +219,10 @@
 <body>
 
   <script>
+    const URL_ROOM_ID = new URLSearchParams(window.location.search).get('room');
+    const IS_RECEIVER_MODE = !!URL_ROOM_ID;
     (function checkSession() {
+      if (IS_RECEIVER_MODE) return;
       try {
         const u = JSON.parse(localStorage.getItem('ziada_active_user') || 'null');
         if (!u || !u.uid) { window.location.href = 'index.html'; return; }
@@ -178,6 +235,7 @@
     })();
   </script>
 
+  <!-- نافذة استرجاع جلسة سابقة -->
   <div class="modal-overlay" id="recoveryModal">
     <div class="modal-card">
       <h3><i class="fa-solid fa-clock-rotate-left"></i> تم العثور على جلسة لايف محفوظة</h3>
@@ -190,6 +248,7 @@
     </div>
   </div>
 
+  <!-- نافذة معاينة اللقطة -->
   <div class="modal-overlay" id="clipPreviewModal" onclick="if(event.target === this) closeClipPreview()">
     <div class="modal-card preview-wide">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -200,12 +259,36 @@
     </div>
   </div>
 
+  <!-- نافذة ربط الأجهزة عبر QR Code -->
+  <div class="modal-overlay" id="qrSyncModal" onclick="if(event.target === this) closeQrModal()">
+    <div class="modal-card">
+      <h3><i class="fa-solid fa-qrcode"></i> ربط أجهزة الدكة الفوري (QR Sync)</h3>
+      <div class="qr-status-pill" id="qrRoomStatus"><i class="fa-solid fa-circle-notch fa-spin"></i> جاري إنشاء غرفة الربط...</div>
+      <p style="color:#cbd5e1; font-size:12.5px; line-height:1.7;">امسح الكود بكاميرا موبايل أو تابلت المدير الفني. ستصل إليه <b>اللقطات المقطوعة فقط</b> مصنفة حسب الحالة فوراً مع إمكانية التشغيل والتحميل.</p>
+      <div class="qr-box-wrap" id="qrCodeBox"></div>
+      <div style="font-size:12.5px; font-weight:800; color:#38bdf8; margin-bottom:4px;">الأجهزة المتصلة الآن: <span id="qrModalPeerCount" style="color:#4ade80; font-size:16px;">0</span></div>
+      <div class="qr-link-box">
+        <input type="text" id="qrShareUrlInput" readonly>
+        <button class="btn-preview" onclick="copyQrRoomLink()"><i class="fa-solid fa-copy"></i> نسخ</button>
+      </div>
+      <div class="modal-btns" style="margin-top:14px;">
+        <button class="btn-resume" onclick="closeQrModal()"><i class="fa-solid fa-check"></i> استمرار في الخلفية</button>
+        <button class="btn-fresh" style="background:#991b1b;" onclick="stopQrRoom()"><i class="fa-solid fa-power-off"></i> إنهاء الربط</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast-msg" id="toastMsg"></div>
 
-  <div class="main-wrapper">
+  <!-- ==================== واجهة المحلل (الجهاز الرئيسي - Host) ==================== -->
+  <div class="main-wrapper" id="hostAppUI">
     <header class="top-nav">
       <div class="brand-title"><i class="fa-solid fa-satellite-dish"></i><span>Ziada Analysis | نظام بث وتحليل اللايف الفوري (Pro)</span></div>
       <div class="nav-actions">
+        <button class="btn-qr-sync" id="btnOpenQrSync" onclick="openQrSyncRoom()">
+          <i class="fa-solid fa-qrcode"></i> <span>ربط الدكة (QR)</span>
+          <span class="qr-peer-count" id="navPeerCount">0</span>
+        </button>
         <span class="autosave-badge" id="autosaveBadge"><i class="fa-solid fa-cloud-check"></i> محفوظ تلقائياً</span>
         <a href="index.html" class="btn-top"><i class="fa-solid fa-house"></i> الرئيسية</a>
       </div>
@@ -213,15 +296,15 @@
 
     <div class="scoreboard-bar">
       <div class="score-team-box">
-        <input type="text" id="teamAName" class="score-input" value="فريقنا" placeholder="اسم الفريق الأول" oninput="scheduleAutoSave()">
+        <input type="text" id="teamAName" class="score-input" value="فريقنا" placeholder="اسم الفريق الأول" oninput="onMetaChanged()">
         <div class="score-counter"><button onclick="changeScore('A', 1)">+</button><span class="score-num" id="scoreA">0</span><button onclick="changeScore('A', -1)">-</button></div>
       </div>
-      <select id="matchHalfSelect" class="quality-select" onchange="scheduleAutoSave()">
+      <select id="matchHalfSelect" class="quality-select" onchange="onMetaChanged()">
         <option value="الشوط الأول">الشوط الأول</option><option value="الشوط الثاني">الشوط الثاني</option><option value="أشواط إضافية">أشواط إضافية</option>
       </select>
       <div class="score-team-box">
         <div class="score-counter"><button onclick="changeScore('B', 1)">+</button><span class="score-num" id="scoreB">0</span><button onclick="changeScore('B', -1)">-</button></div>
-        <input type="text" id="teamBName" class="score-input" value="المنافس" placeholder="اسم المنافس" oninput="scheduleAutoSave()">
+        <input type="text" id="teamBName" class="score-input" value="المنافس" placeholder="اسم المنافس" oninput="onMetaChanged()">
       </div>
     </div>
 
@@ -237,8 +320,8 @@
           <option value="1080">جودة 1080p Full HD (10 Mbps)</option>
         </select>
         <button class="btn-source btn-camera" id="btnToggleCam" onclick="toggleCamera()"><i class="fa-solid fa-video"></i> <span>فتح الكاميرا</span></button>
-        <button class="btn-source" id="btnFlipCam" style="display:none;" onclick="flipCamera()" title="تبديل الكاميرا الأمامية والخلفية"><i class="fa-solid fa-camera-rotate"></i> تبديل</button>
-        <button class="btn-source btn-cameraman" id="btnCameramanMode" onclick="toggleCameramanMode()" title="ملء الشاشة للتصوير والتقطيع بالعرض"><i class="fa-solid fa-expand"></i> وضع المصوّر</button>
+        <button class="btn-source" id="btnFlipCam" style="display:none;" onclick="flipCamera()" title="تبديل الكاميرا"><i class="fa-solid fa-camera-rotate"></i> تبديل</button>
+        <button class="btn-source btn-cameraman" id="btnCameramanMode" onclick="toggleCameramanMode()" title="ملء الشاشة بالعرض"><i class="fa-solid fa-expand"></i> وضع المصوّر</button>
         <label class="btn-source" style="cursor:pointer;"><i class="fa-solid fa-folder-open"></i> فيديو محلي<input type="file" id="localVideoFile" accept="video/*" style="display:none;" onchange="loadLocalVideo(event)"></label>
       </div>
     </div>
@@ -251,15 +334,15 @@
         <div class="live-rec-indicator" id="liveRecBadge"><i class="fa-solid fa-circle"></i> REC مباشر</div>
         <div class="wakelock-pill" id="wakeLockPill"><i class="fa-solid fa-sun"></i> الشاشة نشطة</div>
 
-        <!-- شريط التحكم السريع العائم في وضع التصوير بالعرض -->
         <div class="cam-hud-bar" id="camHudBar">
           <div class="cam-hud-group">
             <button class="hud-btn rec" id="hudRecordBtn" onclick="toggleFullMatchRecord()"><i class="fa-solid fa-record-vinyl"></i> <span>تسجيل</span></button>
             <span class="hud-timer" id="hudTimerText">00:00:00</span>
           </div>
           <div class="cam-hud-group">
-            <button class="hud-btn" id="hudFlipBtn" onclick="flipCamera()" title="تبديل الكاميرا"><i class="fa-solid fa-camera-rotate"></i> تبديل</button>
-            <button class="hud-btn" onclick="toggleLandscapeMenus()" title="إظهار القوائم والنتيجة"><i class="fa-solid fa-bars"></i> القوائم</button>
+            <button class="hud-btn" onclick="openQrSyncRoom()" style="border-color:rgba(16,185,129,0.7); color:#6ee7b7;"><i class="fa-solid fa-qrcode"></i> QR (<span id="hudPeerCount">0</span>)</button>
+            <button class="hud-btn" id="hudFlipBtn" onclick="flipCamera()"><i class="fa-solid fa-camera-rotate"></i> تبديل</button>
+            <button class="hud-btn" onclick="toggleLandscapeMenus()"><i class="fa-solid fa-bars"></i> القوائم</button>
             <button class="hud-btn" id="hudCloseCamBtn" onclick="toggleCamera()" style="border-color:rgba(239,68,68,0.6); color:#fca5a5;"><i class="fa-solid fa-video-slash"></i> إغلاق</button>
           </div>
         </div>
@@ -302,8 +385,291 @@
     </main>
   </div>
 
+  <!-- ==================== واجهة جهاز الدكة (المستقبِل عبر QR) ==================== -->
+  <div id="receiverAppUI">
+    <header class="bench-nav">
+      <div class="brand-title" style="color:#38bdf8;"><i class="fa-solid fa-tablet-screen-button"></i><span>Ziada Bench | استقبال اللقطات الفورية</span></div>
+      <div class="nav-actions">
+        <span class="bench-status connecting" id="benchConnStatus"><i class="fa-solid fa-circle-notch fa-spin"></i> جاري الربط بالمحلل...</span>
+        <button class="btn-mute-toggle" id="btnBenchMute" onclick="toggleBenchMute()"><i class="fa-solid fa-volume-high"></i> <span>الصوت مفعل</span></button>
+        <button class="btn-source" id="btnBenchReconnect" style="display:none;" onclick="connectToHostRoom()"><i class="fa-solid fa-rotate"></i> إعادة الربط</button>
+      </div>
+    </header>
+
+    <div class="bench-score-banner">
+      <span class="bench-team-name" id="benchTeamA">فريقنا</span>
+      <span class="bench-score-pill"><span id="benchScoreA">0</span> - <span id="benchScoreB">0</span></span>
+      <span class="bench-team-name" id="benchTeamB">المنافس</span>
+      <span class="bench-half-tag" id="benchHalf">الشوط الأول</span>
+    </div>
+
+    <div class="bench-transfer-bar" id="benchTransferBar">
+      <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:800; color:#4ade80;">
+        <span id="benchTransferText">جاري استلام لقطة جديدة...</span>
+        <span id="benchTransferPct">0%</span>
+      </div>
+      <div class="bench-prog-track"><div class="bench-prog-fill" id="benchTransferFill"></div></div>
+    </div>
+
+    <!-- مشغل اللقطة المختارة على الدكة -->
+    <div class="bench-player-box" id="benchPlayerBox">
+      <div class="bench-player-header">
+        <div style="font-size:14px; font-weight:900; color:#38bdf8;" id="benchPlayerTitle"></div>
+        <div style="display:flex; gap:7px; flex-wrap:wrap;">
+          <button class="btn-download" id="benchPlayerDownloadBtn"><i class="fa-solid fa-download"></i> تحميل الفيديو</button>
+          <button class="btn-del" onclick="closeBenchPlayer()" style="padding:5px 11px;">إغلاق ×</button>
+        </div>
+      </div>
+      <video id="benchVideoPlayer" controls playsinline></video>
+    </div>
+
+    <!-- أقسام الحالات: اضغط على أي قسم لعرض وتشغيل لقطاته -->
+    <div style="font-size:13px; font-weight:800; color:#cbd5e1; padding:0 4px;">
+      <i class="fa-solid fa-layer-group" style="color:var(--accent);"></i> اضغط على أي قسم لعرض اللقطات المقطوعة وتشغيلها:
+    </div>
+    <div class="bench-cat-grid" id="benchCatGrid"></div>
+
+    <!-- قائمة اللقطات داخل القسم المحدد -->
+    <section class="bench-clips-section">
+      <div class="bench-clips-header">
+        <h3 style="color:var(--primary); font-size:14.5px;" id="benchSelectedCatTitle"><i class="fa-solid fa-film"></i> جميع اللقطات المستلمة (0)</h3>
+        <button class="btn-source" onclick="selectBenchCategory('ALL')"><i class="fa-solid fa-list"></i> عرض الكل</button>
+      </div>
+      <div class="bench-clips-list" id="benchClipsList">
+        <div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:22px; font-size:13px;">بانتظار تقطيع أول حالة من جهاز المحلل... ستظهر هنا تلقائياً فور تقطيعها.</div>
+      </div>
+    </section>
+  </div>
+
   <script>
     const DB_NAME = 'ZiadaLiveStudioDB', STORE_NAME = 'sessions', SESSION_KEY = 'live_active_session_v1';
+    const PEER_ICE_CONFIG = {
+      config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] }
+    };
+    const CHUNK_SIZE = 32 * 1024;
+    const LIVE_CATEGORIES = [
+      { key: 'حالات هجومية', label: 'حالات هجومية', icon: 'fa-angles-left', color: '#3b82f6' },
+      { key: 'حالات دفاعية', label: 'حالات دفاعية', icon: 'fa-shield-halved', color: '#ef4444' },
+      { key: 'حالات فردية', label: 'حالات فردية', icon: 'fa-user-ninja', color: '#8b5cf6' },
+      { key: 'هجمة مرتدة', label: 'هجمة مرتدة', icon: 'fa-bolt', color: '#ec4899' },
+      { key: 'كرات ثابتة هجومية', label: 'كور ثابتة هجومية', icon: 'fa-flag', color: '#06b6d4' },
+      { key: 'كرات ثابتة دفاعية', label: 'كور ثابتة دفاعية', icon: 'fa-hand-fist', color: '#f97316' },
+      { key: 'تكرار لعبة', label: 'تكرار لعبة', icon: 'fa-rotate-right', color: '#10b981' },
+      { key: 'هدف ⚽', label: 'هدف ⚽', icon: 'fa-fire', color: '#f59e0b' }
+    ];
+
+    function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    function showToast(msg) { const t = document.getElementById('toastMsg'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 2400); }
+
+    // =========================================================================
+    // 1. وضع المستقبِل (جهاز الدكة عبر QR Code — لقطات مصنّفة فقط بدون بث)
+    // =========================================================================
+    let benchPeer = null, benchConn = null, benchMuted = false, benchAudioCtx = null;
+    let benchClips = [], benchSelectedCat = 'ALL', benchUnseenByCat = {}, benchIncoming = {}, benchPlayingClipId = null;
+
+    function unlockBenchAudio() {
+      try {
+        if (!benchAudioCtx) benchAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (benchAudioCtx.state === 'suspended') benchAudioCtx.resume();
+      } catch (e) {}
+    }
+
+    function playBenchNotifySound() {
+      if (benchMuted) return;
+      try {
+        unlockBenchAudio();
+        if (!benchAudioCtx) return;
+        const now = benchAudioCtx.currentTime;
+        const osc = benchAudioCtx.createOscillator(), gain = benchAudioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(780, now);
+        osc.frequency.exponentialRampToValueAtTime(1120, now + 0.14);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.22, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.connect(gain); gain.connect(benchAudioCtx.destination);
+        osc.start(now); osc.stop(now + 0.3);
+      } catch (e) {}
+    }
+
+    function toggleBenchMute() {
+      unlockBenchAudio();
+      benchMuted = !benchMuted;
+      const btn = document.getElementById('btnBenchMute');
+      btn.classList.toggle('muted', benchMuted);
+      btn.innerHTML = benchMuted
+        ? '<i class="fa-solid fa-volume-xmark"></i> <span>الصوت مكتوم</span>'
+        : '<i class="fa-solid fa-volume-high"></i> <span>الصوت مفعل</span>';
+    }
+
+    function setBenchStatus(state, text) {
+      const el = document.getElementById('benchConnStatus');
+      el.className = 'bench-status ' + state;
+      el.innerHTML = state === 'connected'
+        ? `<i class="fa-solid fa-circle"></i> ${text}`
+        : (state === 'connecting' ? `<i class="fa-solid fa-circle-notch fa-spin"></i> ${text}` : `<i class="fa-solid fa-triangle-exclamation"></i> ${text}`);
+      document.getElementById('btnBenchReconnect').style.display = state === 'disconnected' ? 'inline-flex' : 'none';
+    }
+
+    function renderBenchCategories() {
+      const grid = document.getElementById('benchCatGrid');
+      grid.innerHTML = LIVE_CATEGORIES.map(cat => {
+        const count = benchClips.filter(c => c.tag === cat.key).length;
+        const unseen = benchUnseenByCat[cat.key] || 0;
+        const isSel = benchSelectedCat === cat.key;
+        return `<button class="bench-cat-card ${isSel ? 'selected' : ''} ${unseen > 0 ? 'has-new' : ''}" style="border-color:${isSel ? '#38bdf8' : cat.color};" onclick="selectBenchCategory('${cat.key}')">
+          ${unseen > 0 ? `<span class="bench-new-badge">+${unseen} جديد</span>` : ''}
+          <i class="fa-solid ${cat.icon}" style="color:${cat.color};"></i>
+          <span class="bench-cat-title">${cat.label}</span>
+          <span class="bench-cat-count">${count} لقطة</span>
+        </button>`;
+      }).join('');
+    }
+
+    function selectBenchCategory(catKey) {
+      unlockBenchAudio();
+      benchSelectedCat = catKey;
+      if (catKey === 'ALL') benchUnseenByCat = {};
+      else benchUnseenByCat[catKey] = 0;
+      renderBenchCategories();
+      renderBenchClipsList();
+      document.querySelector('.bench-clips-section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function renderBenchClipsList() {
+      const listEl = document.getElementById('benchClipsList');
+      const filtered = benchSelectedCat === 'ALL' ? benchClips : benchClips.filter(c => c.tag === benchSelectedCat);
+      const titleLabel = benchSelectedCat === 'ALL' ? 'جميع اللقطات المستلمة' : benchSelectedCat;
+      document.getElementById('benchSelectedCatTitle').innerHTML = `<i class="fa-solid fa-film"></i> ${escapeHtml(titleLabel)} (${filtered.length})`;
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:20px; font-size:13px;">${benchSelectedCat === 'ALL' ? 'بانتظار تقطيع أول حالة من جهاز المحلل...' : 'لا توجد لقطات في هذا القسم حتى الآن.'}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.slice().reverse().map(c => `
+        <div class="bench-clip-card ${benchPlayingClipId === c.id ? 'playing' : ''}">
+          <div class="bench-clip-top">
+            <span class="bench-clip-tag">${escapeHtml(c.tag)}</span>
+            <span class="bench-clip-meta" style="direction:ltr;">${escapeHtml(c.time)}</span>
+          </div>
+          <div class="bench-clip-meta">${escapeHtml(c.half)} • المدة: ${c.durationSec} ثانية</div>
+          <div class="bench-clip-actions">
+            <button class="btn-preview" onclick="playBenchClip('${c.id}')"><i class="fa-solid fa-play"></i> تشغيل</button>
+            <button class="btn-download" onclick="downloadBenchClip('${c.id}')"><i class="fa-solid fa-download"></i> تحميل</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function playBenchClip(clipId) {
+      unlockBenchAudio();
+      const c = benchClips.find(x => x.id === clipId); if (!c || !c.url) return;
+      benchPlayingClipId = clipId;
+      if (benchUnseenByCat[c.tag]) benchUnseenByCat[c.tag] = 0;
+      const box = document.getElementById('benchPlayerBox');
+      const vid = document.getElementById('benchVideoPlayer');
+      document.getElementById('benchPlayerTitle').innerHTML = `<i class="fa-solid fa-play-circle"></i> ${escapeHtml(c.tag)} — ${escapeHtml(c.time)} (${escapeHtml(c.half)})`;
+      document.getElementById('benchPlayerDownloadBtn').onclick = () => downloadBenchClip(clipId);
+      box.style.display = 'flex';
+      vid.src = c.url;
+      vid.play().catch(() => {});
+      renderBenchCategories();
+      renderBenchClipsList();
+      box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function closeBenchPlayer() {
+      const vid = document.getElementById('benchVideoPlayer');
+      vid.pause(); vid.src = '';
+      benchPlayingClipId = null;
+      document.getElementById('benchPlayerBox').style.display = 'none';
+      renderBenchClipsList();
+    }
+
+    function downloadBenchClip(clipId) {
+      const c = benchClips.find(x => x.id === clipId); if (!c || !c.url) return;
+      const a = document.createElement('a'); a.href = c.url;
+      a.download = `Ziada_Bench_${c.tag.replace(/\s+/g, '_')}_${c.time.replace(/:/g, '-')}.${c.ext || 'mp4'}`;
+      a.click();
+    }
+
+    function handleBenchIncomingData(msg) {
+      if (!msg || !msg.type) return;
+      if (msg.type === 'meta') {
+        document.getElementById('benchTeamA').textContent = msg.teamA || 'فريقنا';
+        document.getElementById('benchTeamB').textContent = msg.teamB || 'المنافس';
+        document.getElementById('benchScoreA').textContent = msg.scoreA ?? 0;
+        document.getElementById('benchScoreB').textContent = msg.scoreB ?? 0;
+        document.getElementById('benchHalf').textContent = msg.half || 'الشوط الأول';
+      } else if (msg.type === 'clip-start') {
+        if (benchClips.some(c => c.id === msg.id)) return;
+        benchIncoming[msg.id] = { meta: msg, chunks: new Array(msg.totalChunks), received: 0 };
+        document.getElementById('benchTransferBar').style.display = 'flex';
+        document.getElementById('benchTransferText').textContent = `جاري استلام: ${msg.tag} (${msg.time})`;
+        document.getElementById('benchTransferPct').textContent = '0%';
+        document.getElementById('benchTransferFill').style.width = '0%';
+      } else if (msg.type === 'clip-chunk') {
+        const inc = benchIncoming[msg.id]; if (!inc) return;
+        inc.chunks[msg.idx] = msg.data;
+        inc.received++;
+        const pct = Math.min(99, Math.round((inc.received / Math.max(1, inc.meta.totalChunks)) * 100));
+        document.getElementById('benchTransferPct').textContent = `${pct}%`;
+        document.getElementById('benchTransferFill').style.width = `${pct}%`;
+      } else if (msg.type === 'clip-end') {
+        const inc = benchIncoming[msg.id]; if (!inc) return;
+        const blob = new Blob(inc.chunks, { type: inc.meta.mime || 'video/mp4' });
+        const clipObj = {
+          id: inc.meta.id, tag: inc.meta.tag, time: inc.meta.time, half: inc.meta.half,
+          durationSec: inc.meta.durationSec, ext: inc.meta.ext || 'mp4', blob, url: URL.createObjectURL(blob)
+        };
+        delete benchIncoming[msg.id];
+        if (!benchClips.some(c => c.id === clipObj.id)) {
+          benchClips.push(clipObj);
+          if (benchSelectedCat !== clipObj.tag) benchUnseenByCat[clipObj.tag] = (benchUnseenByCat[clipObj.tag] || 0) + 1;
+          playBenchNotifySound();
+          showToast(`⚡ وصلت لقطة جديدة: ${clipObj.tag} (${clipObj.time})`);
+        }
+        document.getElementById('benchTransferFill').style.width = '100%';
+        document.getElementById('benchTransferPct').textContent = '100%';
+        setTimeout(() => { if (!Object.keys(benchIncoming).length) document.getElementById('benchTransferBar').style.display = 'none'; }, 700);
+        renderBenchCategories();
+        renderBenchClipsList();
+      }
+    }
+
+    function connectToHostRoom() {
+      if (!window.Peer) return setBenchStatus('disconnected', 'تعذر تحميل مكتبة الربط');
+      if (benchPeer) { try { benchPeer.destroy(); } catch (e) {} }
+      setBenchStatus('connecting', 'جاري الربط بجهاز المحلل...');
+      benchPeer = new Peer(PEER_ICE_CONFIG);
+      benchPeer.on('open', () => {
+        benchConn = benchPeer.connect(URL_ROOM_ID, { reliable: true });
+        benchConn.on('open', () => {
+          setBenchStatus('connected', 'متصل بجهاز المحلل ✓');
+          showToast('تم الاتصال بجهاز المحلل — بانتظار اللقطات ✓');
+        });
+        benchConn.on('data', handleBenchIncomingData);
+        benchConn.on('close', () => setBenchStatus('disconnected', 'انقطع الاتصال بالمحلل'));
+        benchConn.on('error', () => setBenchStatus('disconnected', 'تعذر الاتصال بالغرفة'));
+      });
+      benchPeer.on('error', () => setBenchStatus('disconnected', 'انتهت الغرفة أو تعذر الاتصال'));
+    }
+
+    if (IS_RECEIVER_MODE) {
+      document.getElementById('hostAppUI').style.display = 'none';
+      document.getElementById('receiverAppUI').style.display = 'flex';
+      document.title = 'Ziada Bench | استقبال اللقطات الفورية';
+      document.addEventListener('touchstart', unlockBenchAudio, { once: true });
+      document.addEventListener('click', unlockBenchAudio, { once: true });
+      renderBenchCategories();
+      renderBenchClipsList();
+      connectToHostRoom();
+    }
+
+    // =========================================================================
+    // 2. وضع المحلل الرئيسي (Host + إرسال اللقطات لعدة أجهزة عبر QR)
+    // =========================================================================
     const liveVideo = document.getElementById('liveVideo'), statusBanner = document.getElementById('liveStatusBanner'), statusText = document.getElementById('liveStatusText');
     const btnCam = document.getElementById('btnToggleCam'), btnFlipCam = document.getElementById('btnFlipCam'), btnRecord = document.getElementById('btnRecordMatch');
     const hudRecordBtn = document.getElementById('hudRecordBtn'), hudTimerText = document.getElementById('hudTimerText'), hudFlipBtn = document.getElementById('hudFlipBtn'), hudCloseCamBtn = document.getElementById('hudCloseCamBtn');
@@ -313,8 +679,135 @@
     let mainRecorder = null, mainChunks = [], isFullRecording = false, matchStartTime = 0, timerInterval = null;
     let scoreA = 0, scoreB = 0, liveClips = [], autosaveTimer = null;
 
-    function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
-    function showToast(msg) { const t = document.getElementById('toastMsg'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 2300); }
+    // متغيرات غرفة الربط (Host)
+    let hostPeer = null, hostRoomId = '', connectedPeers = [];
+
+    function updatePeerCountUI() {
+      const n = connectedPeers.filter(c => c.open).length;
+      const navBadge = document.getElementById('navPeerCount');
+      navBadge.textContent = n;
+      navBadge.style.display = hostPeer ? 'inline-block' : 'none';
+      document.getElementById('hudPeerCount').textContent = n;
+      document.getElementById('qrModalPeerCount').textContent = n;
+    }
+
+    function getMatchMetaPayload() {
+      return {
+        type: 'meta',
+        teamA: document.getElementById('teamAName').value || 'فريقنا',
+        teamB: document.getElementById('teamBName').value || 'المنافس',
+        scoreA, scoreB,
+        half: document.getElementById('matchHalfSelect').value
+      };
+    }
+
+    function broadcastMetaToPeers() {
+      const payload = getMatchMetaPayload();
+      connectedPeers.forEach(c => { if (c.open) try { c.send(payload); } catch (e) {} });
+    }
+
+    function onMetaChanged() {
+      scheduleAutoSave();
+      broadcastMetaToPeers();
+    }
+
+    function enqueueClipForConn(conn, clip) {
+      if (!conn || !conn.open || !clip || !clip.blob) return;
+      if (!conn._sendQueue) conn._sendQueue = [];
+      conn._sendQueue.push(clip);
+      processConnQueue(conn);
+    }
+
+    async function processConnQueue(conn) {
+      if (conn._sending || !conn._sendQueue || !conn._sendQueue.length) return;
+      conn._sending = true;
+      try {
+        while (conn._sendQueue.length && conn.open) {
+          const clip = conn._sendQueue.shift();
+          const buf = await clip.blob.arrayBuffer();
+          const totalChunks = Math.max(1, Math.ceil(buf.byteLength / CHUNK_SIZE));
+          conn.send({
+            type: 'clip-start', id: clip.id, tag: clip.tag, time: clip.time, half: clip.half,
+            durationSec: clip.durationSec, ext: clip.ext || 'mp4', mime: clip.blob.type || 'video/mp4',
+            totalChunks, size: buf.byteLength
+          });
+          for (let i = 0; i < totalChunks; i++) {
+            if (!conn.open) break;
+            while (conn.dataChannel && conn.dataChannel.bufferedAmount > 512 * 1024 && conn.open) {
+              await new Promise(r => setTimeout(r, 25));
+            }
+            const slice = buf.slice(i * CHUNK_SIZE, Math.min(buf.byteLength, (i + 1) * CHUNK_SIZE));
+            conn.send({ type: 'clip-chunk', id: clip.id, idx: i, data: slice });
+          }
+          if (conn.open) conn.send({ type: 'clip-end', id: clip.id });
+        }
+      } catch (e) {}
+      conn._sending = false;
+    }
+
+    function broadcastClipToPeers(clip) {
+      const active = connectedPeers.filter(c => c.open);
+      if (!active.length) return;
+      active.forEach(c => enqueueClipForConn(c, clip));
+      showToast(`📡 تم إرسال (${clip.tag}) إلى ${active.length} جهاز على الدكة ✓`);
+    }
+
+    function openQrSyncRoom() {
+      if (window.ZiadaPlan && !ZiadaPlan.checkFeature('freeBlockQrRooms', 'ربط الأجهزة والمزامنة الفورية عبر QR Code')) return;
+      document.getElementById('qrSyncModal').style.display = 'flex';
+      if (hostPeer && !hostPeer.destroyed && hostRoomId) { updatePeerCountUI(); return; }
+
+      if (!window.Peer) {
+        document.getElementById('qrRoomStatus').innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> تعذر تحميل مكتبة الربط';
+        return;
+      }
+
+      document.getElementById('qrRoomStatus').innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> جاري إنشاء غرفة الربط...';
+      document.getElementById('qrCodeBox').innerHTML = '';
+      hostRoomId = 'ziada-live-' + Math.random().toString(36).substring(2, 8);
+      hostPeer = new Peer(hostRoomId, PEER_ICE_CONFIG);
+
+      hostPeer.on('open', (id) => {
+        const shareUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(id)}`;
+        document.getElementById('qrShareUrlInput').value = shareUrl;
+        document.getElementById('qrRoomStatus').innerHTML = '<i class="fa-solid fa-wifi"></i> الغرفة جاهزة — امسح الكود الآن';
+        const qrBox = document.getElementById('qrCodeBox'); qrBox.innerHTML = '';
+        if (window.QRCode) new QRCode(qrBox, { text: shareUrl, width: 196, height: 196, colorDark: '#070b12', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+        updatePeerCountUI();
+      });
+
+      hostPeer.on('connection', (conn) => {
+        conn.on('open', () => {
+          connectedPeers.push(conn);
+          updatePeerCountUI();
+          showToast('📱 تم ربط جهاز جديد بالدكة بنجاح ✓');
+          conn.send(getMatchMetaPayload());
+          // مزامنة تلقائية لكل اللقطات الجاهزة سابقاً للجهاز الذي دخل متأخراً
+          liveClips.filter(c => c.status === 'ready' && c.blob).forEach(c => enqueueClipForConn(conn, c));
+        });
+        conn.on('close', () => { connectedPeers = connectedPeers.filter(x => x !== conn); updatePeerCountUI(); });
+        conn.on('error', () => { connectedPeers = connectedPeers.filter(x => x !== conn); updatePeerCountUI(); });
+      });
+
+      hostPeer.on('error', () => {
+        document.getElementById('qrRoomStatus').innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> تعذر الاتصال بسيرفر الربط، حاول مجدداً';
+      });
+    }
+
+    function closeQrModal() { document.getElementById('qrSyncModal').style.display = 'none'; }
+    function copyQrRoomLink() {
+      const inp = document.getElementById('qrShareUrlInput'); if (!inp.value) return;
+      navigator.clipboard ? navigator.clipboard.writeText(inp.value).then(() => showToast('تم نسخ رابط الدكة ✓')) : (inp.select(), document.execCommand('copy'), showToast('تم نسخ الرابط ✓'));
+    }
+    function stopQrRoom() {
+      connectedPeers.forEach(c => { try { c.close(); } catch (e) {} });
+      connectedPeers = [];
+      if (hostPeer) { try { hostPeer.destroy(); } catch (e) {} hostPeer = null; }
+      hostRoomId = '';
+      updatePeerCountUI();
+      closeQrModal();
+      showToast('تم إنهاء ربط الأجهزة');
+    }
 
     function toggleCameramanMode() {
       document.body.classList.remove('show-full-ui');
@@ -324,20 +817,13 @@
       hudCloseCamBtn.style.display = isCameraMode ? 'inline-flex' : 'none';
       if (on) {
         window.scrollTo({ top: 0, behavior: 'instant' });
-        if (document.documentElement.requestFullscreen) {
-          document.documentElement.requestFullscreen().catch(() => {});
-        }
-      } else if (document.fullscreenElement) {
-        document.exitFullscreen().catch(() => {});
-      }
+        if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+      } else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     }
 
     function toggleLandscapeMenus() {
-      if (document.body.classList.contains('cameraman-mode')) {
-        toggleCameramanMode();
-      } else {
-        document.body.classList.toggle('show-full-ui');
-      }
+      if (document.body.classList.contains('cameraman-mode')) toggleCameramanMode();
+      else document.body.classList.toggle('show-full-ui');
     }
 
     async function requestWakeLock() {
@@ -349,7 +835,7 @@
     function changeScore(team, delta) {
       if (team === 'A') { scoreA = Math.max(0, scoreA + delta); document.getElementById('scoreA').innerText = scoreA; }
       else { scoreB = Math.max(0, scoreB + delta); document.getElementById('scoreB').innerText = scoreB; }
-      scheduleAutoSave();
+      onMetaChanged();
     }
 
     function initializeStreamFromVideoElement() {
@@ -359,7 +845,9 @@
         else if (typeof liveVideo.mozCaptureStream === 'function') currentStream = liveVideo.mozCaptureStream();
       } catch (err) { currentStream = null; }
     }
-    liveVideo.onplay = () => { if (!isCameraMode && (!currentStream || currentStream.getVideoTracks().length === 0)) initializeStreamFromVideoElement(); };
+    if (!IS_RECEIVER_MODE) {
+      liveVideo.onplay = () => { if (!isCameraMode && (!currentStream || currentStream.getVideoTracks().length === 0)) initializeStreamFromVideoElement(); };
+    }
 
     function loadSourceLink() {
       const url = document.getElementById('videoLinkInput').value.trim(); if (!url) return alert('يرجى لصق رابط فيديو صحيح أولاً!');
@@ -380,15 +868,10 @@
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
       };
       currentStream = await navigator.mediaDevices.getUserMedia(constraints);
-      isCameraMode = true;
-      liveVideo.controls = false;
-      liveVideo.muted = true;
-      liveVideo.srcObject = currentStream;
+      isCameraMode = true; liveVideo.controls = false; liveVideo.muted = true; liveVideo.srcObject = currentStream;
       await liveVideo.play();
-      document.body.classList.add('cam-active');
-      document.body.classList.remove('show-full-ui');
-      hudFlipBtn.style.display = 'inline-flex';
-      hudCloseCamBtn.style.display = 'inline-flex';
+      document.body.classList.add('cam-active'); document.body.classList.remove('show-full-ui');
+      hudFlipBtn.style.display = 'inline-flex'; hudCloseCamBtn.style.display = 'inline-flex';
       btnCam.classList.add('active'); btnCam.innerHTML = '<i class="fa-solid fa-video-slash"></i> <span>إغلاق الكاميرا</span>';
       btnFlipCam.style.display = 'inline-flex'; requestWakeLock();
       showToast(`تم تشغيل الكاميرا (${q}p) — لف التليفون بالعرض للتصوير والتقطيع السريع ✓`);
@@ -413,14 +896,12 @@
     function stopAllStreams() {
       if (isFullRecording) toggleFullMatchRecord();
       if (currentStream) { currentStream.getTracks().forEach(t => t.stop()); currentStream = null; }
-      isCameraMode = false;
-      document.body.classList.remove('cam-active', 'show-full-ui');
+      isCameraMode = false; document.body.classList.remove('cam-active', 'show-full-ui');
       liveVideo.srcObject = null; liveVideo.src = ''; liveVideo.muted = false; liveVideo.controls = true;
       btnCam.classList.remove('active'); btnCam.innerHTML = '<i class="fa-solid fa-video"></i> <span>فتح الكاميرا</span>';
       btnFlipCam.style.display = 'none'; releaseWakeLock();
     }
 
-    // أولوية قصوى لـ MP4 H.264 للتشغيل المباشر في معرض التليفون وواتساب
     function getBestRecorderConfig() {
       const q = parseInt(document.getElementById('camQualitySelect').value) || 720;
       const bitrate = q >= 1080 ? 10000000 : 6000000;
@@ -435,67 +916,38 @@
         { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
         { mime: 'video/webm', ext: 'webm' }
       ];
-      for (const c of candidates) {
-        if (window.MediaRecorder && MediaRecorder.isTypeSupported(c.mime)) {
-          return { mimeType: c.mime, ext: c.ext, videoBitsPerSecond: bitrate };
-        }
-      }
+      for (const c of candidates) if (window.MediaRecorder && MediaRecorder.isTypeSupported(c.mime)) return { mimeType: c.mime, ext: c.ext, videoBitsPerSecond: bitrate };
       return { mimeType: '', ext: 'webm', videoBitsPerSecond: bitrate };
     }
 
     function createSafeRecorder(stream, cfg) {
       let rec;
-      try {
-        rec = cfg.mimeType
-          ? new MediaRecorder(stream, { mimeType: cfg.mimeType, videoBitsPerSecond: cfg.videoBitsPerSecond })
-          : new MediaRecorder(stream, { videoBitsPerSecond: cfg.videoBitsPerSecond });
-      } catch (e) {
-        try { rec = cfg.mimeType ? new MediaRecorder(stream, { mimeType: cfg.mimeType }) : new MediaRecorder(stream); }
-        catch (e2) { rec = new MediaRecorder(stream); }
-      }
-      const actualMime = rec.mimeType || cfg.mimeType || 'video/webm';
-      const isMp4 = actualMime.includes('mp4');
-      rec._usedMime = isMp4 ? 'video/mp4' : 'video/webm';
-      rec._usedExt = isMp4 ? 'mp4' : 'webm';
+      try { rec = cfg.mimeType ? new MediaRecorder(stream, { mimeType: cfg.mimeType, videoBitsPerSecond: cfg.videoBitsPerSecond }) : new MediaRecorder(stream, { videoBitsPerSecond: cfg.videoBitsPerSecond }); }
+      catch (e) { try { rec = cfg.mimeType ? new MediaRecorder(stream, { mimeType: cfg.mimeType }) : new MediaRecorder(stream); } catch (e2) { rec = new MediaRecorder(stream); } }
+      const actualMime = rec.mimeType || cfg.mimeType || 'video/webm', isMp4 = actualMime.includes('mp4');
+      rec._usedMime = isMp4 ? 'video/mp4' : 'video/webm'; rec._usedExt = isMp4 ? 'mp4' : 'webm';
       return rec;
     }
 
     function toggleFullMatchRecord() {
-      if (!currentStream) {
-        initializeStreamFromVideoElement();
-        if (!currentStream) return alert('الرجاء فتح الكاميرا أو تشغيل فيديو أولاً قبل بدء التسجيل!');
-      }
-
+      if (!currentStream) { initializeStreamFromVideoElement(); if (!currentStream) return alert('الرجاء فتح الكاميرا أو تشغيل فيديو أولاً قبل بدء التسجيل!'); }
       if (isFullRecording) {
         clearInterval(timerInterval); isFullRecording = false; liveRecBadge.style.display = 'none';
-        btnRecord.classList.remove('recording');
-        btnRecord.innerHTML = '<i class="fa-solid fa-record-vinyl"></i> <span>بدء تسجيل المباراة كاملة (MP4)</span>';
-        hudRecordBtn.classList.remove('recording');
-        hudRecordBtn.innerHTML = '<i class="fa-solid fa-record-vinyl"></i> <span>تسجيل</span>';
+        btnRecord.classList.remove('recording'); btnRecord.innerHTML = '<i class="fa-solid fa-record-vinyl"></i> <span>بدء تسجيل المباراة كاملة (MP4)</span>';
+        hudRecordBtn.classList.remove('recording'); hudRecordBtn.innerHTML = '<i class="fa-solid fa-record-vinyl"></i> <span>تسجيل</span>';
         if (!isCameraMode) releaseWakeLock();
 
-        const duration = Date.now() - matchStartTime;
-        const usedMime = mainRecorder._usedMime || 'video/webm';
-        const usedExt = mainRecorder._usedExt || 'webm';
-
+        const duration = Date.now() - matchStartTime, usedMime = mainRecorder._usedMime || 'video/webm', usedExt = mainRecorder._usedExt || 'webm';
         mainRecorder.onstop = async () => {
-          statusBanner.style.display = 'flex';
-          statusText.innerText = `جاري تجهيز وحفظ ملف المباراة الكاملة (${usedExt.toUpperCase()})...`;
-
+          statusBanner.style.display = 'flex'; statusText.innerText = `جاري تجهيز وحفظ ملف المباراة الكاملة (${usedExt.toUpperCase()})...`;
           const rawBlob = new Blob(mainChunks, { type: usedMime });
           let finalBlob = rawBlob;
-          if (usedExt === 'webm' && typeof ysFixWebmDuration === 'function') {
-            finalBlob = await new Promise(res => ysFixWebmDuration(rawBlob, duration, res));
-          }
-
+          if (usedExt === 'webm' && typeof ysFixWebmDuration === 'function') finalBlob = await new Promise(res => ysFixWebmDuration(rawBlob, duration, res));
           const tA = (document.getElementById('teamAName').value || 'فريقنا').replace(/\s+/g, '_');
           const tB = (document.getElementById('teamBName').value || 'المنافس').replace(/\s+/g, '_');
-          const url = URL.createObjectURL(finalBlob);
-          const a = document.createElement('a'); a.href = url;
+          const url = URL.createObjectURL(finalBlob), a = document.createElement('a'); a.href = url;
           a.download = `Ziada_Match_${tA}_vs_${tB}_${Date.now()}.${usedExt}`; a.click();
-          setTimeout(() => URL.revokeObjectURL(url), 20000);
-          mainChunks = [];
-
+          setTimeout(() => URL.revokeObjectURL(url), 20000); mainChunks = [];
           statusText.innerText = `تم حفظ المباراة الكاملة بنجاح (${usedExt.toUpperCase()}) ✓`;
           showToast(`تم حفظ المباراة الكاملة (${usedExt.toUpperCase()}) ✓`);
           setTimeout(() => { statusBanner.style.display = 'none'; }, 3500);
@@ -504,17 +956,12 @@
       } else {
         if (window.ZiadaPlan && !ZiadaPlan.checkExport('video', 'تسجيل المباراة الكاملة لايف HD')) return;
         const cfg = getBestRecorderConfig();
-        mainRecorder = createSafeRecorder(currentStream, cfg);
-        mainChunks = [];
+        mainRecorder = createSafeRecorder(currentStream, cfg); mainChunks = [];
         mainRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) mainChunks.push(e.data); };
-        if (mainRecorder._usedExt === 'mp4') mainRecorder.start();
-        else mainRecorder.start(500);
-
+        if (mainRecorder._usedExt === 'mp4') mainRecorder.start(); else mainRecorder.start(500);
         isFullRecording = true; matchStartTime = Date.now(); liveRecBadge.style.display = 'inline-flex';
-        btnRecord.classList.add('recording');
-        btnRecord.innerHTML = '<i class="fa-solid fa-stop"></i> <span>إيقاف وحفظ المباراة</span>';
-        hudRecordBtn.classList.add('recording');
-        hudRecordBtn.innerHTML = '<i class="fa-solid fa-stop"></i> <span>إيقاف</span>';
+        btnRecord.classList.add('recording'); btnRecord.innerHTML = '<i class="fa-solid fa-stop"></i> <span>إيقاف وحفظ المباراة</span>';
+        hudRecordBtn.classList.add('recording'); hudRecordBtn.innerHTML = '<i class="fa-solid fa-stop"></i> <span>إيقاف</span>';
         requestWakeLock(); timerText.innerText = '00:00:00'; hudTimerText.innerText = '00:00:00';
         timerInterval = setInterval(updateTimer, 1000);
       }
@@ -523,15 +970,11 @@
     function updateTimer() {
       const diff = Math.floor((Date.now() - matchStartTime) / 1000);
       const tStr = `${Math.floor(diff/3600).toString().padStart(2,'0')}:${Math.floor((diff%3600)/60).toString().padStart(2,'0')}:${(diff%60).toString().padStart(2,'0')}`;
-      timerText.innerText = tStr;
-      hudTimerText.innerText = tStr;
+      timerText.innerText = tStr; hudTimerText.innerText = tStr;
     }
 
     function triggerInstantExport(categoryName) {
-      if (!currentStream) {
-        initializeStreamFromVideoElement();
-        if (!currentStream) return alert('الرجاء فتح الكاميرا أو تشغيل فيديو أولاً للتقطيع!');
-      }
+      if (!currentStream) { initializeStreamFromVideoElement(); if (!currentStream) return alert('الرجاء فتح الكاميرا أو تشغيل فيديو أولاً للتقطيع!'); }
       if (window.ZiadaPlan && !ZiadaPlan.checkLimit('maxLiveClips', liveClips.length, 'لقطات لايف')) return;
 
       const durSec = parseInt(document.getElementById('clipDurationSelect').value) || 8;
@@ -550,23 +993,20 @@
       clipRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) clipChunks.push(e.data); };
       const recStart = Date.now();
 
-      if (usedExt === 'mp4') clipRecorder.start();
-      else clipRecorder.start(250);
-
+      if (usedExt === 'mp4') clipRecorder.start(); else clipRecorder.start(250);
       setTimeout(() => { if (clipRecorder.state !== 'inactive') clipRecorder.stop(); }, durSec * 1000);
 
       clipRecorder.onstop = async () => {
         const realDur = Date.now() - recStart;
         const rawBlob = new Blob(clipChunks, { type: usedMime });
         let finalBlob = rawBlob;
-        if (usedExt === 'webm' && typeof ysFixWebmDuration === 'function') {
-          finalBlob = await new Promise(res => ysFixWebmDuration(rawBlob, realDur, res));
-        }
+        if (usedExt === 'webm' && typeof ysFixWebmDuration === 'function') finalBlob = await new Promise(res => ysFixWebmDuration(rawBlob, realDur, res));
         const target = liveClips.find(c => c.id === clipId);
         if (target) {
           target.status = 'ready'; target.ext = usedExt; target.blob = finalBlob; target.url = URL.createObjectURL(finalBlob);
           renderClipsTable(); scheduleAutoSave();
           showToast(`تم حفظ لقطة: ${categoryName} (${durSec}ث - ${usedExt.toUpperCase()}) ✓`);
+          broadcastClipToPeers(target);
         }
       };
     }
@@ -608,7 +1048,7 @@
     function deleteLiveClip(idx) { if (!confirm('هل تريد حذف هذه اللقطة؟')) return; liveClips.splice(idx, 1); renderClipsTable(); scheduleAutoSave(); }
     function clearAllClips() { if (!liveClips.length || !confirm('هل تريد مسح جميع اللقطات المقطوعة في هذه المباراة؟')) return; liveClips = []; renderClipsTable(); scheduleAutoSave(); }
 
-    // الحفظ التلقائي واسترجاع الجلسة (IndexedDB)
+    // الحفظ التلقائي واسترجاع الجلسة (IndexedDB - يعمل لوضع المحلل فقط)
     function openLiveDB() {
       return new Promise((res, rej) => {
         const req = indexedDB.open(DB_NAME, 1);
@@ -629,25 +1069,29 @@
     }
 
     async function saveProjectNow() {
+      if (IS_RECEIVER_MODE) return;
       const badge = document.getElementById('autosaveBadge');
       try { const s = collectLiveState(); if (s.clips.length === 0 && scoreA === 0 && scoreB === 0) await dbDel(); else await dbPut(s); } catch (e) {}
       badge.classList.remove('saving'); badge.innerHTML = '<i class="fa-solid fa-cloud-check"></i> محفوظ تلقائياً';
     }
     function scheduleAutoSave() {
+      if (IS_RECEIVER_MODE) return;
       const badge = document.getElementById('autosaveBadge'); badge.classList.add('saving'); badge.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري الحفظ...';
       clearTimeout(autosaveTimer); autosaveTimer = setTimeout(saveProjectNow, 500);
     }
     window.addEventListener('beforeunload', () => { saveProjectNow(); });
 
     let pendingRecovery = null;
-    (async function checkSavedSession() {
-      try {
-        const s = await dbGet(); if (!s || (!s.clips?.length && !s.scoreA && !s.scoreB)) return;
-        pendingRecovery = s; const dt = s.savedAt ? new Date(s.savedAt).toLocaleString('ar-EG') : 'غير معروف';
-        document.getElementById('recoveryMetaInfo').innerHTML = `<div><i class="fa-regular fa-clock" style="color:var(--accent);"></i> <b>آخر حفظ:</b> ${dt}</div><div><i class="fa-solid fa-futbol" style="color:var(--primary);"></i> <b>المباراة:</b> ${escapeHtml(s.teamA)} (${s.scoreA}) × (${s.scoreB}) ${escapeHtml(s.teamB)}</div><div><i class="fa-solid fa-film" style="color:#4ade80;"></i> <b>اللقطات المحفوظة:</b> ${s.clips?.length || 0} لقطة فيديو جاهزة</div>`;
-        document.getElementById('recoveryModal').style.display = 'flex';
-      } catch (e) {}
-    })();
+    if (!IS_RECEIVER_MODE) {
+      (async function checkSavedSession() {
+        try {
+          const s = await dbGet(); if (!s || (!s.clips?.length && !s.scoreA && !s.scoreB)) return;
+          pendingRecovery = s; const dt = s.savedAt ? new Date(s.savedAt).toLocaleString('ar-EG') : 'غير معروف';
+          document.getElementById('recoveryMetaInfo').innerHTML = `<div><i class="fa-regular fa-clock" style="color:var(--accent);"></i> <b>آخر حفظ:</b> ${dt}</div><div><i class="fa-solid fa-futbol" style="color:var(--primary);"></i> <b>المباراة:</b> ${escapeHtml(s.teamA)} (${s.scoreA}) × (${s.scoreB}) ${escapeHtml(s.teamB)}</div><div><i class="fa-solid fa-film" style="color:#4ade80;"></i> <b>اللقطات المحفوظة:</b> ${s.clips?.length || 0} لقطة فيديو جاهزة</div>`;
+          document.getElementById('recoveryModal').style.display = 'flex';
+        } catch (e) {}
+      })();
+    }
 
     function restoreSavedProject() {
       if (window.ZiadaPlan && !ZiadaPlan.canAutoSave()) { ZiadaPlan.requireGold('استرجاع جلسة اللايف المحفوظة تلقائياً'); return; }
