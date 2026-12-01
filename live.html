@@ -7,6 +7,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/fix-webm-duration@1.0.6/fix-webm-duration.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="plan-guard.js"></script>
@@ -43,10 +44,12 @@
     .input-field { flex:1; padding:8px 12px; border-radius:7px; border:1px solid #334155; background:#070b12; color:#fff; font-size:12.5px; outline:none; }
     .input-field:focus { border-color:var(--primary); }
     .quality-select { background:#070b12; color:#fff; border:1px solid #334155; padding:7px 10px; border-radius:7px; font-size:12px; font-weight:700; outline:none; }
-    .btn-source { background:#1f2937; color:#fff; border:1px solid #334155; padding:8px 13px; border-radius:7px; font-weight:700; font-size:12px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:0.2s; white-space:nowrap; }
+    .btn-source { background:#1f2937; color:#fff; border:1px solid #334155; padding:8px 12px; border-radius:7px; font-weight:700; font-size:12px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:0.2s; white-space:nowrap; }
     .btn-source:hover { background:var(--primary); color:#070b12; border-color:var(--primary); }
     .btn-camera { background:linear-gradient(135deg,#0284c7,#2563eb); border-color:var(--primary); }
     .btn-camera.active { background:var(--danger); border-color:var(--danger); color:#fff; }
+    .btn-screen { background:linear-gradient(135deg,#7c3aed,#9333ea); border-color:#a855f7; }
+    .btn-screen.active { background:var(--danger); border-color:var(--danger); color:#fff; }
     .btn-cameraman { background:#1e1b4b; border-color:#818cf8; color:#c7d2fe; }
     .btn-cameraman.active { background:#6366f1; color:#fff; }
 
@@ -55,6 +58,8 @@
     #liveVideo { width:100%; height:100%; object-fit:contain; transition:transform 0.2s ease; }
     .live-rec-indicator { position:absolute; top:12px; right:12px; background:rgba(220,38,38,0.9); color:#fff; padding:4px 12px; border-radius:20px; font-size:12px; font-weight:800; display:none; align-items:center; gap:6px; z-index:5; animation:pulseRed 1.4s infinite; }
     .wakelock-pill { position:absolute; top:12px; left:12px; background:rgba(15,23,42,0.85); border:1px solid rgba(16,185,129,0.5); color:#4ade80; padding:3px 10px; border-radius:16px; font-size:11px; font-weight:700; display:none; align-items:center; gap:5px; z-index:5; }
+    .buffer-pill { position:absolute; bottom:10px; right:10px; background:rgba(2,6,23,0.84); border:1px solid rgba(56,189,248,0.5); color:#38bdf8; padding:3px 11px; border-radius:16px; font-size:11px; font-weight:800; display:none; align-items:center; gap:5px; z-index:5; pointer-events:none; }
+    .buffer-pill.ready { border-color:rgba(16,185,129,0.6); color:#4ade80; }
 
     .cam-hud-bar { display:none; position:absolute; top:8px; left:8px; right:8px; z-index:12; justify-content:space-between; align-items:center; gap:6px; pointer-events:none; }
     .cam-hud-group { display:flex; align-items:center; gap:6px; pointer-events:auto; flex-wrap:wrap; }
@@ -99,9 +104,7 @@
     .qr-link-box { display:flex; gap:6px; margin-top:10px; }
     .qr-link-box input { flex:1; background:#070b12; color:#94a3b8; border:1px solid #334155; border-radius:7px; padding:7px 10px; font-size:11.5px; direction:ltr; outline:none; }
 
-    /* ============================================================
-       واجهة جهاز الدكة (المستقبِل عبر QR — لقطات مصنّفة فقط بدون بث)
-       ============================================================ */
+    /* واجهة جهاز الدكة (المستقبِل عبر QR — لقطات مصنّفة فقط بدون بث) */
     #receiverAppUI { display:none; max-width:1100px; width:100%; margin:auto; flex-direction:column; gap:12px; }
     .bench-nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:var(--card-bg); padding:12px 16px; border-radius:12px; border:1px solid var(--border-color); }
     .bench-status { display:inline-flex; align-items:center; gap:7px; padding:5px 12px; border-radius:999px; font-size:12px; font-weight:800; }
@@ -148,12 +151,12 @@
     .bench-clip-actions button { flex:1; justify-content:center; padding:8px; font-size:12.5px; }
 
     .modal-overlay { display:none; position:fixed; inset:0; background:rgba(2,6,23,0.88); backdrop-filter:blur(5px); z-index:9999; justify-content:center; align-items:center; padding:16px; }
-    .modal-card { background:#111827; border:1px solid rgba(56,189,248,0.5); border-radius:16px; padding:22px; width:100%; max-width:450px; text-align:center; box-shadow:0 20px 55px rgba(0,0,0,0.85); }
+    .modal-card { background:#111827; border:1px solid rgba(56,189,248,0.5); border-radius:16px; padding:22px; width:100%; max-width:460px; text-align:center; box-shadow:0 20px 55px rgba(0,0,0,0.85); }
     .modal-card.preview-wide { max-width:780px; }
     .modal-card h3 { color:var(--primary); font-size:17px; margin-bottom:10px; }
     .recovery-meta { background:#070b12; border:1px solid #1f2937; border-radius:10px; padding:12px; margin:14px 0 18px; font-size:13px; color:#e2e8f0; line-height:1.9; }
     .modal-btns { display:flex; gap:10px; flex-wrap:wrap; }
-    .modal-btns button { flex:1; padding:10px 14px; border-radius:8px; border:none; font-weight:800; font-size:13.5px; cursor:pointer; }
+    .modal-btns button { flex:1; padding:10px 14px; border-radius:8px; border:none; font-weight:800; font-size:13px; cursor:pointer; }
     .btn-resume { background:linear-gradient(135deg,#059669,#10b981); color:#fff; }
     .btn-fresh { background:#334155; color:#f8fafc; }
     .toast-msg { position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(80px); background:#0f172a; color:#fff; border:1px solid var(--primary); padding:9px 18px; border-radius:999px; font-size:13px; font-weight:700; z-index:9500; opacity:0; transition:0.3s; pointer-events:none; }
@@ -236,7 +239,7 @@
     })();
   </script>
 
-  <!-- Canvas مخفي لتثبيت اتجاه الفيديو 16:9 أثناء التسجيل -->
+  <!-- Canvas مخفي يُستخدم فقط عند التدوير اليدوي للحفاظ على أقصى سلاسة -->
   <canvas id="liveRecCanvas" style="display:none;"></canvas>
 
   <!-- نافذة استرجاع جلسة سابقة -->
@@ -249,6 +252,22 @@
         <button class="btn-resume" onclick="restoreSavedProject()"><i class="fa-solid fa-rotate-left"></i> استرجاع اللقطات</button>
         <button class="btn-fresh" onclick="startFreshProject()"><i class="fa-solid fa-file-circle-plus"></i> مباراة جديدة</button>
       </div>
+    </div>
+  </div>
+
+  <!-- نافذة مساعدة روابط البث المحمية مثل SAFF+ ويوتيوب -->
+  <div class="modal-overlay" id="linkHelpModal" onclick="if(event.target === this) closeLinkHelp()">
+    <div class="modal-card">
+      <h3><i class="fa-solid fa-desktop" style="color:#a855f7;"></i> رابط منصة بث محمية (مثل SAFF+)</h3>
+      <p style="color:#cbd5e1; font-size:13px; line-height:1.75; margin-bottom:14px;">
+        هذا الرابط هو <b>صفحة موقع كاملة</b> وليست ملف فيديو مباشر (`.mp4` أو `.m3u8`)، ومنصات البث تمنع التشغيل الخارجي لحماية الحقوق.<br><br>
+        <b style="color:#4ade80;">الحل السريع في ثانيتين:</b> افتح المباراة في تبويب متصفح ثم اضغط <b>«التقاط بث / شاشة»</b> واختر التبويب (مع تفعيل مشاركة الصوت) للتقطيع والإرسال للدكة بسلاسة وجودة HD.
+      </p>
+      <div class="modal-btns">
+        <button class="btn-resume" style="background:linear-gradient(135deg,#0284c7,#2563eb);" onclick="openPendingMatchLink()"><i class="fa-solid fa-arrow-up-right-from-square"></i> 1. فتح المباراة في تبويب</button>
+        <button class="btn-resume" style="background:linear-gradient(135deg,#7c3aed,#9333ea);" onclick="closeLinkHelp(); toggleScreenCapture();"><i class="fa-solid fa-desktop"></i> 2. التقاط التبويب الآن</button>
+      </div>
+      <button class="btn-fresh" style="width:100%; margin-top:10px; padding:8px; border-radius:8px; border:none; color:#cbd5e1; font-weight:700; cursor:pointer;" onclick="closeLinkHelp()">إغلاق</button>
     </div>
   </div>
 
@@ -315,15 +334,16 @@
     <div class="source-control-bar">
       <div class="source-group">
         <i class="fa-solid fa-link" style="color:var(--primary);"></i>
-        <input type="text" id="videoLinkInput" class="input-field" placeholder="الصق رابط فيديو مباشر (MP4 / WebM)...">
+        <input type="text" id="videoLinkInput" class="input-field" placeholder="رابط بث مباشر (.m3u8 / .mp4) أو رابط منصة مثل SAFF+...">
         <button class="btn-source" onclick="loadSourceLink()"><i class="fa-solid fa-play"></i> تشغيل</button>
       </div>
-      <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
-        <select id="camQualitySelect" class="quality-select" title="جودة التصوير والتسجيل" onchange="scheduleAutoSave()">
-          <option value="720" selected>جودة 720p HD (6 Mbps)</option>
-          <option value="1080">جودة 1080p Full HD (10 Mbps)</option>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+        <select id="camQualitySelect" class="quality-select" title="جودة التصوير والتسجيل" onchange="onQualityOrBufferChanged()">
+          <option value="720" selected>720p HD (سلس وسريع)</option>
+          <option value="1080">1080p Full HD (أعلى نقاء)</option>
         </select>
         <button class="btn-source btn-camera" id="btnToggleCam" onclick="toggleCamera()"><i class="fa-solid fa-video"></i> <span>فتح الكاميرا</span></button>
+        <button class="btn-source btn-screen" id="btnCaptureScreen" onclick="toggleScreenCapture()" title="التقاط مباراة مفتوحة في تبويب مثل SAFF+ أو يوتيوب"><i class="fa-solid fa-desktop"></i> <span>التقاط بث / شاشة</span></button>
         <button class="btn-source" id="btnFlipCam" style="display:none;" onclick="flipCamera()" title="تبديل الكاميرا"><i class="fa-solid fa-camera-rotate"></i> تبديل</button>
         <button class="btn-source" id="btnRotateCam" style="display:none; border-color:#f59e0b; color:#fde68a;" onclick="rotateCamOutput()" title="تعديل اتجاه الصورة 90 درجة"><i class="fa-solid fa-rotate-right"></i> تدوير <span id="camRotLbl">0°</span></button>
         <button class="btn-source btn-cameraman" id="btnCameramanMode" onclick="toggleCameramanMode()" title="ملء الشاشة بالعرض"><i class="fa-solid fa-expand"></i> وضع المصوّر</button>
@@ -338,18 +358,20 @@
         <video id="liveVideo" controls playsinline></video>
         <div class="live-rec-indicator" id="liveRecBadge"><i class="fa-solid fa-circle"></i> REC مباشر</div>
         <div class="wakelock-pill" id="wakeLockPill"><i class="fa-solid fa-sun"></i> الشاشة نشطة</div>
+        <div class="buffer-pill" id="bufferStatusPill"><i class="fa-solid fa-clock-rotate-left"></i> <span id="bufferStatusText">ذاكرة قبل/بعد: غير مفعلة</span></div>
 
         <div class="cam-hud-bar" id="camHudBar">
           <div class="cam-hud-group">
             <button class="hud-btn rec" id="hudRecordBtn" onclick="toggleFullMatchRecord()"><i class="fa-solid fa-record-vinyl"></i> <span>تسجيل</span></button>
             <span class="hud-timer" id="hudTimerText">00:00:00</span>
+            <button class="hud-btn" onclick="cycleBufferOption()" style="border-color:rgba(56,189,248,0.65); color:#7dd3fc;" title="تغيير مدة التقطيع قبل وبعد"><i class="fa-solid fa-scissors"></i> <span id="hudBufLbl">5ث + 5ث</span></button>
           </div>
           <div class="cam-hud-group">
             <button class="hud-btn" onclick="rotateCamOutput()" style="border-color:rgba(245,158,11,0.75); color:#fde68a;" title="تعديل اتجاه الصورة"><i class="fa-solid fa-rotate-right"></i> <span id="hudRotLbl">تدوير</span></button>
             <button class="hud-btn" onclick="openQrSyncRoom()" style="border-color:rgba(16,185,129,0.7); color:#6ee7b7;"><i class="fa-solid fa-qrcode"></i> QR (<span id="hudPeerCount">0</span>)</button>
             <button class="hud-btn" id="hudFlipBtn" onclick="flipCamera()"><i class="fa-solid fa-camera-rotate"></i> تبديل</button>
             <button class="hud-btn" onclick="toggleLandscapeMenus()"><i class="fa-solid fa-bars"></i> القوائم</button>
-            <button class="hud-btn" id="hudCloseCamBtn" onclick="toggleCamera()" style="border-color:rgba(239,68,68,0.6); color:#fca5a5;"><i class="fa-solid fa-video-slash"></i> إغلاق</button>
+            <button class="hud-btn" id="hudCloseCamBtn" onclick="stopAllStreams()" style="border-color:rgba(239,68,68,0.6); color:#fca5a5;"><i class="fa-solid fa-video-slash"></i> إغلاق</button>
           </div>
         </div>
       </div>
@@ -358,9 +380,12 @@
         <div class="record-timer" id="matchTimer"><i class="fa-regular fa-clock"></i> <span id="timerText">00:00:00</span></div>
         <div class="record-options">
           <div style="display:flex; align-items:center; gap:6px;">
-            <span style="font-size:12px; color:var(--text-muted); font-weight:700;">مدة اللقطة الفورية:</span>
-            <select id="clipDurationSelect" class="quality-select" onchange="scheduleAutoSave()">
-              <option value="8" selected>8 ثوانٍ</option><option value="12">12 ثانية</option><option value="15">15 ثانية</option><option value="20">20 ثانية</option>
+            <span style="font-size:12px; color:var(--text-muted); font-weight:700;">تقطيع قبل وبعد:</span>
+            <select id="clipDurationSelect" class="quality-select" onchange="onQualityOrBufferChanged()">
+              <option value="5" selected>5ث قبل + 5ث بعد</option>
+              <option value="10">10ث قبل + 10ث بعد</option>
+              <option value="15">15ث قبل + 15ث بعد</option>
+              <option value="20">20ث قبل + 20ث بعد</option>
             </select>
           </div>
           <button class="btn-record-main" id="btnRecordMatch" onclick="toggleFullMatchRecord()"><i class="fa-solid fa-record-vinyl"></i> <span>بدء تسجيل المباراة كاملة (MP4)</span></button>
@@ -385,7 +410,7 @@
       <div class="log-section">
         <table class="log-table">
           <thead><tr><th>التوقيت / الشوط</th><th>الحالة (Tag)</th><th>المدة</th><th>معاينة وتحميل</th></tr></thead>
-          <tbody id="liveLogBody"><tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding:18px;">لم يتم تقطيع لقطات حتى الآن. افتح الكاميرا أو ارفع فيديو واضغط على أي حالة.</td></tr></tbody>
+          <tbody id="liveLogBody"><tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding:18px;">لم يتم تقطيع لقطات حتى الآن. افتح الكاميرا أو التقط بث مباراة أو ارفع فيديو واضغط على أي حالة.</td></tr></tbody>
         </table>
       </div>
     </main>
@@ -417,7 +442,6 @@
       <div class="bench-prog-track"><div class="bench-prog-fill" id="benchTransferFill"></div></div>
     </div>
 
-    <!-- مشغل اللقطة المختارة على الدكة -->
     <div class="bench-player-box" id="benchPlayerBox">
       <div class="bench-player-header">
         <div style="font-size:14px; font-weight:900; color:#38bdf8;" id="benchPlayerTitle"></div>
@@ -466,7 +490,7 @@
     ];
 
     function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
-    function showToast(msg) { const t = document.getElementById('toastMsg'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 2400); }
+    function showToast(msg) { const t = document.getElementById('toastMsg'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 2500); }
 
     // =========================================================================
     // 1. وضع المستقبِل (جهاز الدكة عبر QR Code — لقطات مصنّفة فقط بدون بث)
@@ -702,20 +726,52 @@
     }
 
     // =========================================================================
-    // 2. وضع المحلل الرئيسي (Host + تثبيت اتجاه الفيديو 16:9 + QR Sync)
+    // 2. وضع المحلل الرئيسي (Hardware Direct Stream + Pre/Post Buffer + Tab Capture + HLS)
     // =========================================================================
     const liveVideo = document.getElementById('liveVideo'), liveVideoBox = document.getElementById('liveVideoBox');
     const statusBanner = document.getElementById('liveStatusBanner'), statusText = document.getElementById('liveStatusText');
-    const btnCam = document.getElementById('btnToggleCam'), btnFlipCam = document.getElementById('btnFlipCam'), btnRotateCam = document.getElementById('btnRotateCam'), btnRecord = document.getElementById('btnRecordMatch');
+    const btnCam = document.getElementById('btnToggleCam'), btnScreen = document.getElementById('btnCaptureScreen');
+    const btnFlipCam = document.getElementById('btnFlipCam'), btnRotateCam = document.getElementById('btnRotateCam'), btnRecord = document.getElementById('btnRecordMatch');
     const hudRecordBtn = document.getElementById('hudRecordBtn'), hudTimerText = document.getElementById('hudTimerText'), hudFlipBtn = document.getElementById('hudFlipBtn'), hudCloseCamBtn = document.getElementById('hudCloseCamBtn');
     const timerText = document.getElementById('timerText'), liveRecBadge = document.getElementById('liveRecBadge'), wakeLockPill = document.getElementById('wakeLockPill');
+    const bufferPill = document.getElementById('bufferStatusPill'), bufferStatusText = document.getElementById('bufferStatusText');
 
-    let currentStream = null, isCameraMode = false, currentFacingMode = 'environment', wakeLock = null, camRotation = 0;
+    let currentStream = null, isCameraMode = false, isScreenMode = false, currentFacingMode = 'environment', wakeLock = null, camRotation = 0;
+    let hlsInstance = null, pendingExternalUrl = '';
     let mainRecorder = null, mainChunks = [], isFullRecording = false, matchStartTime = 0, timerInterval = null;
     let scoreA = 0, scoreB = 0, liveClips = [], autosaveTimer = null;
 
-    // محرك Canvas لتوحيد وتثبيت اتجاه الفيديو المقطوع والمسجّل (يمنع تماماً خروج الفيديو مايل)
+    // محرك Canvas (يعمل فقط عند التدوير اليدوي للحفاظ على أقصى سلاسة 30fps)
     let activeCanvasRecCount = 0, recCanvasLoopId = null, recCanvasStream = null;
+
+    // محرك الذاكرة المسبقة (Pre + Post Buffer: 5+5 / 10+10 / 15+15 / 20+20)
+    let rollingPool = [], rollingInterval = null, rollingStatusTimer = null;
+
+    function getBufferSec() {
+      const v = parseInt(document.getElementById('clipDurationSelect').value, 10);
+      return [5, 10, 15, 20].includes(v) ? v : 5;
+    }
+
+    function updateBufferLabels() {
+      const n = getBufferSec();
+      const hudLbl = document.getElementById('hudBufLbl');
+      if (hudLbl) hudLbl.textContent = `${n}ث + ${n}ث`;
+    }
+
+    function cycleBufferOption() {
+      const sel = document.getElementById('clipDurationSelect');
+      const opts = ['5', '10', '15', '20'];
+      const nextIdx = (opts.indexOf(sel.value) + 1) % opts.length;
+      sel.value = opts[nextIdx];
+      onQualityOrBufferChanged();
+      showToast(`تم ضبط التقطيع: ${opts[nextIdx]}ث قبل + ${opts[nextIdx]}ث بعد ✓`);
+    }
+
+    function onQualityOrBufferChanged() {
+      updateBufferLabels();
+      scheduleAutoSave();
+      if (currentStream) startRollingBufferEngine();
+    }
 
     function applyHostPreviewRotation() {
       if (!liveVideo || !liveVideoBox) return;
@@ -733,14 +789,23 @@
     }
 
     function rotateCamOutput() {
-      if (activeCanvasRecCount > 0) return showToast('انتظر انتهاء اللقطة الحالية قبل تغيير التدوير');
+      if (isFullRecording || liveClips.some(c => c.status === 'recording')) {
+        return showToast('انتظر انتهاء التسجيل أو اللقطة الحالية قبل تغيير التدوير');
+      }
       camRotation = (camRotation + 90) % 360;
       applyHostPreviewRotation();
+      if (currentStream) startRollingBufferEngine();
       showToast(`تم ضبط اتجاه الصورة والتسجيل: ${camRotation}° ✓`);
     }
 
+    // التسجيل المباشر من الهاردوير عند 0° لأقصى سلاسة بدون تقطيع
     function acquireRecordingStream() {
-      if (!liveVideo.videoWidth || !liveVideo.videoHeight) return currentStream;
+      if (camRotation === 0 && currentStream && currentStream.getVideoTracks().length > 0) {
+        return { stream: currentStream, usesCanvas: false };
+      }
+      if (!liveVideo.videoWidth || !liveVideo.videoHeight) {
+        return { stream: currentStream, usesCanvas: false };
+      }
       if (activeCanvasRecCount === 0 || !recCanvasStream) {
         const recCanvas = document.getElementById('liveRecCanvas');
         const q = parseInt(document.getElementById('camQualitySelect').value) || 720;
@@ -753,7 +818,7 @@
         if (outW % 2 !== 0) outW++; if (outH % 2 !== 0) outH++;
 
         recCanvas.width = outW; recCanvas.height = outH;
-        const rCtx = recCanvas.getContext('2d');
+        const rCtx = recCanvas.getContext('2d', { alpha: false });
 
         const drawFrame = () => {
           rCtx.fillStyle = '#000';
@@ -776,10 +841,11 @@
         }
       }
       activeCanvasRecCount++;
-      return recCanvasStream;
+      return { stream: recCanvasStream, usesCanvas: true };
     }
 
-    function releaseRecordingStream() {
+    function releaseRecordingStream(usesCanvas) {
+      if (!usesCanvas) return;
       activeCanvasRecCount = Math.max(0, activeCanvasRecCount - 1);
       if (activeCanvasRecCount === 0) {
         if (recCanvasLoopId) { cancelAnimationFrame(recCanvasLoopId); recCanvasLoopId = null; }
@@ -790,13 +856,120 @@
       }
     }
 
+    // =========================================================================
+    // محرك الـ Pre-Buffer المزدوج (Ping-Pong): بداية نظيفة 100% + صفر تقطيع
+    // =========================================================================
+    function discardRollingSlot(slot) {
+      if (!slot) return;
+      slot.discarded = true;
+      try {
+        if (slot.rec && slot.rec.state !== 'inactive') {
+          slot.rec.onstop = () => { slot.chunks = []; releaseRecordingStream(slot.usesCanvas); };
+          slot.rec.stop();
+        } else {
+          slot.chunks = [];
+          releaseRecordingStream(slot.usesCanvas);
+        }
+      } catch (e) {
+        releaseRecordingStream(slot.usesCanvas);
+      }
+    }
+
+    function stopRollingBufferEngine() {
+      if (rollingInterval) { clearInterval(rollingInterval); rollingInterval = null; }
+      if (rollingStatusTimer) { clearInterval(rollingStatusTimer); rollingStatusTimer = null; }
+      rollingPool.forEach(discardRollingSlot);
+      rollingPool = [];
+      bufferPill.style.display = 'none';
+      bufferPill.classList.remove('ready');
+    }
+
+    function spawnRollingSlot() {
+      if (!currentStream) return null;
+      const vTracks = currentStream.getVideoTracks();
+      if (!vTracks.length || vTracks[0].readyState !== 'live') return null;
+
+      const acquired = acquireRecordingStream();
+      if (!acquired.stream) return null;
+
+      const cfg = getBestRecorderConfig();
+      const rec = createSafeRecorder(acquired.stream, cfg);
+      const slot = {
+        rec, chunks: [], startTime: Date.now(),
+        usedMime: rec._usedMime, usedExt: rec._usedExt,
+        usesCanvas: acquired.usesCanvas, discarded: false
+      };
+
+      rec.ondataavailable = e => { if (!slot.discarded && e.data && e.data.size > 0) slot.chunks.push(e.data); };
+      rec.onerror = () => { rollingPool = rollingPool.filter(s => s !== slot); discardRollingSlot(slot); };
+
+      try {
+        rec.start();
+        rollingPool.push(slot);
+        return slot;
+      } catch (e) {
+        releaseRecordingStream(slot.usesCanvas);
+        return null;
+      }
+    }
+
+    function updateBufferStatusPill() {
+      if (!currentStream || !rollingPool.length) { bufferPill.style.display = 'none'; return; }
+      const n = getBufferSec();
+      const maxAgeSec = Math.floor((Date.now() - rollingPool[0].startTime) / 1000);
+      bufferPill.style.display = 'inline-flex';
+      if (maxAgeSec >= n) {
+        bufferPill.classList.add('ready');
+        bufferStatusText.textContent = `ذاكرة التقطيع جاهزة (${n}ث قبل + ${n}ث بعد)`;
+      } else {
+        bufferPill.classList.remove('ready');
+        bufferStatusText.textContent = `تجهيز الذاكرة: ${maxAgeSec}/${n}ث قبل + ${n}ث بعد`;
+      }
+    }
+
+    function startRollingBufferEngine() {
+      stopRollingBufferEngine();
+      if (!currentStream) return;
+      const n = getBufferSec();
+      spawnRollingSlot();
+      updateBufferStatusPill();
+
+      rollingInterval = setInterval(() => {
+        if (!currentStream) { stopRollingBufferEngine(); return; }
+        const now = Date.now();
+        const maxAgeMs = (n * 2 * 1000) - 250;
+        // إزالة المسجّلات القديمة مع الإبقاء على آخر مسجّل نشط دائماً
+        while (rollingPool.length > 1 && (now - rollingPool[0].startTime) >= maxAgeMs) {
+          const old = rollingPool.shift();
+          discardRollingSlot(old);
+        }
+        if (rollingPool.length < 2) spawnRollingSlot();
+      }, n * 1000);
+
+      rollingStatusTimer = setInterval(updateBufferStatusPill, 1000);
+    }
+
+    function claimBestRollingSlot(preSec) {
+      if (!rollingPool.length) return null;
+      const now = Date.now();
+      let pickIdx = -1;
+      for (let i = rollingPool.length - 1; i >= 0; i--) {
+        if ((now - rollingPool[i].startTime) >= preSec * 850) { pickIdx = i; break; }
+      }
+      if (pickIdx === -1) pickIdx = 0; // لو الكاميرا لسه مفتوحة من ثوانٍ، نأخذ أقدم مسجّل متاح
+      const claimed = rollingPool.splice(pickIdx, 1)[0];
+      // تأمين مسجّل احتياطي فوري للضغطة القادمة
+      if (rollingPool.length === 0) spawnRollingSlot();
+      return claimed;
+    }
+
     // تحديث تلقائي لأبعاد الكاميرا عند لف التليفون من الطول للعرض
     let orientRefreshTimer = null;
     function handleOrientationRefresh() {
-      if (IS_RECEIVER_MODE || !isCameraMode || activeCanvasRecCount > 0) return;
+      if (IS_RECEIVER_MODE || !isCameraMode || isFullRecording || liveClips.some(c => c.status === 'recording')) return;
       clearTimeout(orientRefreshTimer);
       orientRefreshTimer = setTimeout(async () => {
-        if (!isCameraMode || activeCanvasRecCount > 0 || !currentStream) return;
+        if (!isCameraMode || isFullRecording || !currentStream) return;
         const track = currentStream.getVideoTracks()[0];
         if (!track || !track.applyConstraints) return;
         const q = parseInt(document.getElementById('camQualitySelect').value) || 720;
@@ -804,9 +977,10 @@
         try {
           await track.applyConstraints({
             width: { ideal: isLand ? (q === 1080 ? 1920 : 1280) : (q === 1080 ? 1080 : 720) },
-            height: { ideal: isLand ? (q === 1080 ? 1080 : 720) : (q === 1080 ? 1920 : 1280) }
+            height: { ideal: isLand ? (q === 1080 ? 1080 : 720) : (q === 1080 ? 1920 : 1280) },
+            frameRate: { ideal: 30, min: 24 }
           });
-          setTimeout(applyHostPreviewRotation, 150);
+          setTimeout(() => { applyHostPreviewRotation(); startRollingBufferEngine(); }, 180);
         } catch (e) {}
       }, 300);
     }
@@ -842,10 +1016,7 @@
       connectedPeers.forEach(c => { if (c.open) try { c.send(payload); } catch (e) {} });
     }
 
-    function onMetaChanged() {
-      scheduleAutoSave();
-      broadcastMetaToPeers();
-    }
+    function onMetaChanged() { scheduleAutoSave(); broadcastMetaToPeers(); }
 
     function enqueueClipForConn(conn, clip) {
       if (!conn || !conn.open || !clip || !clip.blob) return;
@@ -949,15 +1120,11 @@
       const on = document.body.classList.toggle('cameraman-mode');
       document.getElementById('btnCameramanMode').classList.toggle('active', on);
       hudFlipBtn.style.display = isCameraMode ? 'inline-flex' : 'none';
-      hudCloseCamBtn.style.display = isCameraMode ? 'inline-flex' : 'none';
+      hudCloseCamBtn.style.display = (isCameraMode || isScreenMode) ? 'inline-flex' : 'none';
       if (on) {
         window.scrollTo({ top: 0, behavior: 'instant' });
-        try {
-          if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
-        } catch (e) {}
-        try {
-          if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
-        } catch (e) {}
+        try { if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen(); } catch (e) {}
+        try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); } catch (e) {}
         handleOrientationRefresh();
         setTimeout(applyHostPreviewRotation, 250);
       } else {
@@ -976,7 +1143,7 @@
       try { if ('wakeLock' in navigator) { wakeLock = await navigator.wakeLock.request('screen'); wakeLockPill.style.display = 'inline-flex'; wakeLock.addEventListener('release', () => { wakeLockPill.style.display = 'none'; }); } } catch (e) {}
     }
     function releaseWakeLock() { if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; } wakeLockPill.style.display = 'none'; }
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (isCameraMode || isFullRecording)) requestWakeLock(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (isCameraMode || isScreenMode || isFullRecording)) requestWakeLock(); });
 
     function changeScore(team, delta) {
       if (team === 'A') { scoreA = Math.max(0, scoreA + delta); document.getElementById('scoreA').innerText = scoreA; }
@@ -991,15 +1158,107 @@
         else if (typeof liveVideo.mozCaptureStream === 'function') currentStream = liveVideo.mozCaptureStream();
       } catch (err) { currentStream = null; }
     }
+
     if (!IS_RECEIVER_MODE) {
-      liveVideo.onplay = () => { if (!isCameraMode && (!currentStream || currentStream.getVideoTracks().length === 0)) initializeStreamFromVideoElement(); };
+      liveVideo.onplay = () => {
+        if (!isCameraMode && !isScreenMode && (!currentStream || currentStream.getVideoTracks().length === 0)) {
+          initializeStreamFromVideoElement();
+          if (currentStream) startRollingBufferEngine();
+        }
+      };
+    }
+
+    // تشغيل روابط البث المباشر (.m3u8 / .mp4) أو توجيه ذكي لروابط المنصات مثل SAFF+
+    function closeLinkHelp() { document.getElementById('linkHelpModal').style.display = 'none'; }
+    function openPendingMatchLink() { if (pendingExternalUrl) window.open(pendingExternalUrl, '_blank'); }
+
+    function isDirectStreamUrl(u) {
+      return /\.(mp4|webm|m3u8|mov|ogg)(\?.*)?$/i.test(u);
     }
 
     function loadSourceLink() {
-      const url = document.getElementById('videoLinkInput').value.trim(); if (!url) return alert('يرجى لصق رابط فيديو صحيح أولاً!');
-      stopAllStreams(); camRotation = 0; applyHostPreviewRotation();
-      liveVideo.controls = true; liveVideo.muted = false; liveVideo.crossOrigin = 'anonymous'; liveVideo.src = url; liveVideo.load();
-      liveVideo.play().catch(() => alert('تعذر تشغيل الرابط مباشرة. تأكد من أن الرابط مباشر (MP4/WebM) ويدعم CORS.'));
+      const url = document.getElementById('videoLinkInput').value.trim();
+      if (!url) return alert('يرجى لصق رابط فيديو أو بث مباشر أولاً!');
+
+      // لو الرابط صفحة ويب مثل SAFF+ أو يوتيوب نوجّه فوراً لميزة التقاط التبويب
+      if (!isDirectStreamUrl(url)) {
+        pendingExternalUrl = url.startsWith('http') ? url : 'https://' + url;
+        document.getElementById('linkHelpModal').style.display = 'flex';
+        return;
+      }
+
+      stopAllStreams();
+      camRotation = 0; applyHostPreviewRotation();
+      liveVideo.controls = true; liveVideo.muted = false; liveVideo.crossOrigin = 'anonymous';
+
+      if (/\.m3u8(\?.*)?$/i.test(url)) {
+        if (window.Hls && Hls.isSupported()) {
+          hlsInstance = new Hls({ enableWorker: true, lowLatencyMode: true });
+          hlsInstance.loadSource(url);
+          hlsInstance.attachMedia(liveVideo);
+          hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
+            liveVideo.play().catch(() => {});
+            showToast('تم تشغيل رابط البث المباشر (HLS) ✓');
+          });
+          hlsInstance.on(Hls.Events.ERROR, (ev, data) => {
+            if (data.fatal) {
+              pendingExternalUrl = url;
+              document.getElementById('linkHelpModal').style.display = 'flex';
+            }
+          });
+        } else if (liveVideo.canPlayType('application/vnd.apple.mpegurl')) {
+          liveVideo.src = url; liveVideo.load(); liveVideo.play().catch(() => {});
+        } else {
+          pendingExternalUrl = url;
+          document.getElementById('linkHelpModal').style.display = 'flex';
+        }
+      } else {
+        liveVideo.src = url; liveVideo.load();
+        liveVideo.play().catch(() => {
+          pendingExternalUrl = url;
+          document.getElementById('linkHelpModal').style.display = 'flex';
+        });
+      }
+    }
+
+    // التقاط تبويب / شاشة مباراة من SAFF+ أو يوتيوب أو أي منصة
+    async function toggleScreenCapture() {
+      if (isScreenMode) { stopAllStreams(); return; }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+        return alert('ميزة التقاط تبويب البث تعمل على متصفح Chrome أو Edge على اللابتوب/الكمبيوتر. على الموبايل يمكنك استخدام الكاميرا أو تحميل فيديو محلي.');
+      }
+      try {
+        stopAllStreams();
+        const q = parseInt(document.getElementById('camQualitySelect').value) || 720;
+        currentStream = await navigator.mediaDevices.getDisplayMedia({
+          video: {
+            width: { ideal: q === 1080 ? 1920 : 1280 },
+            height: { ideal: q === 1080 ? 1080 : 720 },
+            frameRate: { ideal: 30, max: 30 }
+          },
+          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+          selfBrowserSurface: 'exclude'
+        });
+
+        isScreenMode = true;
+        camRotation = 0; applyHostPreviewRotation();
+        liveVideo.controls = false;
+        liveVideo.muted = true; // منع صدى الصوت لأن التبويب الأصلي يخرج الصوت بالفعل
+        liveVideo.srcObject = currentStream;
+        await liveVideo.play();
+
+        const vTrack = currentStream.getVideoTracks()[0];
+        if (vTrack) vTrack.onended = () => { if (isScreenMode) stopAllStreams(); };
+
+        btnScreen.classList.add('active');
+        btnScreen.innerHTML = '<i class="fa-solid fa-stop"></i> <span>إيقاف الالتقاط</span>';
+        hudCloseCamBtn.style.display = 'inline-flex';
+        requestWakeLock();
+        startRollingBufferEngine();
+        showToast('تم التقاط البث بنجاح — ذاكرة قبل/بعد شغالة الآن ✓');
+      } catch (err) {
+        if (err && err.name !== 'NotAllowedError') alert('تعذر بدء التقاط الشاشة: ' + err.message);
+      }
     }
 
     function loadLocalVideo(e) {
@@ -1017,7 +1276,7 @@
           facingMode: { ideal: currentFacingMode },
           width: { ideal: isLand ? (q === 1080 ? 1920 : 1280) : (q === 1080 ? 1080 : 720) },
           height: { ideal: isLand ? (q === 1080 ? 1080 : 720) : (q === 1080 ? 1920 : 1280) },
-          frameRate: { ideal: 30 }
+          frameRate: { ideal: 30, min: 24 }
         },
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
       };
@@ -1029,7 +1288,8 @@
       btnCam.classList.add('active'); btnCam.innerHTML = '<i class="fa-solid fa-video-slash"></i> <span>إغلاق الكاميرا</span>';
       btnFlipCam.style.display = 'inline-flex'; btnRotateCam.style.display = 'inline-flex';
       applyHostPreviewRotation(); requestWakeLock();
-      showToast(`تم تشغيل الكاميرا (${q}p) — اضغط "وضع المصوّر" أو "تدوير" لضبط الاتجاه ✓`);
+      startRollingBufferEngine();
+      showToast(`تم تشغيل الكاميرا (${q}p) — ذاكرة قبل/بعد جاهزة ✓`);
     }
 
     async function toggleCamera() {
@@ -1042,7 +1302,7 @@
 
     async function flipCamera() {
       if (!isCameraMode) return;
-      if (activeCanvasRecCount > 0) return alert('انتظر انتهاء التسجيل أو التقطيع الحالي قبل تبديل الكاميرا.');
+      if (isFullRecording || liveClips.some(c => c.status === 'recording')) return alert('انتظر انتهاء التسجيل أو التقطيع الحالي قبل تبديل الكاميرا.');
       currentFacingMode = (currentFacingMode === 'environment') ? 'user' : 'environment';
       stopAllStreams();
       try { await startCameraStream(); } catch (err) { currentFacingMode = 'environment'; alert('تعذر تبديل الكاميرا على هذا الجهاز.'); }
@@ -1050,17 +1310,21 @@
 
     function stopAllStreams() {
       if (isFullRecording) toggleFullMatchRecord();
+      stopRollingBufferEngine();
+      if (hlsInstance) { try { hlsInstance.destroy(); } catch (e) {} hlsInstance = null; }
       if (currentStream) { currentStream.getTracks().forEach(t => t.stop()); currentStream = null; }
-      isCameraMode = false; camRotation = 0; applyHostPreviewRotation();
+      isCameraMode = false; isScreenMode = false; camRotation = 0; applyHostPreviewRotation();
       document.body.classList.remove('cam-active', 'show-full-ui');
       liveVideo.srcObject = null; liveVideo.src = ''; liveVideo.muted = false; liveVideo.controls = true;
       btnCam.classList.remove('active'); btnCam.innerHTML = '<i class="fa-solid fa-video"></i> <span>فتح الكاميرا</span>';
+      btnScreen.classList.remove('active'); btnScreen.innerHTML = '<i class="fa-solid fa-desktop"></i> <span>التقاط بث / شاشة</span>';
       btnFlipCam.style.display = 'none'; btnRotateCam.style.display = 'none'; releaseWakeLock();
     }
 
+    // إعدادات ترميز سلسة وعالية الجودة (MP4 H.264 أولوية، ثم VP8 الخفيف)
     function getBestRecorderConfig() {
       const q = parseInt(document.getElementById('camQualitySelect').value) || 720;
-      const bitrate = q >= 1080 ? 10000000 : 6000000;
+      const bitrate = q >= 1080 ? 7500000 : 4500000;
       const candidates = [
         { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4' },
         { mime: 'video/mp4;codecs=avc1.4d002a,mp4a.40.2', ext: 'mp4' },
@@ -1069,6 +1333,7 @@
         { mime: 'video/mp4;codecs=h264', ext: 'mp4' },
         { mime: 'video/mp4', ext: 'mp4' },
         { mime: 'video/webm;codecs=vp8,opus', ext: 'webm' },
+        { mime: 'video/webm;codecs=vp8', ext: 'webm' },
         { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
         { mime: 'video/webm', ext: 'webm' }
       ];
@@ -1087,17 +1352,17 @@
 
     function toggleFullMatchRecord() {
       if (!currentStream) initializeStreamFromVideoElement();
-      if (!currentStream && !liveVideo.videoWidth) return alert('الرجاء فتح الكاميرا أو تشغيل فيديو أولاً قبل بدء التسجيل!');
+      if (!currentStream && !liveVideo.videoWidth) return alert('الرجاء فتح الكاميرا أو التقاط بث أو تشغيل فيديو أولاً قبل بدء التسجيل!');
 
       if (isFullRecording) {
         clearInterval(timerInterval); isFullRecording = false; liveRecBadge.style.display = 'none';
         btnRecord.classList.remove('recording'); btnRecord.innerHTML = '<i class="fa-solid fa-record-vinyl"></i> <span>بدء تسجيل المباراة كاملة (MP4)</span>';
         hudRecordBtn.classList.remove('recording'); hudRecordBtn.innerHTML = '<i class="fa-solid fa-record-vinyl"></i> <span>تسجيل</span>';
-        if (!isCameraMode) releaseWakeLock();
+        if (!isCameraMode && !isScreenMode) releaseWakeLock();
 
-        const duration = Date.now() - matchStartTime, usedMime = mainRecorder._usedMime || 'video/webm', usedExt = mainRecorder._usedExt || 'webm';
+        const duration = Date.now() - matchStartTime, usedMime = mainRecorder._usedMime || 'video/webm', usedExt = mainRecorder._usedExt || 'webm', usesCanvas = !!mainRecorder._usesCanvas;
         mainRecorder.onstop = async () => {
-          releaseRecordingStream();
+          releaseRecordingStream(usesCanvas);
           statusBanner.style.display = 'flex'; statusText.innerText = `جاري تجهيز وحفظ ملف المباراة الكاملة (${usedExt.toUpperCase()})...`;
           const rawBlob = new Blob(mainChunks, { type: usedMime });
           let finalBlob = rawBlob;
@@ -1115,8 +1380,10 @@
       } else {
         if (window.ZiadaPlan && !ZiadaPlan.checkExport('video', 'تسجيل المباراة الكاملة لايف HD')) return;
         const cfg = getBestRecorderConfig();
-        const recStream = acquireRecordingStream();
-        mainRecorder = createSafeRecorder(recStream, cfg); mainChunks = [];
+        const acquired = acquireRecordingStream();
+        mainRecorder = createSafeRecorder(acquired.stream, cfg);
+        mainRecorder._usesCanvas = acquired.usesCanvas;
+        mainChunks = [];
         mainRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) mainChunks.push(e.data); };
         if (mainRecorder._usedExt === 'mp4') mainRecorder.start(); else mainRecorder.start(500);
         isFullRecording = true; matchStartTime = Date.now(); liveRecBadge.style.display = 'inline-flex';
@@ -1133,42 +1400,60 @@
       timerText.innerText = tStr; hudTimerText.innerText = tStr;
     }
 
+    // التقطيع الفوري بالذاكرة المسبقة (قبل + بعد: 5+5 / 10+10 / 15+15 / 20+20)
     function triggerInstantExport(categoryName) {
-      if (!currentStream) initializeStreamFromVideoElement();
-      if (!currentStream && !liveVideo.videoWidth) return alert('الرجاء فتح الكاميرا أو تشغيل فيديو أولاً للتقطيع!');
+      if (!currentStream) {
+        initializeStreamFromVideoElement();
+        if (currentStream && !rollingPool.length) startRollingBufferEngine();
+      }
+      if (!currentStream && !liveVideo.videoWidth) return alert('الرجاء فتح الكاميرا أو التقاط بث أو تشغيل فيديو أولاً للتقطيع!');
       if (window.ZiadaPlan && !ZiadaPlan.checkLimit('maxLiveClips', liveClips.length, 'لقطات لايف')) return;
 
-      const durSec = parseInt(document.getElementById('clipDurationSelect').value) || 8;
+      const halfSec = getBufferSec();
       const half = document.getElementById('matchHalfSelect').value;
       const currentMatchTime = isFullRecording ? timerText.innerText : new Date().toLocaleTimeString('ar-EG', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
       const clipId = 'clip_' + Date.now() + '_' + Math.floor(Math.random() * 999);
 
-      liveClips.push({ id: clipId, time: currentMatchTime, half, tag: categoryName, durationSec: durSec, status: 'recording' });
+      // سحب المسجّل الجاهز من الذاكرة المسبقة (يحتوي على الثواني السابقة بنقاء كامل)
+      let slot = claimBestRollingSlot(halfSec);
+      let isFreshFallback = false;
+      if (!slot) {
+        isFreshFallback = true;
+        const acquired = acquireRecordingStream();
+        const cfg = getBestRecorderConfig();
+        const rec = createSafeRecorder(acquired.stream, cfg);
+        slot = { rec, chunks: [], startTime: Date.now(), usedMime: rec._usedMime, usedExt: rec._usedExt, usesCanvas: acquired.usesCanvas, discarded: false };
+        rec.ondataavailable = e => { if (e.data && e.data.size > 0) slot.chunks.push(e.data); };
+        rec.start();
+      }
+
+      const preCapturedSec = Math.max(0, Math.round((Date.now() - slot.startTime) / 1000));
+      const postWaitSec = isFreshFallback ? (halfSec * 2) : halfSec;
+
+      liveClips.push({ id: clipId, time: currentMatchTime, half, tag: categoryName, durationSec: preCapturedSec + postWaitSec, status: 'recording', postWaitSec });
       renderClipsTable();
-      showToast(`🔴 جاري تقطيع: ${categoryName} (${durSec}ث)...`);
+      showToast(`🔴 ${categoryName}: محفوظ ${preCapturedSec}ث قبل + جاري تسجيل ${postWaitSec}ث بعد...`);
 
-      const cfg = getBestRecorderConfig();
-      const recStream = acquireRecordingStream();
-      const clipRecorder = createSafeRecorder(recStream, cfg);
-      const usedMime = clipRecorder._usedMime, usedExt = clipRecorder._usedExt;
-      const clipChunks = [];
-      clipRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) clipChunks.push(e.data); };
-      const recStart = Date.now();
+      setTimeout(() => {
+        if (slot.rec && slot.rec.state !== 'inactive') slot.rec.stop();
+      }, postWaitSec * 1000);
 
-      if (usedExt === 'mp4') clipRecorder.start(); else clipRecorder.start(250);
-      setTimeout(() => { if (clipRecorder.state !== 'inactive') clipRecorder.stop(); }, durSec * 1000);
-
-      clipRecorder.onstop = async () => {
-        releaseRecordingStream();
-        const realDur = Date.now() - recStart;
-        const rawBlob = new Blob(clipChunks, { type: usedMime });
+      slot.rec.onstop = async () => {
+        releaseRecordingStream(slot.usesCanvas);
+        const realDurMs = Date.now() - slot.startTime;
+        const realDurSec = Math.max(1, Math.round(realDurMs / 1000));
+        const rawBlob = new Blob(slot.chunks, { type: slot.usedMime });
+        slot.chunks = [];
         let finalBlob = rawBlob;
-        if (usedExt === 'webm' && typeof ysFixWebmDuration === 'function') finalBlob = await new Promise(res => ysFixWebmDuration(rawBlob, realDur, res));
+        if (slot.usedExt === 'webm' && typeof ysFixWebmDuration === 'function') {
+          finalBlob = await new Promise(res => ysFixWebmDuration(rawBlob, realDurMs, res));
+        }
         const target = liveClips.find(c => c.id === clipId);
         if (target) {
-          target.status = 'ready'; target.ext = usedExt; target.blob = finalBlob; target.url = URL.createObjectURL(finalBlob);
+          target.status = 'ready'; target.durationSec = realDurSec; target.ext = slot.usedExt;
+          target.blob = finalBlob; target.url = URL.createObjectURL(finalBlob);
           renderClipsTable(); scheduleAutoSave();
-          showToast(`تم حفظ لقطة: ${categoryName} (${durSec}ث - ${usedExt.toUpperCase()}) ✓`);
+          showToast(`تم حفظ: ${categoryName} (${realDurSec}ث - ${slot.usedExt.toUpperCase()}) ✓`);
           broadcastClipToPeers(target);
         }
       };
@@ -1183,7 +1468,7 @@
 
     function renderClipsTable() {
       const tbody = document.getElementById('liveLogBody'); document.getElementById('clipsCount').innerText = liveClips.length;
-      if (!liveClips.length) { tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding:18px;">لم يتم تقطيع لقطات حتى الآن. افتح الكاميرا أو ارفع فيديو واضغط على أي حالة.</td></tr>'; return; }
+      if (!liveClips.length) { tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding:18px;">لم يتم تقطيع لقطات حتى الآن. افتح الكاميرا أو التقط بث مباراة أو ارفع فيديو واضغط على أي حالة.</td></tr>'; return; }
       tbody.innerHTML = liveClips.slice().reverse().map((c, idx) => {
         const actualIdx = liveClips.length - 1 - idx;
         return `<tr>
@@ -1191,7 +1476,7 @@
           <td style="color:var(--primary); font-weight:800;">${escapeHtml(c.tag)}</td>
           <td>${c.durationSec} ثانية</td>
           <td>${c.status === 'recording'
-            ? `<span class="status-badge"><i class="fa-solid fa-spinner fa-spin"></i> جاري تسجيل اللقطة (${c.durationSec}ث)...</span>`
+            ? `<span class="status-badge"><i class="fa-solid fa-spinner fa-spin"></i> استكمال ما بعد اللقطة (${c.postWaitSec}ث)...</span>`
             : `<div class="action-btns-row">
                  <button class="btn-preview" onclick="openClipPreview(${actualIdx})"><i class="fa-solid fa-play"></i> معاينة</button>
                  <button class="btn-download" onclick="downloadLiveClip(${actualIdx})"><i class="fa-solid fa-download"></i> تحميل</button>
@@ -1211,7 +1496,7 @@
     function deleteLiveClip(idx) { if (!confirm('هل تريد حذف هذه اللقطة؟')) return; liveClips.splice(idx, 1); renderClipsTable(); scheduleAutoSave(); }
     function clearAllClips() { if (!liveClips.length || !confirm('هل تريد مسح جميع اللقطات المقطوعة في هذه المباراة؟')) return; liveClips = []; renderClipsTable(); scheduleAutoSave(); }
 
-    // الحفظ التلقائي واسترجاع الجلسة (IndexedDB - يعمل لوضع المحلل فقط)
+    // الحفظ التلقائي واسترجاع الجلسة (IndexedDB)
     function openLiveDB() {
       return new Promise((res, rej) => {
         const req = indexedDB.open(DB_NAME, 1);
@@ -1246,6 +1531,7 @@
 
     let pendingRecovery = null;
     if (!IS_RECEIVER_MODE) {
+      updateBufferLabels();
       (async function checkSavedSession() {
         try {
           const s = await dbGet(); if (!s || (!s.clips?.length && !s.scoreA && !s.scoreB)) return;
@@ -1264,7 +1550,8 @@
       scoreA = s.scoreA || 0; scoreB = s.scoreB || 0; document.getElementById('scoreA').innerText = scoreA; document.getElementById('scoreB').innerText = scoreB;
       if (s.half) document.getElementById('matchHalfSelect').value = s.half;
       if (s.quality) document.getElementById('camQualitySelect').value = s.quality;
-      if (s.clipDuration) document.getElementById('clipDurationSelect').value = s.clipDuration;
+      if (s.clipDuration && ['5', '10', '15', '20'].includes(String(s.clipDuration))) document.getElementById('clipDurationSelect').value = String(s.clipDuration);
+      updateBufferLabels();
       liveClips = (s.clips || []).map(c => ({ ...c, status: 'ready', url: c.blob ? URL.createObjectURL(c.blob) : '' }));
       renderClipsTable(); document.getElementById('recoveryModal').style.display = 'none'; showToast('تم استرجاع جلسة اللايف وكل اللقطات ✓');
     }
