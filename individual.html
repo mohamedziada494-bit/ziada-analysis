@@ -33,7 +33,7 @@
     .relink-banner { display:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; background:rgba(245,158,11,0.14); border:1px solid var(--accent); color:#fde68a; padding:10px 16px; border-radius:10px; font-size:13px; font-weight:700; }
     .relink-banner button { background:var(--accent); color:#070b12; border:none; padding:6px 14px; border-radius:6px; font-weight:800; cursor:pointer; }
 
-    .workspace-section { background:var(--card-bg); border-radius:12px; padding:16px; border:1px solid var(--border); display:grid; grid-template-columns:225px 1fr; gap:16px; align-items:start; }
+    .workspace-section { background:var(--card-bg); border-radius:12px; padding:16px; border:1px solid var(--border); display:grid; grid-template-columns:235px 1fr; gap:16px; align-items:start; }
     .vertical-tagging-panel { display:flex; flex-direction:column; gap:6px; background:var(--panel-bg); padding:11px; border-radius:10px; border:1px solid var(--border); }
     .panel-title { font-size:12.5px; font-weight:800; color:var(--primary); text-align:center; padding-bottom:6px; border-bottom:1px solid var(--border); margin-bottom:2px; }
     .free-quota-box { display:none; font-size:11.5px; font-weight:800; text-align:center; padding:6px 8px; border-radius:7px; background:rgba(245,158,11,0.12); border:1px solid var(--accent); color:#fde68a; line-height:1.5; }
@@ -41,7 +41,7 @@
     .btn-ai-auto:hover { transform:translateY(-1px); filter:brightness(1.08); }
 
     .tags-buttons-grid { display:flex; flex-direction:column; gap:6px; }
-    .vertical-tagging-panel button.tag-btn { width:100%; padding:9px 10px; border:none; border-radius:7px; font-weight:800; cursor:pointer; font-size:12px; transition:0.2s; display:flex; align-items:center; justify-content:space-between; }
+    .vertical-tagging-panel button.tag-btn { width:100%; padding:8.5px 10px; border:none; border-radius:7px; font-weight:800; cursor:pointer; font-size:12px; transition:0.2s; display:flex; align-items:center; justify-content:space-between; }
     .vertical-tagging-panel button.tag-btn:hover { filter:brightness(1.1); }
     .vertical-tagging-panel button.tag-btn:active { transform:scale(0.97); }
     .key-badge { background:rgba(0,0,0,0.28); padding:1px 6px; border-radius:4px; font-size:10px; font-weight:800; margin-right:4px; }
@@ -50,6 +50,7 @@
     .btn-dribble { background:#ea580c; color:#fff; } .btn-recovery { background:#0d9488; color:#fff; } .btn-loss { background:#b91c1c; color:#fff; }
     .btn-air { background:#5c6bc0; color:#fff; } .btn-shot { background:#d97706; color:#fff; } .btn-goal { background:#eab308; color:#070b12; }
     .btn-cross { background:#0284c7; color:#fff; } .btn-clearance { background:#db2777; color:#fff; }
+    .btn-setpiece { background:#0f766e; color:#fff; } .btn-gk { background:#0891b2; color:#fff; } .btn-throwin { background:#4d7c0f; color:#fff; }
 
     .video-main-area { display:flex; flex-direction:column; gap:10px; min-width:0; }
     .video-container { width:100%; background:#000; border-radius:10px; overflow:hidden; border:1px solid #1e293b; }
@@ -112,7 +113,7 @@
     .stats-table th { background:#1f6feb; color:#fff; padding:8px; font-size:12px; }
     .stats-table td { padding:6.5px 8px; border-bottom:1px solid #d0d7de; font-weight:700; }
     .stats-table tr:nth-child(even) { background:#f6f8fa; }
-    .timeline-box { max-height:410px; overflow-y:auto; font-size:12px; border:1px solid #d0d7de; padding:8px 10px; border-radius:8px; background:#f8fafc; }
+    .timeline-box { max-height:460px; overflow-y:auto; font-size:12px; border:1px solid #d0d7de; padding:8px 10px; border-radius:8px; background:#f8fafc; }
     .timeline-row { display:flex; justify-content:space-between; align-items:center; padding:6px 4px; border-bottom:1px dashed #cbd5e1; cursor:pointer; transition:background 0.15s; }
     .timeline-row:hover { background:#e2e8f0; }
     .timeline-content { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
@@ -126,6 +127,7 @@
     .form-group label { display:block; margin-bottom:5px; font-weight:700; color:var(--primary); font-size:13px; }
     .modal-player-box { background:var(--panel-bg); padding:10px; border-radius:8px; border:1px solid var(--border); margin-bottom:10px; text-align:right; }
     .choice-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+    .choice-grid-3 { display:grid; grid-template-columns:1fr; gap:10px; margin-top:12px; }
     .btn-choice-ok { background:#16a34a; color:#fff; padding:12px 8px; font-size:13.5px; border-radius:8px; border:none; cursor:pointer; font-weight:800; }
     .btn-choice-bad { background:#dc2626; color:#fff; padding:12px 8px; font-size:13.5px; border-radius:8px; border:none; cursor:pointer; font-weight:800; }
     .ai-progress-container { margin:16px 0; }
@@ -245,7 +247,10 @@
           <button class="tag-btn btn-shot" onclick="openPitchModal('تسديدة')"><span><span class="key-badge">8</span> تسديد</span> <i class="fa-solid fa-crosshairs"></i></button>
           <button class="tag-btn btn-goal" onclick="openPitchModal('هدف')"><span><span class="key-badge">9</span> هدف مسجل</span> <i class="fa-solid fa-fire"></i></button>
           <button class="tag-btn btn-cross" onclick="openCrossChoiceModal()"><span><span class="key-badge">0</span> كرة عرضية</span> <i class="fa-solid fa-repeat"></i></button>
-          <button class="tag-btn btn-clearance" onclick="openPitchModal('تشتيت كرة')" style="grid-column:1 / -1;"><span><span class="key-badge">C</span> تشتيت كورة</span> <i class="fa-solid fa-angles-up"></i></button>
+          <button class="tag-btn btn-clearance" onclick="openPitchModal('تشتيت كرة')"><span><span class="key-badge">C</span> تشتيت كورة</span> <i class="fa-solid fa-angles-up"></i></button>
+          <button class="tag-btn btn-setpiece" onclick="openSetPieceChoiceModal()"><span><span class="key-badge">S</span> ركلات ثابتة</span> <i class="fa-solid fa-flag"></i></button>
+          <button class="tag-btn btn-gk" onclick="openGkChoiceModal()"><span><span class="key-badge">G</span> حارس المرمى</span> <i class="fa-solid fa-hands"></i></button>
+          <button class="tag-btn btn-throwin" onclick="openPitchModal('رمية تماس')"><span><span class="key-badge">T</span> رمية تماس</span> <i class="fa-solid fa-right-left"></i></button>
         </div>
       </aside>
 
@@ -292,7 +297,7 @@
               <button class="btn-export secondary" onclick="exportToPDF('active')"><i class="fa-solid fa-users"></i> PDF (المشاركين)</button>
               <button class="btn-export csv" onclick="exportToCSV()" title="تصدير جدول إحصائيات الفريق لـ Excel"><i class="fa-solid fa-file-excel"></i> Excel</button>
             </div>
-            <div class="hotkey-hint-box">⌨️ <b>اختصارات سريعة:</b> <b>Space</b> تشغيل/إيقاف | <b>0–9</b> رصد فوري | <b>C</b> تشتيت | <b>Z</b> تراجع | <b>أسهم</b> تقديم/تأخير.</div>
+            <div class="hotkey-hint-box">⌨️ <b>اختصارات سريعة:</b> <b>Space</b> تشغيل/إيقاف | <b>0–9</b> رصد | <b>C</b> تشتيت | <b>S</b> ثابتة | <b>G</b> حارس | <b>T</b> تماس | <b>Z</b> تراجع.</div>
           </div>
 
           <div style="display:flex; flex-direction:column; gap:8px;">
@@ -356,6 +361,12 @@
             <div class="legend-item"><div class="legend-circle" style="background:#7986cb;"></div> هوائي✖</div>
             <div class="legend-item"><div class="legend-circle" style="background:#0f766e;"></div> أرضي✔</div>
             <div class="legend-item"><div class="legend-circle" style="background:#be123c;"></div> أرضي✖</div>
+            <div class="legend-item"><div class="legend-box" style="background:#14b8a6;"></div> كورنر</div>
+            <div class="legend-item"><div class="legend-box" style="background:#f43f5e;"></div> كرة ثابتة</div>
+            <div class="legend-item"><div class="legend-circle" style="background:#facc15; border:1px solid #dc2626;"></div> جزاء</div>
+            <div class="legend-item"><div class="legend-box" style="background:#84cc16;"></div> رمية تماس</div>
+            <div class="legend-item"><div class="legend-circle" style="background:#06b6d4;"></div> تصدي حارس</div>
+            <div class="legend-item"><div class="legend-circle" style="background:#6366f1;"></div> كروس حارس</div>
           </div>
           <div id="heatmapLegendBox" style="display:none;">
             <div class="heatmap-legend-bar"><span>كثافة عالية</span><span>نشاط منخفض</span></div>
@@ -498,6 +509,31 @@
     </div>
   </div>
 
+  <!-- مودال الركلات الثابتة -->
+  <div class="modal-overlay" id="setPieceChoiceModal" onclick="if(event.target === this) closeSetPieceChoiceModal()">
+    <div class="modal-content">
+      <h3 style="color:#14b8a6; margin-bottom:10px;"><i class="fa-solid fa-flag"></i> تسجيل ركلة ثابتة</h3>
+      <div class="choice-grid-3">
+        <button class="btn-choice-ok" style="background:#0d9488;" onclick="startSetPiecePitch('ركنية (كورنر)')"><i class="fa-solid fa-flag"></i> ركنية (كورنر)</button>
+        <button class="btn-choice-ok" style="background:#e11d48;" onclick="startSetPiecePitch('كرة ثابتة')"><i class="fa-solid fa-bullseye"></i> كرة ثابتة (فاول)</button>
+        <button class="btn-choice-ok" style="background:#d97706;" onclick="startSetPiecePitch('ركلة جزاء')"><i class="fa-solid fa-futbol"></i> ركلة جزاء</button>
+      </div>
+      <button style="background:#334155; color:#fff; margin-top:14px; padding:8px 24px; border:none; border-radius:7px; cursor:pointer; font-weight:700;" onclick="closeSetPieceChoiceModal()">إلغاء</button>
+    </div>
+  </div>
+
+  <!-- مودال حارس المرمى -->
+  <div class="modal-overlay" id="gkChoiceModal" onclick="if(event.target === this) closeGkChoiceModal()">
+    <div class="modal-content">
+      <h3 style="color:#06b6d4; margin-bottom:10px;"><i class="fa-solid fa-hands"></i> إجراءات حارس المرمى</h3>
+      <div class="choice-grid">
+        <button class="btn-choice-ok" style="background:#0891b2;" onclick="startGkPitch('تصدي حارس')"><i class="fa-solid fa-shield-halved"></i> تصدي (Save)</button>
+        <button class="btn-choice-ok" style="background:#4f46e5;" onclick="startGkPitch('كروس حارس')"><i class="fa-solid fa-hand-holding"></i> كروس (عرضية)</button>
+      </div>
+      <button style="background:#334155; color:#fff; margin-top:14px; padding:8px 24px; border:none; border-radius:7px; cursor:pointer; font-weight:700;" onclick="closeGkChoiceModal()">إلغاء</button>
+    </div>
+  </div>
+
   <!-- مودال تحديد مكان الحدث على الملعب -->
   <div class="modal-overlay" id="pitchModal">
     <div class="modal-content">
@@ -515,11 +551,14 @@
     let matchConfig = { myTeam:'فريقنا', opponent:'المنافس', primaryKitColor:'#1e3a8a', secondaryKitColor:'#ffffff', formation:'4-3-3', starters:[], subs:[] };
 
     const video = document.getElementById('matchVideo'), statusText = document.getElementById('videoStatus'), modal = document.getElementById('pitchModal');
-    const receiveChoiceModal = document.getElementById('receiveChoiceModal'), duelChoiceModal = document.getElementById('duelChoiceModal'), crossChoiceModal = document.getElementById('crossChoiceModal'), dribbleChoiceModal = document.getElementById('dribbleChoiceModal'), teamSetupModal = document.getElementById('teamSetupModal'), aiAutoModal = document.getElementById('aiAutoModal');
+    const receiveChoiceModal = document.getElementById('receiveChoiceModal'), duelChoiceModal = document.getElementById('duelChoiceModal'), crossChoiceModal = document.getElementById('crossChoiceModal'), dribbleChoiceModal = document.getElementById('dribbleChoiceModal'), setPieceChoiceModal = document.getElementById('setPieceChoiceModal'), gkChoiceModal = document.getElementById('gkChoiceModal'), teamSetupModal = document.getElementById('teamSetupModal'), aiAutoModal = document.getElementById('aiAutoModal');
     const modalCanvas = document.getElementById('modalCanvas'), modalCtx = modalCanvas.getContext('2d'), activeCanvas = document.getElementById('activePitchCanvas'), activeCtx = activeCanvas.getContext('2d');
     const pSelect = document.getElementById('playerSelect'), modalPSelect = document.getElementById('modalPlayerSelect'), dribblePSelect = document.getElementById('dribblePlayerSelect');
     const btnPlayPause = document.getElementById('btnPlayPause'), seekSlider = document.getElementById('videoSeekSlider'), currentTimeText = document.getElementById('currentTimeText'), totalTimeText = document.getElementById('totalTimeText');
     let isSeeking = false;
+
+    const LINE_EVENT_TYPES = new Set(['باص صحيح', 'باص خاطئ', 'كروس صحيح', 'كروس خاطئ', 'ركنية (كورنر)', 'كرة ثابتة', 'رمية تماس']);
+    function isLineEventType(type) { return LINE_EVENT_TYPES.has(type); }
 
     function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
     function showToast(msg) { const t = document.getElementById('toastMsg'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 2200); }
@@ -650,7 +689,7 @@
       const progressBox = document.getElementById('aiProgressBox'), progressFill = document.getElementById('aiProgressFill'), statusLbl = document.getElementById('aiStatusText');
       document.getElementById('btnStartAI').style.display = 'none'; progressBox.style.display = 'block';
       let progress = 0; const duration = Math.min(video.duration || 120, 120);
-      const steps = [`تجهيز بيانات محاكاة ${matchConfig.myTeam}...`, 'توليد مسارات التمرير والتحركات...', 'حساب الالتحامات والاستخلاصات والتشتيت...', 'تحديث الخريطة الحرارية والتقييم الفني...'];
+      const steps = [`تجهيز بيانات محاكاة ${matchConfig.myTeam}...`, 'توليد مسارات التمرير والتحركات...', 'حساب الالتحامات والاستخلاصات والكرات الثابتة...', 'تحديث الخريطة الحرارية والتقييم الفني...'];
       const iv = setInterval(() => {
         progress += 5; progressFill.style.width = progress + '%'; statusLbl.innerText = steps[Math.min(Math.floor(progress/25), steps.length-1)];
         if (progress >= 100) { clearInterval(iv); setTimeout(() => { generateAIEvents(mode, targetPlayer, duration); closeAIAutoModal(); showToast('تم توليد بيانات المحاكاة التجريبية ✓'); }, 300); }
@@ -659,7 +698,7 @@
 
     function generateAIEvents(mode, targetPlayer, maxDuration) {
       const samplePlayers = mode === 'player' ? [targetPlayer] : [...matchConfig.starters];
-      const eventTypes = ['باص صحيح','باص صحيح','باص خاطئ','استلام صحيح','استخلاص كرة','تشتيت كرة','مراوغة ناجحة','تسديدة','كروس صحيح','التحام هوائي فائز','التحام أرضي فائز'];
+      const eventTypes = ['باص صحيح','باص صحيح','باص خاطئ','استلام صحيح','استخلاص كرة','تشتيت كرة','مراوغة ناجحة','تسديدة','كروس صحيح','التحام هوائي فائز','التحام أرضي فائز','ركنية (كورنر)','كرة ثابتة','رمية تماس'];
       let numEvents = Math.floor(Math.random() * 8) + 14;
       if (window.ZiadaPlan && !ZiadaPlan.isGold()) {
         const maxAllowed = parseInt(ZiadaPlan.getConfig().maxIndividualEvents, 10) || 0;
@@ -667,7 +706,7 @@
       }
       for (let i = 0; i < numEvents; i++) {
         const p = samplePlayers[Math.floor(Math.random() * samplePlayers.length)], evType = eventTypes[Math.floor(Math.random() * eventTypes.length)];
-        const time = Math.floor(Math.random() * (maxDuration * 0.9)) + 2, isLine = evType.includes('باص') || evType.includes('كروس');
+        const time = Math.floor(Math.random() * (maxDuration * 0.9)) + 2, isLine = isLineEventType(evType);
         eventsData.push({ id:'evt_'+Date.now()+'_'+i+'_'+Math.floor(Math.random()*999), type:evType, player:p, time, fromX:isLine?Math.random()*0.7+0.15:null, fromY:isLine?Math.random()*0.7+0.15:null, toX:isLine?Math.random()*0.7+0.15:null, toY:isLine?Math.random()*0.7+0.15:null, x:!isLine?Math.random()*0.7+0.15:null, y:!isLine?Math.random()*0.7+0.15:null });
       }
       eventsData.sort((a, b) => a.time - b.time); renderCurrentPlayerView(); scheduleAutoSave();
@@ -710,6 +749,12 @@
     }
 
     function getDefaultTagPlayer() { return (pSelect.value && pSelect.value !== '__ALL__') ? pSelect.value : (matchConfig.starters[0] || (modalPSelect.options[0] ? modalPSelect.options[0].value : '')); }
+    function getDefaultGkPlayer() {
+      if (pSelect.value && pSelect.value !== '__ALL__' && pSelect.value.includes('حارس')) return pSelect.value;
+      const gk = [...matchConfig.starters, ...matchConfig.subs].find(p => p.includes('حارس'));
+      return gk || getDefaultTagPlayer();
+    }
+
     function openDribbleChoiceModal() { if (!canAddNewEvent()) return; video.pause(); dribblePSelect.value = getDefaultTagPlayer(); dribbleChoiceModal.style.display = 'flex'; }
     function closeDribbleChoiceModal() { dribbleChoiceModal.style.display = 'none'; safePlayVideo(); }
     function startDribblePitch(isOk) { const p = dribblePSelect.value; dribbleChoiceModal.style.display = 'none'; openPitchModal(isOk ? 'مراوغة ناجحة' : 'مراوغة فاشلة', p); }
@@ -723,6 +768,14 @@
     function closeDuelChoiceModal() { duelChoiceModal.style.display = 'none'; safePlayVideo(); }
     function startDuelPitch(type) { duelChoiceModal.style.display = 'none'; openPitchModal(type); }
 
+    function openSetPieceChoiceModal() { if (!canAddNewEvent()) return; video.pause(); setPieceChoiceModal.style.display = 'flex'; }
+    function closeSetPieceChoiceModal() { setPieceChoiceModal.style.display = 'none'; safePlayVideo(); }
+    function startSetPiecePitch(type) { setPieceChoiceModal.style.display = 'none'; openPitchModal(type); }
+
+    function openGkChoiceModal() { if (!canAddNewEvent()) return; video.pause(); gkChoiceModal.style.display = 'flex'; }
+    function closeGkChoiceModal() { gkChoiceModal.style.display = 'none'; safePlayVideo(); }
+    function startGkPitch(type) { gkChoiceModal.style.display = 'none'; openPitchModal(type, getDefaultGkPlayer()); }
+
     function openPitchModal(type, preSelectedPlayer = null) {
       if (!canAddNewEvent()) return;
       video.pause();
@@ -730,7 +783,7 @@
       currentEvent = { id:'evt_'+Date.now(), type, time:Math.floor(video.currentTime||0), fromX:null, fromY:null, toX:null, toY:null, x:null, y:null };
       clickStep = 0;
       const inst = document.getElementById('modalInstructions');
-      if (type.includes('باص') || type.includes('كروس')) { inst.innerText = `[${type}] — الخطوة 1: اضغط مكان بداية الكرة`; inst.style.color = type.includes('خاطئ') ? '#f87171' : '#38bdf8'; }
+      if (isLineEventType(type)) { inst.innerText = `[${type}] — الخطوة 1: اضغط مكان بداية الكرة`; inst.style.color = type.includes('خاطئ') ? '#f87171' : '#38bdf8'; }
       else { inst.innerText = `[${type}] — اضغط على مكان الحدث بالملعب`; inst.style.color = '#fbbf24'; }
       drawVerticalPitch(modalCtx, modalCanvas.width, modalCanvas.height); modal.style.display = 'flex';
     }
@@ -741,7 +794,7 @@
       const rect = modalCanvas.getBoundingClientRect(), cx = e.touches ? e.touches[0].clientX : e.clientX, cy = e.touches ? e.touches[0].clientY : e.clientY;
       const nx = Math.max(0, Math.min(1, (cx - rect.left)/rect.width)), ny = Math.max(0, Math.min(1, (cy - rect.top)/rect.height));
       currentEvent.player = modalPSelect.value;
-      if (currentEvent.type.includes('باص') || currentEvent.type.includes('كروس')) {
+      if (isLineEventType(currentEvent.type)) {
         if (clickStep === 0) {
           currentEvent.fromX = nx; currentEvent.fromY = ny; clickStep = 1;
           document.getElementById('modalInstructions').innerText = 'الخطوة 2: اضغط مكان وصول الكرة';
@@ -761,25 +814,29 @@
 
     document.addEventListener('keydown', (e) => {
       if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) return;
-      const modals = [modal, receiveChoiceModal, duelChoiceModal, crossChoiceModal, dribbleChoiceModal, teamSetupModal, aiAutoModal];
+      const modals = [modal, receiveChoiceModal, duelChoiceModal, crossChoiceModal, dribbleChoiceModal, setPieceChoiceModal, gkChoiceModal, teamSetupModal, aiAutoModal];
       const anyOpen = modals.some(m => m.style.display === 'flex');
       if (e.key === 'Escape' && anyOpen) { modals.forEach(m => m.style.display = 'none'); currentEvent = null; return; }
-      if (anyOpen) return;
+      if (anyOpen || e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = e.key.toLowerCase();
       if (e.code === 'Space' && video.src) { e.preventDefault(); togglePlayPause(); }
       else if (e.key === 'ArrowRight' && video.src) { e.preventDefault(); seekVideo(5); }
       else if (e.key === 'ArrowLeft' && video.src) { e.preventDefault(); seekVideo(-5); }
-      else if (e.key === '1') openPitchModal('باص صحيح');
-      else if (e.key === '2') openPitchModal('باص خاطئ');
-      else if (e.key === '3') openReceiveChoiceModal();
-      else if (e.key === '4') openDribbleChoiceModal();
-      else if (e.key === '5') openPitchModal('استخلاص كرة');
-      else if (e.key === '6') openPitchModal('فقدان كرة');
-      else if (e.key === '7') openDuelChoiceModal();
-      else if (e.key === '8') openPitchModal('تسديدة');
-      else if (e.key === '9') openPitchModal('هدف');
-      else if (e.key === '0') openCrossChoiceModal();
-      else if (e.key.toLowerCase() === 'c' && !e.ctrlKey) openPitchModal('تشتيت كرة');
-      else if (e.key.toLowerCase() === 'z' && !e.ctrlKey) undoLastEvent();
+      else if (k === '1') openPitchModal('باص صحيح');
+      else if (k === '2') openPitchModal('باص خاطئ');
+      else if (k === '3') openReceiveChoiceModal();
+      else if (k === '4') openDribbleChoiceModal();
+      else if (k === '5') openPitchModal('استخلاص كرة');
+      else if (k === '6') openPitchModal('فقدان كرة');
+      else if (k === '7') openDuelChoiceModal();
+      else if (k === '8') openPitchModal('تسديدة');
+      else if (k === '9') openPitchModal('هدف');
+      else if (k === '0') openCrossChoiceModal();
+      else if (k === 'c') openPitchModal('تشتيت كرة');
+      else if (k === 's') openSetPieceChoiceModal();
+      else if (k === 'g') openGkChoiceModal();
+      else if (k === 't') openPitchModal('رمية تماس');
+      else if (k === 'z') undoLastEvent();
     });
 
     function deleteEventById(id) { if (confirm('هل أنت متأكد من حذف هذا الحدث من السجل؟')) { eventsData = eventsData.filter(e => e.id !== id); renderCurrentPlayerView(); scheduleAutoSave(); } }
@@ -800,17 +857,19 @@
     }
 
     function computeStatsForEvents(list) {
-      const s = { ok:0, bad:0, recOk:0, recBad:0, recovery:0, loss:0, clearance:0, dribbleOk:0, dribbleBad:0, airOk:0, airBad:0, groundOk:0, groundBad:0, shots:0, goals:0, crossOk:0, crossBad:0 };
+      const s = { ok:0, bad:0, recOk:0, recBad:0, recovery:0, loss:0, clearance:0, dribbleOk:0, dribbleBad:0, airOk:0, airBad:0, groundOk:0, groundBad:0, shots:0, goals:0, crossOk:0, crossBad:0, corner:0, freeKick:0, penalty:0, throwIn:0, gkSave:0, gkCross:0 };
       list.forEach(ev => {
         if (ev.type === 'باص صحيح') s.ok++; else if (ev.type === 'باص خاطئ') s.bad++; else if (ev.type === 'كروس صحيح') s.crossOk++; else if (ev.type === 'كروس خاطئ') s.crossBad++;
         else if (ev.type === 'استلام صحيح') s.recOk++; else if (ev.type === 'استلام خاطئ') s.recBad++; else if (ev.type === 'مراوغة ناجحة') s.dribbleOk++; else if (ev.type === 'مراوغة فاشلة') s.dribbleBad++;
         else if (ev.type === 'استخلاص كرة') s.recovery++; else if (ev.type === 'فقدان كرة') s.loss++; else if (ev.type === 'تشتيت كرة') s.clearance++;
         else if (ev.type === 'التحام هوائي فائز') s.airOk++; else if (ev.type === 'التحام هوائي خاسر') s.airBad++;
         else if (ev.type === 'التحام أرضي فائز') s.groundOk++; else if (ev.type === 'التحام أرضي خاسر') s.groundBad++; else if (ev.type === 'تسديدة') s.shots++; else if (ev.type === 'هدف') s.goals++;
+        else if (ev.type === 'ركنية (كورنر)') s.corner++; else if (ev.type === 'كرة ثابتة') s.freeKick++; else if (ev.type === 'ركلة جزاء') s.penalty++;
+        else if (ev.type === 'رمية تماس') s.throwIn++; else if (ev.type === 'تصدي حارس') s.gkSave++; else if (ev.type === 'كروس حارس') s.gkCross++;
       });
       let rating = null;
       if (list.length > 0) {
-        let r = 6.0 + s.goals*1.1 + s.shots*0.25 + s.ok*0.08 - s.bad*0.12 + s.crossOk*0.25 - s.crossBad*0.08 + s.dribbleOk*0.28 - s.dribbleBad*0.15 + s.recovery*0.25 + s.clearance*0.15 - s.loss*0.22 + (s.airOk+s.groundOk)*0.18 - (s.airBad+s.groundBad)*0.12 + s.recOk*0.05 - s.recBad*0.12;
+        let r = 6.0 + s.goals*1.1 + s.shots*0.25 + s.ok*0.08 - s.bad*0.12 + s.crossOk*0.25 - s.crossBad*0.08 + s.dribbleOk*0.28 - s.dribbleBad*0.15 + s.recovery*0.25 + s.clearance*0.15 - s.loss*0.22 + (s.airOk+s.groundOk)*0.18 - (s.airBad+s.groundBad)*0.12 + s.recOk*0.05 - s.recBad*0.12 + s.gkSave*0.45 + s.gkCross*0.25 + (s.corner+s.freeKick)*0.08 + s.penalty*0.15 + s.throwIn*0.04;
         rating = Math.max(3.0, Math.min(10.0, r)).toFixed(1);
       }
       return { ...s, rating };
@@ -848,10 +907,16 @@
           else if (ev.type === 'باص خاطئ' && typeof ev.fromX === 'number') drawArrow(activeCtx, ev.fromX*activeCanvas.width, ev.fromY*activeCanvas.height, ev.toX*activeCanvas.width, ev.toY*activeCanvas.height, '#da3633');
           else if (ev.type === 'كروس صحيح' && typeof ev.fromX === 'number') drawArrow(activeCtx, ev.fromX*activeCanvas.width, ev.fromY*activeCanvas.height, ev.toX*activeCanvas.width, ev.toY*activeCanvas.height, '#0969da');
           else if (ev.type === 'كروس خاطئ' && typeof ev.fromX === 'number') drawArrow(activeCtx, ev.fromX*activeCanvas.width, ev.fromY*activeCanvas.height, ev.toX*activeCanvas.width, ev.toY*activeCanvas.height, '#f85149');
+          else if (ev.type === 'ركنية (كورنر)' && typeof ev.fromX === 'number') drawArrow(activeCtx, ev.fromX*activeCanvas.width, ev.fromY*activeCanvas.height, ev.toX*activeCanvas.width, ev.toY*activeCanvas.height, '#14b8a6');
+          else if (ev.type === 'كرة ثابتة' && typeof ev.fromX === 'number') drawArrow(activeCtx, ev.fromX*activeCanvas.width, ev.fromY*activeCanvas.height, ev.toX*activeCanvas.width, ev.toY*activeCanvas.height, '#f43f5e');
+          else if (ev.type === 'رمية تماس' && typeof ev.fromX === 'number') drawArrow(activeCtx, ev.fromX*activeCanvas.width, ev.fromY*activeCanvas.height, ev.toX*activeCanvas.width, ev.toY*activeCanvas.height, '#84cc16');
           else if (ev.type === 'استلام صحيح') dot(ev, '#238636', 5); else if (ev.type === 'استلام خاطئ') dot(ev, '#a371f7', 5);
           else if (ev.type === 'مراوغة ناجحة') dot(ev, '#ea580c', 6); else if (ev.type === 'مراوغة فاشلة') dot(ev, '#9a3412', 6, '#fff', 1);
           else if (ev.type === 'استخلاص كرة') dot(ev, '#0d9488', 6); else if (ev.type === 'فقدان كرة') dot(ev, '#b91c1c', 6);
           else if (ev.type === 'تشتيت كرة') dot(ev, '#ec4899', 6);
+          else if (ev.type === 'ركلة جزاء') dot(ev, '#facc15', 7, '#dc2626', 2);
+          else if (ev.type === 'تصدي حارس') dot(ev, '#06b6d4', 7, '#fff', 1.8);
+          else if (ev.type === 'كروس حارس') dot(ev, '#6366f1', 6.5, '#fff', 1.5);
           else if (ev.type === 'التحام هوائي فائز') dot(ev, '#5c6bc0', 6); else if (ev.type === 'التحام هوائي خاسر') dot(ev, '#7986cb', 6, '#fff', 1);
           else if (ev.type === 'التحام أرضي فائز') dot(ev, '#0f766e', 6); else if (ev.type === 'التحام أرضي خاسر') dot(ev, '#be123c', 6, '#fff', 1);
           else if (ev.type === 'تسديدة') dot(ev, '#d97706', 6); else if (ev.type === 'هدف') dot(ev, '#eab308', 8, '#000', 2);
@@ -884,6 +949,12 @@
         <tr><td>التحامات أرضية خاسرة</td><td style="text-align:center; color:#be123c;">${stats.groundBad}</td><td style="text-align:center; color:#be123c;">${pct(stats.groundBad,tg)}</td></tr>
         <tr><td>عرضيات (كروس) صحيحة</td><td style="text-align:center; color:#0284c7;">${stats.crossOk}</td><td style="text-align:center; color:#0284c7;">${pct(stats.crossOk,tc)}</td></tr>
         <tr><td>عرضيات (كروس) خاطئة</td><td style="text-align:center; color:#ef4444;">${stats.crossBad}</td><td style="text-align:center; color:#ef4444;">${pct(stats.crossBad,tc)}</td></tr>
+        <tr><td>ركنيات (كورنر)</td><td style="text-align:center; color:#0d9488;">${stats.corner}</td><td style="text-align:center;">-</td></tr>
+        <tr><td>كرات ثابتة (فاول)</td><td style="text-align:center; color:#e11d48;">${stats.freeKick}</td><td style="text-align:center;">-</td></tr>
+        <tr><td>ركلات جزاء</td><td style="text-align:center; color:#ca8a04;">${stats.penalty}</td><td style="text-align:center;">-</td></tr>
+        <tr><td>رميات تماس</td><td style="text-align:center; color:#4d7c0f;">${stats.throwIn}</td><td style="text-align:center;">-</td></tr>
+        <tr><td>تصدي حارس المرمى (Save)</td><td style="text-align:center; color:#0891b2;">${stats.gkSave}</td><td style="text-align:center;">-</td></tr>
+        <tr><td>كروس حارس المرمى (خروج)</td><td style="text-align:center; color:#4f46e5;">${stats.gkCross}</td><td style="text-align:center;">-</td></tr>
         <tr><td>تسديدات على المرمى</td><td style="text-align:center; color:#d97706;">${stats.shots}</td><td style="text-align:center;">-</td></tr>
         <tr><td>أهداف مسجلة ⚽</td><td style="text-align:center; color:#ca8a04; font-weight:900;">${stats.goals}</td><td style="text-align:center;">-</td></tr>`;
 
@@ -924,12 +995,12 @@
     function exportToCSV() {
       if (window.ZiadaPlan && !ZiadaPlan.checkExport('pdf', 'جدول الإحصائيات Excel (CSV)')) return;
       const allPlayers = [...matchConfig.starters, ...matchConfig.subs];
-      const headers = ['اللاعب / المركز','التقييم /10','باص صح','باص خطأ','دقة التمرير %','استلام صح','استلام خطأ','مراوغة ناجحة','مراوغة فاشلة','استخلاص','تشتيت كرة','فقدان','هوائي فائز','هوائي خاسر','أرضي فائز','أرضي خاسر','كروس صح','كروس خطأ','تسديدات','أهداف'];
+      const headers = ['اللاعب / المركز','التقييم /10','باص صح','باص خطأ','دقة التمرير %','استلام صح','استلام خطأ','مراوغة ناجحة','مراوغة فاشلة','استخلاص','تشتيت كرة','فقدان','هوائي فائز','هوائي خاسر','أرضي فائز','أرضي خاسر','كروس صح','كروس خطأ','ركنية (كورنر)','كرة ثابتة','ركلة جزاء','رمية تماس','تصدي حارس','كروس حارس','تسديدات','أهداف'];
       const rows = [headers.join(',')];
       allPlayers.forEach(p => {
         const list = eventsData.filter(e => e.player === p); if (!list.length) return;
         const s = computeStatsForEvents(list), tp = s.ok + s.bad, pAcc = tp > 0 ? Math.round((s.ok/tp)*100) : 0;
-        rows.push([`"${p.replace(/"/g,'""')}"`, s.rating||'-', s.ok, s.bad, pAcc, s.recOk, s.recBad, s.dribbleOk, s.dribbleBad, s.recovery, s.clearance, s.loss, s.airOk, s.airBad, s.groundOk, s.groundBad, s.crossOk, s.crossBad, s.shots, s.goals].join(','));
+        rows.push([`"${p.replace(/"/g,'""')}"`, s.rating||'-', s.ok, s.bad, pAcc, s.recOk, s.recBad, s.dribbleOk, s.dribbleBad, s.recovery, s.clearance, s.loss, s.airOk, s.airBad, s.groundOk, s.groundBad, s.crossOk, s.crossBad, s.corner, s.freeKick, s.penalty, s.throwIn, s.gkSave, s.gkCross, s.shots, s.goals].join(','));
       });
       if (rows.length === 1) return alert('لا توجد إحصائيات مسجلة لتصديرها!');
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + rows.join('\n')], { type:'text/csv;charset=utf-8;' }));
