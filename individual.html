@@ -49,7 +49,7 @@
     .btn-pass-ok { background:#1f6feb; color:#fff; } .btn-pass-bad { background:#da3633; color:#fff; } .btn-receive { background:#8957e5; color:#fff; }
     .btn-dribble { background:#ea580c; color:#fff; } .btn-recovery { background:#0d9488; color:#fff; } .btn-loss { background:#b91c1c; color:#fff; }
     .btn-air { background:#5c6bc0; color:#fff; } .btn-shot { background:#d97706; color:#fff; } .btn-goal { background:#eab308; color:#070b12; }
-    .btn-cross { background:#0284c7; color:#fff; } .btn-possession { background:#16a34a; color:#fff; }
+    .btn-cross { background:#0284c7; color:#fff; } .btn-clearance { background:#db2777; color:#fff; }
 
     .video-main-area { display:flex; flex-direction:column; gap:10px; min-width:0; }
     .video-container { width:100%; background:#000; border-radius:10px; overflow:hidden; border:1px solid #1e293b; }
@@ -245,7 +245,7 @@
           <button class="tag-btn btn-shot" onclick="openPitchModal('تسديدة')"><span><span class="key-badge">8</span> تسديد</span> <i class="fa-solid fa-crosshairs"></i></button>
           <button class="tag-btn btn-goal" onclick="openPitchModal('هدف')"><span><span class="key-badge">9</span> هدف مسجل</span> <i class="fa-solid fa-fire"></i></button>
           <button class="tag-btn btn-cross" onclick="openCrossChoiceModal()"><span><span class="key-badge">0</span> كرة عرضية</span> <i class="fa-solid fa-repeat"></i></button>
-          <button id="possessionBtn" class="tag-btn btn-possession" onclick="togglePossession()" style="grid-column:1 / -1;"><span>استحواذ: متوقف</span> <i class="fa-solid fa-stopwatch"></i></button>
+          <button class="tag-btn btn-clearance" onclick="openPitchModal('تشتيت كرة')" style="grid-column:1 / -1;"><span><span class="key-badge">C</span> تشتيت كورة</span> <i class="fa-solid fa-angles-up"></i></button>
         </div>
       </aside>
 
@@ -292,7 +292,7 @@
               <button class="btn-export secondary" onclick="exportToPDF('active')"><i class="fa-solid fa-users"></i> PDF (المشاركين)</button>
               <button class="btn-export csv" onclick="exportToCSV()" title="تصدير جدول إحصائيات الفريق لـ Excel"><i class="fa-solid fa-file-excel"></i> Excel</button>
             </div>
-            <div class="hotkey-hint-box">⌨️ <b>اختصارات سريعة:</b> <b>Space</b> تشغيل/إيقاف | <b>0–9</b> رصد فوري | <b>Z</b> تراجع | <b>أسهم</b> تقديم/تأخير.</div>
+            <div class="hotkey-hint-box">⌨️ <b>اختصارات سريعة:</b> <b>Space</b> تشغيل/إيقاف | <b>0–9</b> رصد فوري | <b>C</b> تشتيت | <b>Z</b> تراجع | <b>أسهم</b> تقديم/تأخير.</div>
           </div>
 
           <div style="display:flex; flex-direction:column; gap:8px;">
@@ -318,7 +318,7 @@
         </div>
         <div class="match-meta">
           <div style="font-weight:800; font-size:15px; color:#0969da;" id="dispMatchFormation">طريقة اللعب: 4-3-3</div>
-          <div style="font-size:12.5px; margin-top:2px;">زمن الاستحواذ المسجل: <b id="dispPossession">0 ثانية</b></div>
+          <div style="font-size:12.5px; margin-top:2px;">إجمالي الأحداث المسجلة: <b id="dispTotalEvents">0 حدث</b></div>
         </div>
       </div>
 
@@ -347,6 +347,7 @@
             <div class="legend-item"><div class="legend-circle" style="background:#9a3412;"></div> مراوغة✖</div>
             <div class="legend-item"><div class="legend-circle" style="background:#0d9488;"></div> استخلاص</div>
             <div class="legend-item"><div class="legend-circle" style="background:#b91c1c;"></div> فقدان</div>
+            <div class="legend-item"><div class="legend-circle" style="background:#ec4899;"></div> تشتيت</div>
             <div class="legend-item"><div class="legend-box" style="background:#0969da;"></div> كروس صح</div>
             <div class="legend-item"><div class="legend-box" style="background:#f85149;"></div> كروس خطأ</div>
             <div class="legend-item"><div class="legend-circle" style="background:#d97706;"></div> تسديد</div>
@@ -509,8 +510,7 @@
 
   <script>
     const AUTOSAVE_KEY = 'ziada_autosave_individual_v1';
-    let eventsData = [], currentEvent = null, clickStep = 0;
-    let isPossession = false, possessionSeconds = 0, possessionTimer = null, pitchViewMode = 'events';
+    let eventsData = [], currentEvent = null, clickStep = 0, pitchViewMode = 'events';
     let loadedVideoName = '', pendingSeekAfterLoad = null, lastSavedVideoTime = 0, autosaveTimer = null, isRestoring = false;
     let matchConfig = { myTeam:'فريقنا', opponent:'المنافس', primaryKitColor:'#1e3a8a', secondaryKitColor:'#ffffff', formation:'4-3-3', starters:[], subs:[] };
 
@@ -650,7 +650,7 @@
       const progressBox = document.getElementById('aiProgressBox'), progressFill = document.getElementById('aiProgressFill'), statusLbl = document.getElementById('aiStatusText');
       document.getElementById('btnStartAI').style.display = 'none'; progressBox.style.display = 'block';
       let progress = 0; const duration = Math.min(video.duration || 120, 120);
-      const steps = [`تجهيز بيانات محاكاة ${matchConfig.myTeam}...`, 'توليد مسارات التمرير والتحركات...', 'حساب الالتحامات والاستخلاصات...', 'تحديث الخريطة الحرارية والتقييم الفني...'];
+      const steps = [`تجهيز بيانات محاكاة ${matchConfig.myTeam}...`, 'توليد مسارات التمرير والتحركات...', 'حساب الالتحامات والاستخلاصات والتشتيت...', 'تحديث الخريطة الحرارية والتقييم الفني...'];
       const iv = setInterval(() => {
         progress += 5; progressFill.style.width = progress + '%'; statusLbl.innerText = steps[Math.min(Math.floor(progress/25), steps.length-1)];
         if (progress >= 100) { clearInterval(iv); setTimeout(() => { generateAIEvents(mode, targetPlayer, duration); closeAIAutoModal(); showToast('تم توليد بيانات المحاكاة التجريبية ✓'); }, 300); }
@@ -659,7 +659,7 @@
 
     function generateAIEvents(mode, targetPlayer, maxDuration) {
       const samplePlayers = mode === 'player' ? [targetPlayer] : [...matchConfig.starters];
-      const eventTypes = ['باص صحيح','باص صحيح','باص خاطئ','استلام صحيح','استخلاص كرة','مراوغة ناجحة','تسديدة','كروس صحيح','التحام هوائي فائز','التحام أرضي فائز'];
+      const eventTypes = ['باص صحيح','باص صحيح','باص خاطئ','استلام صحيح','استخلاص كرة','تشتيت كرة','مراوغة ناجحة','تسديدة','كروس صحيح','التحام هوائي فائز','التحام أرضي فائز'];
       let numEvents = Math.floor(Math.random() * 8) + 14;
       if (window.ZiadaPlan && !ZiadaPlan.isGold()) {
         const maxAllowed = parseInt(ZiadaPlan.getConfig().maxIndividualEvents, 10) || 0;
@@ -778,25 +778,15 @@
       else if (e.key === '8') openPitchModal('تسديدة');
       else if (e.key === '9') openPitchModal('هدف');
       else if (e.key === '0') openCrossChoiceModal();
+      else if (e.key.toLowerCase() === 'c' && !e.ctrlKey) openPitchModal('تشتيت كرة');
       else if (e.key.toLowerCase() === 'z' && !e.ctrlKey) undoLastEvent();
     });
-
-    function togglePossession() {
-      const btn = document.getElementById('possessionBtn'); isPossession = !isPossession;
-      if (isPossession) {
-        btn.innerHTML = '<span>الاستحواذ: شغال</span> <i class="fa-solid fa-spinner fa-spin"></i>'; btn.style.background = '#dc2626';
-        possessionTimer = setInterval(() => { possessionSeconds++; document.getElementById('dispPossession').innerText = `${possessionSeconds} ثانية`; if (possessionSeconds % 5 === 0) scheduleAutoSave(); }, 1000);
-      } else {
-        btn.innerHTML = `<span>الاستحواذ: متوقف (${possessionSeconds}ث)</span> <i class="fa-solid fa-stopwatch"></i>`; btn.style.background = '#16a34a'; clearInterval(possessionTimer); scheduleAutoSave();
-      }
-    }
 
     function deleteEventById(id) { if (confirm('هل أنت متأكد من حذف هذا الحدث من السجل؟')) { eventsData = eventsData.filter(e => e.id !== id); renderCurrentPlayerView(); scheduleAutoSave(); } }
     function undoLastEvent() { if (eventsData.length) { eventsData.pop(); renderCurrentPlayerView(); scheduleAutoSave(); showToast('تم التراجع عن آخر حدث'); } else showToast('لا توجد أحداث للتراجع عنها'); }
     function clearAllData() {
-      if (!confirm('هل أنت متأكد من مسح جميع الأحداث وزمن الاستحواذ المسجل بالكامل؟')) return;
-      eventsData = []; if (isPossession) togglePossession(); possessionSeconds = 0;
-      document.getElementById('dispPossession').innerText = '0 ثانية'; document.getElementById('possessionBtn').innerHTML = '<span>استحواذ: متوقف</span> <i class="fa-solid fa-stopwatch"></i>';
+      if (!confirm('هل أنت متأكد من مسح جميع الأحداث المسجلة بالكامل؟')) return;
+      eventsData = [];
       renderCurrentPlayerView(); scheduleAutoSave(); showToast('تم مسح جميع البيانات');
     }
 
@@ -810,16 +800,17 @@
     }
 
     function computeStatsForEvents(list) {
-      const s = { ok:0, bad:0, recOk:0, recBad:0, recovery:0, loss:0, dribbleOk:0, dribbleBad:0, airOk:0, airBad:0, groundOk:0, groundBad:0, shots:0, goals:0, crossOk:0, crossBad:0 };
+      const s = { ok:0, bad:0, recOk:0, recBad:0, recovery:0, loss:0, clearance:0, dribbleOk:0, dribbleBad:0, airOk:0, airBad:0, groundOk:0, groundBad:0, shots:0, goals:0, crossOk:0, crossBad:0 };
       list.forEach(ev => {
         if (ev.type === 'باص صحيح') s.ok++; else if (ev.type === 'باص خاطئ') s.bad++; else if (ev.type === 'كروس صحيح') s.crossOk++; else if (ev.type === 'كروس خاطئ') s.crossBad++;
         else if (ev.type === 'استلام صحيح') s.recOk++; else if (ev.type === 'استلام خاطئ') s.recBad++; else if (ev.type === 'مراوغة ناجحة') s.dribbleOk++; else if (ev.type === 'مراوغة فاشلة') s.dribbleBad++;
-        else if (ev.type === 'استخلاص كرة') s.recovery++; else if (ev.type === 'فقدان كرة') s.loss++; else if (ev.type === 'التحام هوائي فائز') s.airOk++; else if (ev.type === 'التحام هوائي خاسر') s.airBad++;
+        else if (ev.type === 'استخلاص كرة') s.recovery++; else if (ev.type === 'فقدان كرة') s.loss++; else if (ev.type === 'تشتيت كرة') s.clearance++;
+        else if (ev.type === 'التحام هوائي فائز') s.airOk++; else if (ev.type === 'التحام هوائي خاسر') s.airBad++;
         else if (ev.type === 'التحام أرضي فائز') s.groundOk++; else if (ev.type === 'التحام أرضي خاسر') s.groundBad++; else if (ev.type === 'تسديدة') s.shots++; else if (ev.type === 'هدف') s.goals++;
       });
       let rating = null;
       if (list.length > 0) {
-        let r = 6.0 + s.goals*1.1 + s.shots*0.25 + s.ok*0.08 - s.bad*0.12 + s.crossOk*0.25 - s.crossBad*0.08 + s.dribbleOk*0.28 - s.dribbleBad*0.15 + s.recovery*0.25 - s.loss*0.22 + (s.airOk+s.groundOk)*0.18 - (s.airBad+s.groundBad)*0.12 + s.recOk*0.05 - s.recBad*0.12;
+        let r = 6.0 + s.goals*1.1 + s.shots*0.25 + s.ok*0.08 - s.bad*0.12 + s.crossOk*0.25 - s.crossBad*0.08 + s.dribbleOk*0.28 - s.dribbleBad*0.15 + s.recovery*0.25 + s.clearance*0.15 - s.loss*0.22 + (s.airOk+s.groundOk)*0.18 - (s.airBad+s.groundBad)*0.12 + s.recOk*0.05 - s.recBad*0.12;
         rating = Math.max(3.0, Math.min(10.0, r)).toFixed(1);
       }
       return { ...s, rating };
@@ -832,6 +823,7 @@
       drawVerticalPitch(activeCtx, activeCanvas.width, activeCanvas.height);
 
       const filteredEvents = isTeamAll ? [...eventsData] : eventsData.filter(ev => ev.player === sel);
+      document.getElementById('dispTotalEvents').innerText = `${filteredEvents.length} حدث`;
       const stats = computeStatsForEvents(filteredEvents), heatPoints = [];
       let totalDistanceMeters = 0, prevPt = null;
       filteredEvents.forEach(ev => {
@@ -859,6 +851,7 @@
           else if (ev.type === 'استلام صحيح') dot(ev, '#238636', 5); else if (ev.type === 'استلام خاطئ') dot(ev, '#a371f7', 5);
           else if (ev.type === 'مراوغة ناجحة') dot(ev, '#ea580c', 6); else if (ev.type === 'مراوغة فاشلة') dot(ev, '#9a3412', 6, '#fff', 1);
           else if (ev.type === 'استخلاص كرة') dot(ev, '#0d9488', 6); else if (ev.type === 'فقدان كرة') dot(ev, '#b91c1c', 6);
+          else if (ev.type === 'تشتيت كرة') dot(ev, '#ec4899', 6);
           else if (ev.type === 'التحام هوائي فائز') dot(ev, '#5c6bc0', 6); else if (ev.type === 'التحام هوائي خاسر') dot(ev, '#7986cb', 6, '#fff', 1);
           else if (ev.type === 'التحام أرضي فائز') dot(ev, '#0f766e', 6); else if (ev.type === 'التحام أرضي خاسر') dot(ev, '#be123c', 6, '#fff', 1);
           else if (ev.type === 'تسديدة') dot(ev, '#d97706', 6); else if (ev.type === 'هدف') dot(ev, '#eab308', 8, '#000', 2);
@@ -883,6 +876,7 @@
         <tr><td>مراوغة ناجحة (1v1)</td><td style="text-align:center; color:#ea580c;">${stats.dribbleOk}</td><td style="text-align:center; color:#ea580c;">${pct(stats.dribbleOk,td)}</td></tr>
         <tr><td>مراوغة فاشلة</td><td style="text-align:center; color:#9a3412;">${stats.dribbleBad}</td><td style="text-align:center; color:#9a3412;">${pct(stats.dribbleBad,td)}</td></tr>
         <tr><td>استخلاص كرة (قطع ناجح)</td><td style="text-align:center; color:#0d9488;">${stats.recovery}</td><td style="text-align:center;">-</td></tr>
+        <tr><td>تشتيت كرة (إبعاد خطر)</td><td style="text-align:center; color:#db2777;">${stats.clearance}</td><td style="text-align:center;">-</td></tr>
         <tr><td>فقدان كرة</td><td style="text-align:center; color:#b91c1c;">${stats.loss}</td><td style="text-align:center;">-</td></tr>
         <tr><td>التحامات هوائية فائزة</td><td style="text-align:center; color:#5c6bc0;">${stats.airOk}</td><td style="text-align:center; color:#5c6bc0;">${pct(stats.airOk,ta)}</td></tr>
         <tr><td>التحامات هوائية خاسرة</td><td style="text-align:center; color:#7986cb;">${stats.airBad}</td><td style="text-align:center; color:#7986cb;">${pct(stats.airBad,ta)}</td></tr>
@@ -930,12 +924,12 @@
     function exportToCSV() {
       if (window.ZiadaPlan && !ZiadaPlan.checkExport('pdf', 'جدول الإحصائيات Excel (CSV)')) return;
       const allPlayers = [...matchConfig.starters, ...matchConfig.subs];
-      const headers = ['اللاعب / المركز','التقييم /10','باص صح','باص خطأ','دقة التمرير %','استلام صح','استلام خطأ','مراوغة ناجحة','مراوغة فاشلة','استخلاص','فقدان','هوائي فائز','هوائي خاسر','أرضي فائز','أرضي خاسر','كروس صح','كروس خطأ','تسديدات','أهداف'];
+      const headers = ['اللاعب / المركز','التقييم /10','باص صح','باص خطأ','دقة التمرير %','استلام صح','استلام خطأ','مراوغة ناجحة','مراوغة فاشلة','استخلاص','تشتيت كرة','فقدان','هوائي فائز','هوائي خاسر','أرضي فائز','أرضي خاسر','كروس صح','كروس خطأ','تسديدات','أهداف'];
       const rows = [headers.join(',')];
       allPlayers.forEach(p => {
         const list = eventsData.filter(e => e.player === p); if (!list.length) return;
         const s = computeStatsForEvents(list), tp = s.ok + s.bad, pAcc = tp > 0 ? Math.round((s.ok/tp)*100) : 0;
-        rows.push([`"${p.replace(/"/g,'""')}"`, s.rating||'-', s.ok, s.bad, pAcc, s.recOk, s.recBad, s.dribbleOk, s.dribbleBad, s.recovery, s.loss, s.airOk, s.airBad, s.groundOk, s.groundBad, s.crossOk, s.crossBad, s.shots, s.goals].join(','));
+        rows.push([`"${p.replace(/"/g,'""')}"`, s.rating||'-', s.ok, s.bad, pAcc, s.recOk, s.recBad, s.dribbleOk, s.dribbleBad, s.recovery, s.clearance, s.loss, s.airOk, s.airBad, s.groundOk, s.groundBad, s.crossOk, s.crossBad, s.shots, s.goals].join(','));
       });
       if (rows.length === 1) return alert('لا توجد إحصائيات مسجلة لتصديرها!');
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + rows.join('\n')], { type:'text/csv;charset=utf-8;' }));
@@ -943,8 +937,8 @@
     }
 
     // الحفظ التلقائي
-    function collectIndividualState() { return { savedAt:new Date().toISOString(), matchConfig, eventsData, possessionSeconds, selectedPlayer:pSelect.value, pitchViewMode, videoFileName:loadedVideoName||'', lastVideoTime:video.src?video.currentTime:(pendingSeekAfterLoad||0) }; }
-    function hasMeaningfulState(s) { return s && ((s.eventsData && s.eventsData.length > 0) || (s.possessionSeconds && s.possessionSeconds > 0)); }
+    function collectIndividualState() { return { savedAt:new Date().toISOString(), matchConfig, eventsData, selectedPlayer:pSelect.value, pitchViewMode, videoFileName:loadedVideoName||'', lastVideoTime:video.src?video.currentTime:(pendingSeekAfterLoad||0) }; }
+    function hasMeaningfulState(s) { return s && (s.eventsData && s.eventsData.length > 0); }
     function saveProjectNow() {
       if (isRestoring) return;
       const badge = document.getElementById('autosaveBadge');
@@ -967,7 +961,7 @@
         const dt = s.savedAt ? new Date(s.savedAt).toLocaleString('ar-EG') : 'غير معروف';
         const matchTxt = s.matchConfig ? `${escapeHtml(s.matchConfig.myTeam)} × ${escapeHtml(s.matchConfig.opponent)}` : '';
         const vidTxt = s.videoFileName ? `<div><b>الفيديو:</b> ${escapeHtml(s.videoFileName)} (الدقيقة ${formatTime(s.lastVideoTime)})</div>` : '';
-        document.getElementById('recoveryMetaInfo').innerHTML = `<div><i class="fa-regular fa-clock" style="color:var(--accent);"></i> <b>آخر حفظ:</b> ${dt}</div><div><i class="fa-solid fa-shirt" style="color:var(--primary);"></i> <b>المباراة:</b> ${matchTxt}</div><div><i class="fa-solid fa-list-check" style="color:#4ade80;"></i> <b>الأحداث المسجلة:</b> ${s.eventsData?.length||0} حدث | <b>الاستحواذ:</b> ${s.possessionSeconds||0}ث</div>${vidTxt}`;
+        document.getElementById('recoveryMetaInfo').innerHTML = `<div><i class="fa-regular fa-clock" style="color:var(--accent);"></i> <b>آخر حفظ:</b> ${dt}</div><div><i class="fa-solid fa-shirt" style="color:var(--primary);"></i> <b>المباراة:</b> ${matchTxt}</div><div><i class="fa-solid fa-list-check" style="color:#4ade80;"></i> <b>الأحداث المسجلة:</b> ${s.eventsData?.length||0} حدث</div>${vidTxt}`;
         document.getElementById('recoveryModal').style.display = 'flex';
       } catch (e) { localStorage.removeItem(AUTOSAVE_KEY); }
     }
@@ -986,8 +980,6 @@
         applyTeamBannerUI(); rebuildPlayerDropdowns(s.selectedPlayer);
       }
       eventsData = Array.isArray(s.eventsData) ? s.eventsData : [];
-      possessionSeconds = s.possessionSeconds || 0; document.getElementById('dispPossession').innerText = `${possessionSeconds} ثانية`;
-      if (possessionSeconds > 0) document.getElementById('possessionBtn').innerHTML = `<span>الاستحواذ: متوقف (${possessionSeconds}ث)</span> <i class="fa-solid fa-stopwatch"></i>`;
       loadedVideoName = s.videoFileName || '';
       if (s.videoFileName) {
         pendingSeekAfterLoad = s.lastVideoTime || 0;
