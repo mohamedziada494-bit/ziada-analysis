@@ -15,7 +15,8 @@
   <style>
     :root { --bg-dark:#070b12; --card-bg:#111827; --border-color:#1f2937; --primary:#38bdf8; --accent:#f59e0b; --danger:#ef4444; --success:#10b981; --purple:#a855f7; --text:#f8fafc; --text-muted:#94a3b8; }
     * { margin:0; padding:0; box-sizing:border-box; font-family:'Cairo',sans-serif; -webkit-tap-highlight-color:transparent; }
-    body { background-color:var(--bg-dark); color:var(--text); padding:12px; min-height:100vh; overflow-x:hidden; }
+    html, body { max-width:100%; overflow-x:hidden; background-color:var(--bg-dark); color:var(--text); min-height:100vh; }
+    body { padding:12px; }
     .main-wrapper { max-width:1580px; margin:auto; display:flex; flex-direction:column; gap:12px; }
 
     .top-nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:var(--card-bg); padding:12px 18px; border-radius:12px; border:1px solid var(--border-color); }
@@ -42,6 +43,7 @@
     .btn-tag:hover { filter:brightness(1.15); transform:translateX(-2px); }
     .btn-tag.recording-active { background:#b91c1c !important; border-color:#ef4444 !important; animation:pulseRecord 1.2s infinite; }
     @keyframes pulseRecord { 0% { box-shadow:0 0 0 0 rgba(239,68,68,0.7); } 70% { box-shadow:0 0 0 10px rgba(239,68,68,0); } 100% { box-shadow:0 0 0 0 rgba(239,68,68,0); } }
+    @keyframes pulseTrack { 0% { box-shadow:0 0 0 0 rgba(16,185,129,0.75); } 70% { box-shadow:0 0 0 10px rgba(16,185,129,0); } 100% { box-shadow:0 0 0 0 rgba(16,185,129,0); } }
 
     .tag-att { border-right:4px solid #3b82f6; } .tag-ind { border-right:4px solid #8b5cf6; } .tag-def { border-right:4px solid #ef4444; }
     .tag-goal { border-right:4px solid #f59e0b; } .tag-set-att { border-right:4px solid #06b6d4; } .tag-set-def { border-right:4px solid #f97316; }
@@ -125,14 +127,22 @@
     .studio-video-viewport { position:relative; flex:1; background:#000; border-radius:8px; overflow:hidden; display:flex; justify-content:center; align-items:center; min-height:240px; touch-action:none; }
     #studioPlayerVideo { width:100%; height:100%; object-fit:contain; pointer-events:none; }
     #studioInteractiveCanvas { position:absolute; cursor:crosshair; z-index:10; touch-action:none; }
-    .freeze-countdown-badge { position:absolute; top:16px; right:16px; background:linear-gradient(135deg,#0284c7,#2563eb); color:#fff; font-size:13px; font-weight:800; padding:7px 16px; border-radius:30px; display:none; align-items:center; gap:8px; z-index:60; box-shadow:0 0 20px rgba(56,189,248,0.7); border:2px solid #fff; }
-    .shape-floating-toolbar { position:absolute; display:none; background:rgba(15,23,42,0.96); border:1.5px solid var(--primary); border-radius:30px; padding:5px 10px; gap:7px; align-items:center; z-index:50; box-shadow:0 8px 25px rgba(0,0,0,0.85),0 0 15px rgba(56,189,248,0.45); transform:translate(-50%,-100%); }
+
+    .freeze-countdown-badge { position:absolute; top:14px; right:14px; background:linear-gradient(135deg,#0284c7,#2563eb); color:#fff; font-size:13px; font-weight:800; padding:7px 16px; border-radius:30px; display:none; align-items:center; gap:8px; z-index:60; box-shadow:0 0 20px rgba(56,189,248,0.7); border:2px solid #fff; }
+    .tracking-live-badge { position:absolute; top:14px; left:50%; transform:translateX(-50%); background:rgba(6,78,59,0.95); color:#ecfdf5; font-size:12.5px; font-weight:800; padding:7px 14px; border-radius:999px; display:none; align-items:center; gap:10px; z-index:65; border:2px solid #34d399; animation:pulseTrack 1.4s infinite; white-space:nowrap; }
+    .btn-stop-track { background:#ef4444; color:#fff; border:none; padding:4px 12px; border-radius:999px; font-size:11.5px; font-weight:800; cursor:pointer; }
+
+    /* شريط التحكم الطاير — مرفوع بوضوح عن الرسمة */
+    .shape-floating-toolbar { position:absolute; display:none; background:rgba(10,16,30,0.95); backdrop-filter:blur(8px); border:1.5px solid var(--primary); border-radius:999px; padding:5px 9px; gap:6px; align-items:center; z-index:55; box-shadow:0 10px 28px rgba(0,0,0,0.85),0 0 16px rgba(56,189,248,0.35); transform:translate(-50%,-100%); }
+    .shape-floating-toolbar.below-shape { transform:translate(-50%,0); }
     .shape-btn { background:#334155; border:none; color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; width:31px; height:31px; border-radius:50%; transition:0.2s; font-size:13px; }
-    .shape-btn:hover { transform:scale(1.12); }
-    .btn-shape-ok { background:#10b981; width:35px; height:35px; font-size:16px; }
-    .btn-shape-del { background:#ef4444; width:35px; height:35px; font-size:16px; }
+    .shape-btn:hover { transform:scale(1.1); }
+    .btn-shape-ok { background:#10b981; width:34px; height:34px; font-size:15px; }
+    .btn-shape-del { background:#ef4444; width:34px; height:34px; font-size:15px; }
     .btn-shape-scale-up { background:#3b82f6; } .btn-shape-scale-down { background:#475569; } .btn-shape-edit { background:#f59e0b; color:#070b12; }
     .btn-shape-move { background:#0284c7; } .btn-shape-move.active { background:#f59e0b; color:#070b12; box-shadow:0 0 10px #f59e0b; }
+    .btn-shape-track { width:auto; border-radius:999px; padding:0 11px; gap:5px; font-size:11.5px; font-weight:800; background:linear-gradient(135deg,#059669,#10b981); color:#fff; border:1px solid #6ee7b7; height:32px; }
+    .btn-shape-track.tracked { background:linear-gradient(135deg,#d97706,#f59e0b); color:#070b12; border-color:#fde68a; }
 
     .studio-tools-sidebar { background:var(--card-bg); border:1px solid var(--border-color); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:5px; overflow-y:auto; }
     .tool-btn { width:100%; background:#0f172a; border:1px solid var(--border-color); color:#e2e8f0; padding:7px 9px; border-radius:7px; font-size:11.5px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:8px; transition:0.2s; text-align:right; }
@@ -287,8 +297,8 @@
 
         <div class="studio-launch-bar">
           <div>
-            <b style="color:#fff; font-size:14px;"><i class="fa-solid fa-wand-magic-sparkles" style="color:#f472b6;"></i> استوديو الرسم التكتيكي الأوروبي</b>
-            <p style="font-size:12px; color:#cbd5e1; margin-top:2px;">13 أداة تحليلية احترافية مع وقفة تلقائية للرسم واستكمال نظيف للفيديو</p>
+            <b style="color:#fff; font-size:14px;"><i class="fa-solid fa-wand-magic-sparkles" style="color:#f472b6;"></i> استوديو الرسم التكتيكي الأوروبي + تتبع اللاعبين</b>
+            <p style="font-size:12px; color:#cbd5e1; margin-top:2px;">رسومات 3D بجودة البث التلفزيوني، مع خيار تتبع حركة اللاعب أو الوقفة التحليلية الثابتة</p>
           </div>
           <button class="btn-open-studio" onclick="openStudioFullscreen()"><span>فتح استوديو الرسم التكتيكي</span><i class="fa-solid fa-palette"></i></button>
         </div>
@@ -300,7 +310,7 @@
         <div class="export-step-box">
           <div class="export-step-label"><i class="fa-solid fa-palette"></i><span>1. نمط الفيديو المُصدر:</span></div>
           <div class="export-radio-group">
-            <label class="export-radio-item selected" id="lblOverlayYes"><input type="radio" name="exportOverlayMode" value="with_overlay" checked onchange="updateExportUI()"><span>تصدير بالرسم (وقفة تحليلية ثم فيديو نظيف)</span></label>
+            <label class="export-radio-item selected" id="lblOverlayYes"><input type="radio" name="exportOverlayMode" value="with_overlay" checked onchange="updateExportUI()"><span>تصدير بالرسم والتتبع (وقفة للثابت + حركة للمتتبع)</span></label>
             <label class="export-radio-item" id="lblOverlayNo"><input type="radio" name="exportOverlayMode" value="no_overlay" onchange="updateExportUI()"><span>تصدير فيديو خام (بدون رسم)</span></label>
           </div>
         </div>
@@ -388,9 +398,18 @@
         <div class="studio-video-viewport" id="studioViewport">
           <video id="studioPlayerVideo" playsinline></video>
           <canvas id="studioInteractiveCanvas"></canvas>
+
           <div class="freeze-countdown-badge" id="freezeBadge"><i class="fa-solid fa-hand-holding-hand"></i><span>وقفة تحليلية: <b id="freezeTimerText">4</b> ثوانٍ</span></div>
+
+          <div class="tracking-live-badge" id="trackingBadge">
+            <i class="fa-solid fa-crosshairs fa-spin"></i>
+            <span>جاري تتبع حركة اللاعب لايف (اسحب للتصحيح إن لزم)</span>
+            <button class="btn-stop-track" onclick="stopShapeTracking()"><i class="fa-solid fa-stop"></i> إنهاء وحفظ</button>
+          </div>
+
           <div class="shape-floating-toolbar" id="shapeFloatingToolbar">
-            <button class="shape-btn btn-shape-ok" title="تثبيت واعتماد الرسمة (Enter)" onclick="confirmShape()"><i class="fa-solid fa-check"></i></button>
+            <button class="shape-btn btn-shape-ok" title="تثبيت كرسمة ثابتة (Enter)" onclick="confirmShape()"><i class="fa-solid fa-check"></i></button>
+            <button class="shape-btn btn-shape-track" id="btnShapeTrack" title="تتبع حركة اللاعب بدون إيقاف الفيديو" onclick="handleTrackButtonClick()"><i class="fa-solid fa-crosshairs"></i><span>تتبع</span></button>
             <button class="shape-btn btn-shape-scale-up" title="تكبير (+)" onclick="scaleActiveShape(1.15)"><i class="fa-solid fa-plus"></i></button>
             <button class="shape-btn btn-shape-scale-down" title="تصغير (-)" onclick="scaleActiveShape(0.85)"><i class="fa-solid fa-minus"></i></button>
             <button class="shape-btn btn-shape-edit" id="btnShapeEdit" title="تعديل النص/الرقم" onclick="editShapeLabel()"><i class="fa-solid fa-pen"></i></button>
@@ -411,11 +430,11 @@
       </main>
 
       <aside class="studio-tools-sidebar">
-        <div style="font-size:11.5px; font-weight:800; color:var(--primary); margin-bottom:3px;">🎨 الأدوات التكتيكية الأوروبية:</div>
+        <div style="font-size:11.5px; font-weight:800; color:var(--primary); margin-bottom:3px;">🎨 الأدوات التكتيكية (Broadcast 3D):</div>
         <button class="tool-btn" id="tool_select" onclick="setStudioTool('select')"><i class="fa-solid fa-arrow-pointer" style="color:#94a3b8;"></i> تحديد وتعديل رسمة سابقة</button>
-        <button class="tool-btn active" id="tool_spotlight" onclick="setStudioTool('spotlight')"><i class="fa-solid fa-lightbulb" style="color:#ffffff;"></i> ضوء تسليط مخروطي أبيض</button>
-        <button class="tool-btn" id="tool_player_ring" onclick="setStudioTool('player_ring')"><i class="fa-solid fa-circle-dot" style="color:#38bdf8;"></i> حلقة إبراز اللاعب (3D Ring)</button>
-        <button class="tool-btn" id="tool_arrow_pass" onclick="setStudioTool('arrow_pass')"><i class="fa-solid fa-arrow-left-long" style="color:#38bdf8;"></i> سهم تمرير أرضي نيون</button>
+        <button class="tool-btn active" id="tool_player_ring" onclick="setStudioTool('player_ring')"><i class="fa-solid fa-circle-dot" style="color:#38bdf8;"></i> حلقة إبراز اللاعب (3D Ring)</button>
+        <button class="tool-btn" id="tool_spotlight" onclick="setStudioTool('spotlight')"><i class="fa-solid fa-lightbulb" style="color:#ffffff;"></i> ضوء تسليط مخروطي (Spotlight)</button>
+        <button class="tool-btn" id="tool_arrow_pass" onclick="setStudioTool('arrow_pass')"><i class="fa-solid fa-arrow-left-long" style="color:#38bdf8;"></i> سهم تمرير أرضي احترافي</button>
         <button class="tool-btn" id="tool_arrow_curve" onclick="setStudioTool('arrow_curve')"><i class="fa-solid fa-route" style="color:#ec4899;"></i> سهم انطلاق وتحرك مقوّس</button>
         <button class="tool-btn" id="tool_teleport" onclick="setStudioTool('teleport')"><i class="fa-solid fa-person-walking-arrow-right" style="color:#a855f7;"></i> نقل لاعب (تمركز بديل Ghost)</button>
         <button class="tool-btn" id="tool_chain_formation" onclick="setStudioTool('chain_formation')"><i class="fa-solid fa-diagram-project" style="color:#ef4444;"></i> منطقة تشكيل لاعبين (Chain)</button>
@@ -498,19 +517,252 @@
     const AUTOSAVE_KEY = 'ziada_autosave_tactical_v1';
     const video = document.getElementById('matchVideo'), studioVideo = document.getElementById('studioPlayerVideo');
     const studioViewport = document.getElementById('studioViewport'), sCanvas = document.getElementById('studioInteractiveCanvas'), sCtx = sCanvas.getContext('2d');
-    const floatingToolbar = document.getElementById('shapeFloatingToolbar'), btnShapeMove = document.getElementById('btnShapeMove'), btnShapeEdit = document.getElementById('btnShapeEdit');
-    const freezeBadge = document.getElementById('freezeBadge'), freezeTimerText = document.getElementById('freezeTimerText');
+    const floatingToolbar = document.getElementById('shapeFloatingToolbar'), btnShapeMove = document.getElementById('btnShapeMove'), btnShapeEdit = document.getElementById('btnShapeEdit'), btnShapeTrack = document.getElementById('btnShapeTrack');
+    const freezeBadge = document.getElementById('freezeBadge'), freezeTimerText = document.getElementById('freezeTimerText'), trackingBadge = document.getElementById('trackingBadge');
     const seekSlider = document.getElementById('seekSlider'), timeDisp = document.getElementById('currentTimeDisp'), mainPlayBtn = document.getElementById('mainPlayBtn');
     const studioSeekSlider = document.getElementById('studioSeekSlider'), studioTimeDisp = document.getElementById('studioTimeDisp'), studioPlayBtn = document.getElementById('studioPlayBtn');
     const clipsGrid = document.getElementById('clipsGrid'), studioClipsList = document.getElementById('studioClipsVerticalList');
 
-    let isSeekingMain = false, isSeekingStudio = false, captureMode = 'auto', activeManualRecording = null, clips = [], currentStudioClip = null, activeStudioTool = 'spotlight';
+    let isSeekingMain = false, isSeekingStudio = false, captureMode = 'auto', activeManualRecording = null, clips = [], currentStudioClip = null, activeStudioTool = 'player_ring';
     let isDrawing = false, isMoving = false, isResizing = false, dragStartNX = 0, dragStartNY = 0, activeShape = null, mouseHoverNX = 0, mouseHoverNY = 0;
     let isFreezeActive = false, freezeTimer = null, activeFreezingTime = null, triggeredPausesInPlay = new Set();
     let editingClipTarget = null, loadedVideoName = '', pendingSeekAfterLoad = null, lastSavedVideoTime = 0, autosaveTimer = null;
-    let isExportRunning = false, exportCancelRequested = false;
+    let isExportRunning = false, exportCancelRequested = false, studioPlayRafId = null;
 
-    function showToast(msg) { const t = document.getElementById('toastMsg'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 2300); }
+    // ==========================================
+    // محرك تتبع اللاعب الذكي (Optical Patch Tracker + Manual Assist)
+    // ==========================================
+    const TRACK_W = 320, TRACK_H = 180;
+    const trackCanvas = document.createElement('canvas');
+    trackCanvas.width = TRACK_W; trackCanvas.height = TRACK_H;
+    const trackCtx = trackCanvas.getContext('2d', { willReadFrequently: true });
+
+    let isTrackingActive = false, trackingShape = null, trackTemplate = null, trackTplW = 15, trackTplH = 19;
+    let trackCurX = 0, trackCurY = 0, trackVelX = 0, trackVelY = 0, trackBaseAnchor = { x: 0.5, y: 0.5 }, trackLastSavedT = -1;
+    let isManualTrackDrag = false;
+
+    function getShapeAnchor(shape) {
+      if (!shape) return { x: 0.5, y: 0.5 };
+      if (shape.x !== undefined && shape.y !== undefined) return { x: shape.x, y: shape.y };
+      if (shape.bottomX !== undefined) return { x: shape.bottomX, y: shape.bottomY };
+      if (shape.originX !== undefined) return { x: shape.originX, y: shape.originY };
+      if (shape.players && shape.players.length) {
+        const sx = shape.players.reduce((a, p) => a + p.x, 0) / shape.players.length;
+        const sy = shape.players.reduce((a, p) => a + p.y, 0) / shape.players.length;
+        return { x: sx, y: sy };
+      }
+      if (shape.x1 !== undefined && shape.x2 !== undefined) return { x: (shape.x1 + shape.x2) / 2, y: (shape.y1 + shape.y2) / 2 };
+      return { x: 0.5, y: 0.5 };
+    }
+
+    function getShapeWithOffset(shape, dx, dy) {
+      if (!dx && !dy) return shape;
+      const clone = { ...shape };
+      if (clone.type === 'spotlight_cone') { clone.bottomX += dx; clone.bottomY += dy; clone.topX += dx; clone.topY += dy; }
+      else if (clone.type === 'player_ring' || clone.type === 'magnifier_zoom') { clone.x += dx; clone.y += dy; }
+      else if (clone.type === 'chain_formation' && clone.players) clone.players = clone.players.map(p => ({ ...p, x: p.x + dx, y: p.y + dy }));
+      else if (clone.type === 'vision_cone') { clone.originX += dx; clone.originY += dy; clone.targetX += dx; clone.targetY += dy; }
+      else if (clone.x1 !== undefined) { clone.x1 += dx; clone.y1 += dy; clone.x2 += dx; clone.y2 += dy; }
+      return clone;
+    }
+
+    function interpolateTrackOffset(shape, t) {
+      if (!shape || !shape.isTracked || !shape.trackPath || !shape.trackPath.length) return null;
+      const path = shape.trackPath;
+      if (t < path[0].t - 0.06 || t > path[path.length - 1].t + 0.06) return null;
+      if (t <= path[0].t) return { dx: path[0].dx, dy: path[0].dy };
+      if (t >= path[path.length - 1].t) return { dx: path[path.length - 1].dx, dy: path[path.length - 1].dy };
+      let lo = 0, hi = path.length - 1;
+      while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (path[mid].t <= t) lo = mid; else hi = mid; }
+      const p0 = path[lo], p1 = path[hi], span = Math.max(0.001, p1.t - p0.t), f = (t - p0.t) / span;
+      return { dx: p0.dx + (p1.dx - p0.dx) * f, dy: p0.dy + (p1.dy - p0.dy) * f };
+    }
+
+    function getTrackSampleYOffset(shape) {
+      // للحلقة والضوء المخروطي: نلقط جسم وقميص اللاعب فوق الحلقة الأرضية مباشرة لدقة أعلى على العشب
+      return (shape.type === 'player_ring' || shape.type === 'spotlight_cone') ? -0.032 : 0;
+    }
+
+    function captureTemplateFromFrame(cxNorm, cyNorm) {
+      if (!studioVideo.videoWidth) return null;
+      trackCtx.drawImage(studioVideo, 0, 0, TRACK_W, TRACK_H);
+      const data = trackCtx.getImageData(0, 0, TRACK_W, TRACK_H).data;
+      const cx = Math.round(cxNorm * TRACK_W), cy = Math.round(cyNorm * TRACK_H);
+      const hw = trackTplW >> 1, hh = trackTplH >> 1;
+      const tpl = new Float32Array(trackTplW * trackTplH * 3);
+      let idx = 0;
+      for (let dy = -hh; dy <= hh; dy++) {
+        const y = Math.max(0, Math.min(TRACK_H - 1, cy + dy));
+        for (let dx = -hw; dx <= hw; dx++) {
+          const x = Math.max(0, Math.min(TRACK_W - 1, cx + dx));
+          const p = (y * TRACK_W + x) * 4;
+          tpl[idx++] = data[p]; tpl[idx++] = data[p + 1]; tpl[idx++] = data[p + 2];
+        }
+      }
+      return tpl;
+    }
+
+    function stepOpticalTracker() {
+      if (!isTrackingActive || !trackingShape || !trackTemplate || !studioVideo.videoWidth) return;
+      const curT = studioVideo.currentTime;
+      if (studioVideo.paused || studioVideo.ended || (currentStudioClip && curT >= currentStudioClip.end - 0.04)) {
+        stopShapeTracking(); return;
+      }
+
+      if (!isManualTrackDrag) {
+        trackCtx.drawImage(studioVideo, 0, 0, TRACK_W, TRACK_H);
+        const frame = trackCtx.getImageData(0, 0, TRACK_W, TRACK_H).data;
+        const yOff = getTrackSampleYOffset(trackingShape);
+        const predX = Math.max(0.03, Math.min(0.97, trackCurX + trackVelX * 0.65));
+        const predY = Math.max(0.04, Math.min(0.96, trackCurY + yOff + trackVelY * 0.65));
+        const baseCX = Math.round(predX * TRACK_W), baseCY = Math.round(predY * TRACK_H);
+        const hw = trackTplW >> 1, hh = trackTplH >> 1;
+
+        const evalPatch = (cx, cy) => {
+          let err = 0, ti = 0;
+          for (let dy = -hh; dy <= hh; dy += 2) {
+            const y = Math.max(0, Math.min(TRACK_H - 1, cy + dy));
+            const rowOff = y * TRACK_W;
+            const tplRow = (dy + hh) * trackTplW * 3;
+            for (let dx = -hw; dx <= hw; dx += 2) {
+              const x = Math.max(0, Math.min(TRACK_W - 1, cx + dx));
+              const p = (rowOff + x) * 4;
+              ti = tplRow + (dx + hw) * 3;
+              err += Math.abs(frame[p] - trackTemplate[ti]) + Math.abs(frame[p+1] - trackTemplate[ti+1]) + Math.abs(frame[p+2] - trackTemplate[ti+2]);
+            }
+          }
+          // انحياز خفيف نحو الموضع المتوقع لمنع القفز المفاجئ للخلفية
+          const distPen = Math.hypot(cx - baseCX, cy - baseCY) * 18;
+          return err + distPen;
+        };
+
+        let bestX = baseCX, bestY = baseCY, bestErr = Infinity;
+        const R = 14;
+        for (let sy = -R; sy <= R; sy += 2) {
+          const cy = Math.max(hh, Math.min(TRACK_H - hh - 1, baseCY + sy));
+          for (let sx = -R; sx <= R; sx += 2) {
+            const cx = Math.max(hw, Math.min(TRACK_W - hw - 1, baseCX + sx));
+            const e = evalPatch(cx, cy);
+            if (e < bestErr) { bestErr = e; bestX = cx; bestY = cy; }
+          }
+        }
+        // تنعيم دقة 1 بكسل حول أفضل نقطة
+        const refX = bestX, refY = bestY;
+        for (let sy = -1; sy <= 1; sy++) {
+          for (let sx = -1; sx <= 1; sx++) {
+            const cx = Math.max(hw, Math.min(TRACK_W - hw - 1, refX + sx));
+            const cy = Math.max(hh, Math.min(TRACK_H - hh - 1, refY + sy));
+            const e = evalPatch(cx, cy);
+            if (e < bestErr) { bestErr = e; bestX = cx; bestY = cy; }
+          }
+        }
+
+        const matchedNX = bestX / TRACK_W;
+        const matchedNY = (bestY / TRACK_H) - yOff;
+        const smoothX = trackCurX * 0.35 + matchedNX * 0.65;
+        const smoothY = trackCurY * 0.35 + matchedNY * 0.65;
+        trackVelX = trackVelX * 0.5 + (smoothX - trackCurX) * 0.5;
+        trackVelY = trackVelY * 0.5 + (smoothY - trackCurY) * 0.5;
+        trackCurX = smoothX; trackCurY = smoothY;
+
+        // تحديث تدريجي خفيف لقالب اللاعب للتأقلم مع الإضاءة والالتفاف
+        if (bestErr < 4500) {
+          let idx = 0;
+          for (let dy = -hh; dy <= hh; dy++) {
+            const y = Math.max(0, Math.min(TRACK_H - 1, bestY + dy));
+            for (let dx = -hw; dx <= hw; dx++) {
+              const x = Math.max(0, Math.min(TRACK_W - 1, bestX + dx));
+              const p = (y * TRACK_W + x) * 4;
+              trackTemplate[idx] = trackTemplate[idx] * 0.93 + frame[p] * 0.07; idx++;
+              trackTemplate[idx] = trackTemplate[idx] * 0.93 + frame[p+1] * 0.07; idx++;
+              trackTemplate[idx] = trackTemplate[idx] * 0.93 + frame[p+2] * 0.07; idx++;
+            }
+          }
+        }
+      }
+
+      if (curT - trackLastSavedT >= 0.045) {
+        const dx = parseFloat((trackCurX - trackBaseAnchor.x).toFixed(4));
+        const dy = parseFloat((trackCurY - trackBaseAnchor.y).toFixed(4));
+        trackingShape.trackPath.push({ t: parseFloat(curT.toFixed(3)), dx, dy });
+        trackingShape.trackEnd = parseFloat(curT.toFixed(3));
+        trackLastSavedT = curT;
+      }
+    }
+
+    function handleTrackButtonClick() {
+      if (!currentStudioClip || !activeShape) return;
+      // لو الرسمة متتبعة بالفعل والمستخدم ضغط الزرار مرة أخرى → تحويلها لرسمة ثابتة
+      if (activeShape.isTracked && activeShape.trackPath && activeShape.trackPath.length > 1) {
+        activeShape.isTracked = false;
+        delete activeShape.trackPath; delete activeShape.trackStart; delete activeShape.trackEnd;
+        activeShape.triggerTime = parseFloat(studioVideo.currentTime.toFixed(2));
+        updateTrackBtnVisual(activeShape);
+        renderLiveScene(); scheduleAutoSave();
+        showToast('تم إلغاء التتبع — الرسمة الآن ثابتة بوقفة تحليلية');
+        return;
+      }
+      startShapeTracking(activeShape);
+    }
+
+    function startShapeTracking(shape) {
+      if (!currentStudioClip || !shape) return;
+      resetFreezeState();
+      const curT = parseFloat(studioVideo.currentTime.toFixed(3));
+      shape.triggerTime = curT;
+      shape.isTracked = true;
+      shape.trackStart = curT;
+      shape.trackEnd = curT;
+      shape.trackPath = [{ t: curT, dx: 0, dy: 0 }];
+      if (!currentStudioClip.shapes.includes(shape)) currentStudioClip.shapes.push(shape);
+
+      trackingShape = shape;
+      trackBaseAnchor = getShapeAnchor(shape);
+      trackCurX = trackBaseAnchor.x; trackCurY = trackBaseAnchor.y;
+      trackVelX = 0; trackVelY = 0; trackLastSavedT = curT;
+      trackTemplate = captureTemplateFromFrame(trackCurX, Math.max(0.03, trackCurY + getTrackSampleYOffset(shape)));
+
+      isTrackingActive = true; activeShape = null; hideFloatingToolbar();
+      trackingBadge.style.display = 'flex';
+      studioVideo.play().catch(() => {});
+      studioPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i> إيقاف';
+      startStudioPlayLoop();
+      showToast('🎯 بدأ تتبع اللاعب — الفيديو يعمل الآن والرسمة تتحرك معه');
+    }
+
+    function stopShapeTracking() {
+      if (!isTrackingActive) return;
+      isTrackingActive = false; isManualTrackDrag = false;
+      trackingBadge.style.display = 'none';
+      if (trackingShape) {
+        const curT = parseFloat(studioVideo.currentTime.toFixed(3));
+        const dx = parseFloat((trackCurX - trackBaseAnchor.x).toFixed(4));
+        const dy = parseFloat((trackCurY - trackBaseAnchor.y).toFixed(4));
+        if (trackingShape.trackPath && trackingShape.trackPath.length) {
+          trackingShape.trackPath.push({ t: curT, dx, dy });
+          trackingShape.trackEnd = curT;
+        }
+      }
+      trackingShape = null; trackTemplate = null;
+      studioVideo.pause(); studioPlayBtn.innerHTML = '<i class="fa-solid fa-play"></i> تشغيل';
+      renderStudioSidebarClips(); scheduleAutoSave(); renderLiveScene();
+      showToast('تم حفظ مسار تتبع اللاعب بنجاح ✓');
+    }
+
+    function startStudioPlayLoop() {
+      if (studioPlayRafId) cancelAnimationFrame(studioPlayRafId);
+      function tick() {
+        if (!document.getElementById('studioModal').classList.contains('active') || studioVideo.paused || isFreezeActive) {
+          studioPlayRafId = null; return;
+        }
+        if (isTrackingActive) stepOpticalTracker();
+        renderLiveScene();
+        studioPlayRafId = requestAnimationFrame(tick);
+      }
+      studioPlayRafId = requestAnimationFrame(tick);
+    }
+
+    function showToast(msg) { const t = document.getElementById('toastMsg'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 2400); }
     function formatTime(s) { if (isNaN(s) || !isFinite(s) || s < 0) return '00:00'; return `${Math.floor(s/60).toString().padStart(2,'0')}:${Math.floor(s%60).toString().padStart(2,'0')}`; }
 
     function loadMatchVideo(e) {
@@ -604,9 +856,10 @@
       if (!clips.length) { clipsGrid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:20px; font-size:13px;">لم يتم قص أي حالات بعد. اختر فيديو المباراة واضغط على أي حالة من القائمة اليمنى.</div>'; return; }
       clips.forEach((c, idx) => {
         const card = document.createElement('div'); card.className = 'clip-card';
+        const trackedCnt = (c.shapes || []).filter(s => s.isTracked).length;
         card.innerHTML = `
           <div class="clip-card-header"><b style="color:#fff; font-size:12.5px;">#${idx+1} - ${escapeHtml(c.category)}</b><small style="color:var(--primary); direction:ltr; font-weight:800;">${formatTime(c.start)} - ${formatTime(c.end)}</small></div>
-          <div style="font-size:11.5px; color:#94a3b8;">المدة: ${(c.end - c.start).toFixed(1)} ثانية | رسومات: <b style="color:#f472b6;">${c.shapes ? c.shapes.length : 0}</b></div>
+          <div style="font-size:11.5px; color:#94a3b8;">المدة: ${(c.end - c.start).toFixed(1)}ث | رسومات: <b style="color:#f472b6;">${c.shapes ? c.shapes.length : 0}</b>${trackedCnt ? ` | تتبع: <b style="color:#4ade80;">${trackedCnt}</b>` : ''}</div>
           <div class="clip-card-actions">
             <button class="btn-clip-mini btn-clip-play" onclick="previewClip(${idx})"><i class="fa-solid fa-play"></i> عرض</button>
             <button class="btn-clip-mini btn-clip-studio" onclick="openStudioAtClip('${c.id}')"><i class="fa-solid fa-palette"></i> رسم</button>
@@ -648,13 +901,14 @@
       if (br > vr) { dh = ch; dw = ch * vr; ox = (cw - dw) / 2; oy = 0; } else { dw = cw; dh = cw / vr; ox = 0; oy = (ch - dh) / 2; }
       sCanvas.style.left = `${ox}px`; sCanvas.style.top = `${oy}px`; sCanvas.style.width = `${dw}px`; sCanvas.style.height = `${dh}px`;
       sCanvas.width = Math.round(dw); sCanvas.height = Math.round(dh); renderLiveScene();
+      if (activeShape) positionFloatingToolbar(activeShape);
     }
     studioVideo.addEventListener('loadedmetadata', syncStudioCanvasToVideo);
     window.addEventListener('resize', () => { if (document.getElementById('studioModal').classList.contains('active')) syncStudioCanvasToVideo(); });
 
     function openStudioFullscreen() { if (!clips.length) return alert('قم بقص حالة واحدة على الأقل أولاً!'); if (!video.src) return alert('قم باختيار فيديو المباراة أولاً!'); openStudioAtClip(clips[0].id); }
     function openStudioAtClip(clipId) { if (!video.src) return alert('قم باختيار فيديو المباراة أولاً!'); video.pause(); document.getElementById('studioModal').classList.add('active'); setTimeout(() => { syncStudioCanvasToVideo(); renderStudioSidebarClips(); selectClipInStudio(clipId); }, 80); }
-    function closeStudioFullscreen() { studioVideo.pause(); resetFreezeState(); activeShape = null; hideFloatingToolbar(); document.getElementById('studioModal').classList.remove('active'); renderClipsList(); }
+    function closeStudioFullscreen() { if (isTrackingActive) stopShapeTracking(); studioVideo.pause(); resetFreezeState(); activeShape = null; hideFloatingToolbar(); document.getElementById('studioModal').classList.remove('active'); renderClipsList(); }
 
     function renderStudioSidebarClips() {
       studioClipsList.innerHTML = '';
@@ -666,8 +920,8 @@
           const item = document.createElement('div');
           item.className = `studio-clip-item ${currentStudioClip && currentStudioClip.id === c.id ? 'active-selected' : ''}`;
           item.onclick = () => selectClipInStudio(c.id);
-          const sc = c.shapes ? c.shapes.length : 0;
-          item.innerHTML = `<div class="clip-time"><i class="fa-solid fa-play-circle"></i> ${formatTime(c.start)} - ${formatTime(c.end)}</div><div style="display:flex; align-items:center; gap:8px; font-size:11.5px; color:#f472b6;">${sc>0?`<span><i class="fa-solid fa-palette"></i> ${sc}</span>`:''}<i class="fa-solid fa-trash" style="color:#94a3b8;" onclick="event.stopPropagation(); deleteClip('${c.id}')"></i></div>`;
+          const sc = c.shapes ? c.shapes.length : 0, tc = (c.shapes || []).filter(s => s.isTracked).length;
+          item.innerHTML = `<div class="clip-time"><i class="fa-solid fa-play-circle"></i> ${formatTime(c.start)} - ${formatTime(c.end)}</div><div style="display:flex; align-items:center; gap:7px; font-size:11.5px; color:#f472b6;">${tc>0?`<span style="color:#4ade80;" title="متتبع"><i class="fa-solid fa-crosshairs"></i> ${tc}</span>`:''}${sc>0?`<span><i class="fa-solid fa-palette"></i> ${sc}</span>`:''}<i class="fa-solid fa-trash" style="color:#94a3b8;" onclick="event.stopPropagation(); deleteClip('${c.id}')"></i></div>`;
           gDiv.appendChild(item);
         });
         studioClipsList.appendChild(gDiv);
@@ -675,16 +929,21 @@
     }
 
     function selectClipInStudio(clipId) {
+      if (isTrackingActive) stopShapeTracking();
       const c = clips.find(x => x.id === clipId); if (!c) return;
       currentStudioClip = c; activeShape = null; resetFreezeState(); hideFloatingToolbar(); triggeredPausesInPlay.clear();
       document.getElementById('studioActiveTitle').innerText = `${c.category} (${formatTime(c.start)} - ${formatTime(c.end)})`;
       renderStudioSidebarClips(); studioVideo.currentTime = c.start; syncStudioCanvasToVideo();
-      studioVideo.play(); studioPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i> إيقاف';
+      studioVideo.play().catch(() => {}); studioPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i> إيقاف';
+      startStudioPlayLoop();
     }
 
+    // الرسومات الثابتة فقط هي التي تسبب الوقفة التحليلية (المتتبعة تتحرك مع الفيديو بدون توقف)
     function getPauseGroupsForClip(clip) {
       if (!clip || !clip.shapes || !clip.shapes.length) return [];
-      const sorted = [...clip.shapes].sort((a,b) => a.triggerTime - b.triggerTime), groups = [];
+      const staticShapes = clip.shapes.filter(s => !s.isTracked);
+      if (!staticShapes.length) return [];
+      const sorted = [...staticShapes].sort((a,b) => a.triggerTime - b.triggerTime), groups = [];
       sorted.forEach(s => {
         const last = groups[groups.length - 1];
         if (last && Math.abs(s.triggerTime - last.time) <= 0.15) last.shapes.push(s);
@@ -693,27 +952,38 @@
       return groups;
     }
 
+    studioVideo.addEventListener('play', () => { startStudioPlayLoop(); });
     studioVideo.addEventListener('timeupdate', () => {
       if (!currentStudioClip) return;
       if (isFreezeActive) { if (!studioVideo.paused) studioVideo.pause(); return; }
       if (studioVideo.currentTime >= currentStudioClip.end) {
+        if (isTrackingActive) { stopShapeTracking(); return; }
         studioVideo.pause(); studioPlayBtn.innerHTML = '<i class="fa-solid fa-play"></i> تشغيل';
-        studioVideo.currentTime = currentStudioClip.start; triggeredPausesInPlay.clear(); sCtx.clearRect(0,0,sCanvas.width,sCanvas.height); return;
+        studioVideo.currentTime = currentStudioClip.start; triggeredPausesInPlay.clear(); renderLiveScene(); return;
       }
       const dur = currentStudioClip.end - currentStudioClip.start;
       if (!isSeekingStudio && dur > 0) studioSeekSlider.value = Math.max(0, Math.min(100, ((studioVideo.currentTime - currentStudioClip.start)/dur)*100));
       studioTimeDisp.innerText = `${formatTime(studioVideo.currentTime)} / ${formatTime(currentStudioClip.end)}`;
-      if (!studioVideo.paused) {
+      if (!studioVideo.paused && !isTrackingActive) {
         const groups = getPauseGroupsForClip(currentStudioClip), cur = studioVideo.currentTime;
-        for (const g of groups) { if (!triggeredPausesInPlay.has(g.key) && cur >= g.time && cur <= g.time + 0.35) { triggeredPausesInPlay.add(g.key); executeFreezePause(g); return; } }
-        if (!activeShape) sCtx.clearRect(0,0,sCanvas.width,sCanvas.height);
+        for (const g of groups) {
+          if (!triggeredPausesInPlay.has(g.key) && cur >= g.time && cur <= g.time + 0.35) { triggeredPausesInPlay.add(g.key); executeFreezePause(g); return; }
+        }
       }
     });
 
     function executeFreezePause(pg) {
       isFreezeActive = true; activeFreezingTime = pg.time; studioVideo.pause(); studioVideo.currentTime = pg.time;
       studioPlayBtn.innerHTML = '<i class="fa-solid fa-play"></i> تشغيل';
-      const drawFrozen = () => { sCtx.clearRect(0,0,sCanvas.width,sCanvas.height); pg.shapes.forEach(sh => drawSingleShape(sCtx, sh, sCanvas.width, sCanvas.height, studioVideo)); };
+      const drawFrozen = () => {
+        sCtx.clearRect(0,0,sCanvas.width,sCanvas.height);
+        // رسم المتتبعة إن وجدت في هذه اللحظة + الثابتة
+        currentStudioClip.shapes.filter(s => s.isTracked).forEach(sh => {
+          const off = interpolateTrackOffset(sh, pg.time);
+          if (off) drawSingleShape(sCtx, getShapeWithOffset(sh, off.dx, off.dy), sCanvas.width, sCanvas.height, studioVideo);
+        });
+        pg.shapes.forEach(sh => drawSingleShape(sCtx, sh, sCanvas.width, sCanvas.height, studioVideo));
+      };
       studioVideo.onseeked = () => { studioVideo.onseeked = null; drawFrozen(); }; drawFrozen();
       let left = parseInt(document.getElementById('freezeDurationSelect').value) || 4;
       freezeBadge.style.display = 'flex'; freezeTimerText.innerText = left;
@@ -722,31 +992,34 @@
         left--; freezeTimerText.innerText = left;
         if (left <= 0) {
           clearInterval(freezeTimer); freezeTimer = null; freezeBadge.style.display = 'none';
-          sCtx.clearRect(0,0,sCanvas.width,sCanvas.height); isFreezeActive = false; activeFreezingTime = null;
-          studioVideo.play(); studioPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i> إيقاف';
+          isFreezeActive = false; activeFreezingTime = null;
+          studioVideo.play().catch(() => {}); studioPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i> إيقاف';
+          startStudioPlayLoop();
         }
       }, 1000);
     }
 
-    function resetFreezeState() { isFreezeActive = false; activeFreezingTime = null; if (freezeTimer) { clearInterval(freezeTimer); freezeTimer = null; } freezeBadge.style.display = 'none'; sCtx.clearRect(0,0,sCanvas.width,sCanvas.height); }
-    studioSeekSlider.addEventListener('mousedown', () => { isSeekingStudio = true; resetFreezeState(); });
-    studioSeekSlider.addEventListener('touchstart', () => { isSeekingStudio = true; resetFreezeState(); });
+    function resetFreezeState() { isFreezeActive = false; activeFreezingTime = null; if (freezeTimer) { clearInterval(freezeTimer); freezeTimer = null; } freezeBadge.style.display = 'none'; }
+    studioSeekSlider.addEventListener('mousedown', () => { isSeekingStudio = true; if (isTrackingActive) stopShapeTracking(); resetFreezeState(); });
+    studioSeekSlider.addEventListener('touchstart', () => { isSeekingStudio = true; if (isTrackingActive) stopShapeTracking(); resetFreezeState(); });
     studioSeekSlider.addEventListener('input', () => {
       isSeekingStudio = true; if (!currentStudioClip) return; resetFreezeState(); triggeredPausesInPlay.clear();
       const target = currentStudioClip.start + ((studioSeekSlider.value/100)*(currentStudioClip.end - currentStudioClip.start));
       studioVideo.currentTime = target; studioTimeDisp.innerText = `${formatTime(target)} / ${formatTime(currentStudioClip.end)}`; renderLiveScene();
     });
-    studioSeekSlider.addEventListener('change', () => { isSeekingStudio = false; });
-    function seekStudioRelative(sec) { if (!currentStudioClip) return; resetFreezeState(); triggeredPausesInPlay.clear(); studioVideo.currentTime = Math.max(currentStudioClip.start, Math.min(currentStudioClip.end, studioVideo.currentTime + sec)); renderLiveScene(); }
-    function stepStudioFrame(dir) { if (!currentStudioClip) return; resetFreezeState(); studioVideo.pause(); studioPlayBtn.innerHTML = '<i class="fa-solid fa-play"></i> تشغيل'; studioVideo.currentTime = Math.max(currentStudioClip.start, Math.min(currentStudioClip.end, studioVideo.currentTime + dir*0.04)); studioVideo.onseeked = () => { studioVideo.onseeked = null; renderLiveScene(); }; }
+    studioSeekSlider.addEventListener('change', () => { isSeekingStudio = false; renderLiveScene(); });
+    function seekStudioRelative(sec) { if (!currentStudioClip) return; if (isTrackingActive) stopShapeTracking(); resetFreezeState(); triggeredPausesInPlay.clear(); studioVideo.currentTime = Math.max(currentStudioClip.start, Math.min(currentStudioClip.end, studioVideo.currentTime + sec)); renderLiveScene(); }
+    function stepStudioFrame(dir) { if (!currentStudioClip) return; if (isTrackingActive) stopShapeTracking(); resetFreezeState(); studioVideo.pause(); studioPlayBtn.innerHTML = '<i class="fa-solid fa-play"></i> تشغيل'; studioVideo.currentTime = Math.max(currentStudioClip.start, Math.min(currentStudioClip.end, studioVideo.currentTime + dir*0.04)); studioVideo.onseeked = () => { studioVideo.onseeked = null; renderLiveScene(); }; }
     function toggleStudioPlay() {
-      if (isFreezeActive) { resetFreezeState(); studioVideo.play(); studioPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i> إيقاف'; return; }
-      if (studioVideo.paused) { if (activeShape) confirmShape(); hideFloatingToolbar(); studioVideo.play(); studioPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i> إيقاف'; }
+      if (isTrackingActive) { stopShapeTracking(); return; }
+      if (isFreezeActive) { resetFreezeState(); studioVideo.play(); studioPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i> إيقاف'; startStudioPlayLoop(); return; }
+      if (studioVideo.paused) { if (activeShape) confirmShape(); hideFloatingToolbar(); studioVideo.play(); studioPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i> إيقاف'; startStudioPlayLoop(); }
       else { studioVideo.pause(); studioPlayBtn.innerHTML = '<i class="fa-solid fa-play"></i> تشغيل'; renderLiveScene(); }
     }
 
     const allToolIds = ['select','spotlight','player_ring','arrow_pass','arrow_curve','teleport','chain_formation','vision_cone','space_zone','distance_line','ball_trajectory','passing_blocker','offside_barrier','magnifier_zoom'];
     function setStudioTool(tool) {
+      if (isTrackingActive) stopShapeTracking();
       if (activeShape && activeShape.type === 'chain_formation' && tool !== 'chain_formation') confirmShape();
       activeStudioTool = tool;
       allToolIds.forEach(t => { const el = document.getElementById(`tool_${t}`); if (el) el.classList.toggle('active', t === tool); });
@@ -789,13 +1062,32 @@
       if (!currentStudioClip || isFreezeActive) return;
       if (e.type === 'touchstart') e.preventDefault();
       const { nx, ny, px, py } = getNormPointer(e);
+
+      // التصحيح اليدوي اللحظي أثناء التتبع المباشر
+      if (isTrackingActive && trackingShape) {
+        isManualTrackDrag = true;
+        trackCurX = nx; trackCurY = ny; trackVelX = 0; trackVelY = 0;
+        trackTemplate = captureTemplateFromFrame(trackCurX, Math.max(0.03, trackCurY + getTrackSampleYOffset(trackingShape)));
+        renderLiveScene();
+        return;
+      }
+
       if (activeShape && isNearResizeHandle(activeShape, px, py)) { isResizing = true; dragStartNX = nx; dragStartNY = ny; return; }
       if (isMoving && activeShape) { dragStartNX = nx; dragStartNY = ny; return; }
 
       if (activeStudioTool === 'select') {
-        const cur = studioVideo.currentTime, fs = currentStudioClip.shapes.filter(s => Math.abs(s.triggerTime - cur) <= 0.15);
-        for (let i = fs.length - 1; i >= 0; i--) {
-          if (isPointNearShape(fs[i], nx, ny)) { activeShape = fs[i]; isMoving = true; dragStartNX = nx; dragStartNY = ny; showFloatingToolbar(activeShape); btnShapeMove.classList.add('active'); renderLiveScene(); return; }
+        const cur = studioVideo.currentTime;
+        const visibleShapes = currentStudioClip.shapes.filter(s => s.isTracked ? !!interpolateTrackOffset(s, cur) : Math.abs(s.triggerTime - cur) <= 0.15);
+        for (let i = visibleShapes.length - 1; i >= 0; i--) {
+          const orig = visibleShapes[i];
+          const off = orig.isTracked ? interpolateTrackOffset(orig, cur) : { dx: 0, dy: 0 };
+          const testShape = orig.isTracked ? getShapeWithOffset(orig, off.dx, off.dy) : orig;
+          if (isPointNearShape(testShape, nx, ny)) {
+            activeShape = orig; isMoving = !orig.isTracked; dragStartNX = nx; dragStartNY = ny;
+            showFloatingToolbar(testShape, orig);
+            if (!orig.isTracked) btnShapeMove.classList.add('active');
+            renderLiveScene(); return;
+          }
         }
         activeShape = null; hideFloatingToolbar(); renderLiveScene(); return;
       }
@@ -810,11 +1102,11 @@
       if (activeShape && !currentStudioClip.shapes.includes(activeShape)) confirmShape();
       hideFloatingToolbar(); isDrawing = true; const curT = studioVideo.currentTime;
 
-      if (activeStudioTool === 'spotlight') activeShape = { type:'spotlight_cone', bottomX:nx, bottomY:ny, topX:nx, topY:Math.max(0.02,ny-0.38), radiusX:0.036, radiusY:0.022, triggerTime:curT };
-      else if (activeStudioTool === 'player_ring') activeShape = { type:'player_ring', x:nx, y:ny, radiusX:0.032, radiusY:0.02, label:'10', triggerTime:curT };
+      if (activeStudioTool === 'spotlight') activeShape = { type:'spotlight_cone', bottomX:nx, bottomY:ny, topX:nx, topY:Math.max(0.02,ny-0.36), radiusX:0.036, radiusY:0.02, triggerTime:curT };
+      else if (activeStudioTool === 'player_ring') activeShape = { type:'player_ring', x:nx, y:ny, radiusX:0.032, radiusY:0.018, label:'10', triggerTime:curT };
       else if (activeStudioTool === 'arrow_pass') activeShape = { type:'arrow_pass', x1:nx, y1:ny, x2:nx+0.01, y2:ny+0.01, triggerTime:curT };
       else if (activeStudioTool === 'arrow_curve') activeShape = { type:'arrow_curve', x1:nx, y1:ny, x2:nx+0.01, y2:ny+0.01, curveOffset:-0.09, triggerTime:curT };
-      else if (activeStudioTool === 'teleport') activeShape = { type:'teleport', x1:nx, y1:ny, x2:nx+0.02, y2:ny+0.02, radiusX:0.028, radiusY:0.018, label:'تمركز بديل', triggerTime:curT };
+      else if (activeStudioTool === 'teleport') activeShape = { type:'teleport', x1:nx, y1:ny, x2:nx+0.02, y2:ny+0.02, radiusX:0.028, radiusY:0.016, label:'تمركز بديل', triggerTime:curT };
       else if (activeStudioTool === 'vision_cone') activeShape = { type:'vision_cone', originX:nx, originY:ny, targetX:nx+0.02, targetY:ny-0.05, fovAngle:62*(Math.PI/180), label:'مجال الرؤية', triggerTime:curT };
       else if (activeStudioTool === 'space_zone') activeShape = { type:'space_zone', x1:nx, y1:ny, x2:nx+0.02, y2:ny+0.02, label:'مساحة خالية', triggerTime:curT };
       else if (activeStudioTool === 'distance_line') activeShape = { type:'distance_line', x1:nx, y1:ny, x2:nx+0.02, y2:ny+0.02, label:'', triggerTime:curT };
@@ -827,16 +1119,22 @@
 
     function onStudioPointerMove(e) {
       if (!currentStudioClip) return;
-      if ((isDrawing || isMoving || isResizing) && e.type === 'touchmove') e.preventDefault();
+      if ((isDrawing || isMoving || isResizing || isManualTrackDrag) && e.type === 'touchmove') e.preventDefault();
       const { nx, ny, px, py } = getNormPointer(e); mouseHoverNX = nx; mouseHoverNY = ny;
+
+      if (isManualTrackDrag && isTrackingActive && trackingShape) {
+        trackCurX = nx; trackCurY = ny; trackVelX = 0; trackVelY = 0;
+        renderLiveScene();
+        return;
+      }
 
       if (activeShape && !isDrawing && !isMoving && !isResizing) sCanvas.style.cursor = isNearResizeHandle(activeShape, px, py) ? 'nwse-resize' : (activeStudioTool === 'select' ? 'pointer' : 'crosshair');
 
       if (isResizing && activeShape) {
-        if (activeShape.type === 'spotlight_cone') { const r = Math.max(0.018, Math.min(0.18, Math.abs(nx - activeShape.bottomX))); activeShape.radiusX = r; activeShape.radiusY = r*0.58; }
-        else if (activeShape.type === 'player_ring') { const r = Math.max(0.018, Math.min(0.15, Math.abs(nx - activeShape.x))); activeShape.radiusX = r; activeShape.radiusY = r*0.6; }
+        if (activeShape.type === 'spotlight_cone') { const r = Math.max(0.018, Math.min(0.18, Math.abs(nx - activeShape.bottomX))); activeShape.radiusX = r; activeShape.radiusY = r*0.56; }
+        else if (activeShape.type === 'player_ring') { const r = Math.max(0.018, Math.min(0.15, Math.abs(nx - activeShape.x))); activeShape.radiusX = r; activeShape.radiusY = r*0.56; }
         else if (['arrow_pass','arrow_curve','space_zone','distance_line','ball_trajectory','passing_blocker','offside_barrier'].includes(activeShape.type)) { activeShape.x2 = nx; activeShape.y2 = ny; }
-        else if (activeShape.type === 'teleport') { const r = Math.max(0.018, Math.min(0.12, Math.abs(nx - activeShape.x2))); activeShape.radiusX = r; activeShape.radiusY = r*0.6; }
+        else if (activeShape.type === 'teleport') { const r = Math.max(0.018, Math.min(0.12, Math.abs(nx - activeShape.x2))); activeShape.radiusX = r; activeShape.radiusY = r*0.56; }
         else if (activeShape.type === 'chain_formation') { const lp = activeShape.players[activeShape.players.length-1]; activeShape.ringRadius = Math.max(0.015, Math.min(0.07, Math.abs(nx - lp.x))); }
         else if (activeShape.type === 'vision_cone') { activeShape.targetX = nx; activeShape.targetY = ny; }
         else if (activeShape.type === 'magnifier_zoom') activeShape.radius = Math.max(0.035, Math.min(0.16, Math.hypot(nx - activeShape.x, (ny - activeShape.y)*(sCanvas.height/sCanvas.width))));
@@ -856,15 +1154,22 @@
       if (isDrawing && activeShape) {
         if (['arrow_pass','arrow_curve','teleport','space_zone','distance_line','ball_trajectory','passing_blocker','offside_barrier'].includes(activeShape.type)) { activeShape.x2 = nx; activeShape.y2 = ny; }
         else if (activeShape.type === 'vision_cone') { activeShape.targetX = nx; activeShape.targetY = ny; }
-        else if (activeShape.type === 'spotlight_cone') { const r = Math.max(0.025, Math.min(0.15, Math.hypot(nx - activeShape.bottomX, ny - activeShape.bottomY))); activeShape.radiusX = r; activeShape.radiusY = r*0.58; }
-        else if (activeShape.type === 'player_ring') { const r = Math.max(0.022, Math.min(0.12, Math.hypot(nx - activeShape.x, ny - activeShape.y))); activeShape.radiusX = r; activeShape.radiusY = r*0.6; }
-        else if (activeShape.type === 'magnifier_zoom') activeShape.radius = Math.max(0.045, Math.min(0.15, Math.hypot(nx - activeShape.x, (ny - activeShape.y)*(sCanvas.height/sCanvas.width))));
+        else if (activeShape.type === 'spotlight_cone') { const r = Math.max(0.025, Math.min(0.15, Math.hypot(nx - activeShape.bottomX, ny - activeShape.bottomY))); activeShape.radiusX = r; activeShape.radiusY = r*0.56; }
+        else if (activeShape.type === 'player_ring') { const r = Math.max(0.022, Math.min(0.12, Math.hypot(nx - activeShape.x, ny - activeShape.y))); activeShape.radiusX = r; activeShape.radiusY = r*0.56; }
+        else if (activeStudioTool === 'magnifier_zoom') activeShape.radius = Math.max(0.045, Math.min(0.15, Math.hypot(nx - activeShape.x, (ny - activeShape.y)*(sCanvas.height/sCanvas.width))));
         renderLiveScene(); return;
       }
       if (activeShape && activeShape.type === 'chain_formation') renderLiveScene();
     }
 
     function onStudioPointerUp() {
+      if (isManualTrackDrag) {
+        isManualTrackDrag = false;
+        if (isTrackingActive && trackingShape) {
+          trackTemplate = captureTemplateFromFrame(trackCurX, Math.max(0.03, trackCurY + getTrackSampleYOffset(trackingShape)));
+        }
+        return;
+      }
       if (isResizing) { isResizing = false; scheduleAutoSave(); return; }
       if (isMoving) { isMoving = false; btnShapeMove.classList.remove('active'); scheduleAutoSave(); return; }
       if (activeStudioTool === 'chain_formation' || !isDrawing || !activeShape) return;
@@ -876,7 +1181,7 @@
 
     function scaleActiveShape(factor) {
       if (!activeShape) return;
-      if (['spotlight_cone','player_ring','teleport'].includes(activeShape.type)) { activeShape.radiusX = Math.max(0.015, Math.min(0.18, activeShape.radiusX*factor)); activeShape.radiusY = activeShape.radiusX*0.6; }
+      if (['spotlight_cone','player_ring','teleport'].includes(activeShape.type)) { activeShape.radiusX = Math.max(0.015, Math.min(0.18, activeShape.radiusX*factor)); activeShape.radiusY = activeShape.radiusX*0.56; }
       else if (activeShape.type === 'magnifier_zoom') activeShape.radius = Math.max(0.035, Math.min(0.18, activeShape.radius*factor));
       else if (activeShape.type === 'chain_formation') activeShape.ringRadius = Math.max(0.014, Math.min(0.07, activeShape.ringRadius*factor));
       else if (activeShape.type === 'vision_cone') activeShape.fovAngle = Math.max(0.3, Math.min(2.2, activeShape.fovAngle*factor));
@@ -903,7 +1208,7 @@
 
     function confirmShape() {
       if (!currentStudioClip || !activeShape) return;
-      activeShape.triggerTime = parseFloat(studioVideo.currentTime.toFixed(2));
+      if (!activeShape.isTracked) activeShape.triggerTime = parseFloat(studioVideo.currentTime.toFixed(2));
       if (!currentStudioClip.shapes.includes(activeShape)) currentStudioClip.shapes.push(activeShape);
       activeShape = null; hideFloatingToolbar(); renderLiveScene(); renderStudioSidebarClips(); scheduleAutoSave(); showToast('تم تثبيت الرسمة على هذه اللقطة ✓');
     }
@@ -911,28 +1216,75 @@
     function clearCurrentFrameShapes() {
       if (!currentStudioClip) return;
       const cur = studioVideo.currentTime, before = currentStudioClip.shapes.length;
-      currentStudioClip.shapes = currentStudioClip.shapes.filter(s => Math.abs(s.triggerTime - cur) > 0.2);
+      currentStudioClip.shapes = currentStudioClip.shapes.filter(s => s.isTracked ? !interpolateTrackOffset(s, cur) : Math.abs(s.triggerTime - cur) > 0.2);
       activeShape = null; hideFloatingToolbar(); renderLiveScene(); renderStudioSidebarClips();
       if (currentStudioClip.shapes.length < before) { scheduleAutoSave(); showToast('تم مسح رسومات هذا الفريم'); }
     }
     function toggleMoveMode() { isMoving = !isMoving; btnShapeMove.classList.toggle('active', isMoving); }
 
+    // حساب الحدود البصرية الحقيقية للرسمة لرفع شريط التحكم فوقها بمسافة واضحة
+    function getShapeVisualBounds(shape, W, H) {
+      const sf = Math.max(0.75, W / 1000);
+      if (shape.type === 'player_ring') {
+        const cx = shape.x * W, cy = shape.y * H, ry = shape.radiusY * H;
+        return { cx, topY: cy - ry - (shape.label ? 56 * sf : 18 * sf), bottomY: cy + ry + 14 * sf };
+      }
+      if (shape.type === 'spotlight_cone') {
+        const cx = shape.bottomX * W, by = shape.bottomY * H, ry = shape.radiusY * H;
+        return { cx, topY: Math.min(shape.topY * H + 40, by - ry - 70 * sf), bottomY: by + ry + 14 * sf };
+      }
+      if (shape.type === 'magnifier_zoom') {
+        const cx = shape.x * W, cy = shape.y * H, r = shape.radius * W;
+        return { cx, topY: cy - r - 10, bottomY: cy + r + 12 };
+      }
+      if (shape.type === 'vision_cone') {
+        const cx = ((shape.originX + shape.targetX) / 2) * W;
+        return { cx, topY: Math.min(shape.originY, shape.targetY) * H - 16, bottomY: Math.max(shape.originY, shape.targetY) * H + 16 };
+      }
+      if (shape.type === 'chain_formation' && shape.players.length) {
+        const xs = shape.players.map(p => p.x * W), ys = shape.players.map(p => p.y * H);
+        return { cx: (Math.min(...xs) + Math.max(...xs)) / 2, topY: Math.min(...ys) - 34 * sf, bottomY: Math.max(...ys) + 26 * sf };
+      }
+      if (shape.x1 !== undefined && shape.x2 !== undefined) {
+        const cx = ((shape.x1 + shape.x2) / 2) * W;
+        const extraTop = (shape.type === 'ball_trajectory' ? (shape.arcHeight || 0.16) * H * 0.6 : 24 * sf);
+        return { cx, topY: Math.min(shape.y1, shape.y2) * H - extraTop, bottomY: Math.max(shape.y1, shape.y2) * H + 22 * sf };
+      }
+      return { cx: W * 0.5, topY: H * 0.5, bottomY: H * 0.5 };
+    }
+
     function positionFloatingToolbar(shape) {
       if (!shape) return;
-      const W = sCanvas.width, H = sCanvas.height, cLeft = parseFloat(sCanvas.style.left)||0, cTop = parseFloat(sCanvas.style.top)||0;
-      let ax = 0.5, ay = 0.5;
-      if (shape.x !== undefined) { ax = shape.x; ay = shape.y; }
-      else if (shape.bottomX !== undefined) { ax = shape.bottomX; ay = shape.bottomY; }
-      else if (shape.originX !== undefined) { ax = (shape.originX+shape.targetX)/2; ay = Math.min(shape.originY, shape.targetY); }
-      else if (shape.players && shape.players.length) { ax = shape.players[0].x; ay = shape.players[0].y; }
-      else if (shape.x2 !== undefined) { ax = (shape.x1+shape.x2)/2; ay = Math.min(shape.y1, shape.y2); }
-      const px = Math.max(135, Math.min(studioViewport.clientWidth - 135, cLeft + ax*W));
-      const py = Math.max(54, Math.min(studioViewport.clientHeight - 16, cTop + ay*H - 22));
-      floatingToolbar.style.left = `${px}px`; floatingToolbar.style.top = `${py}px`;
+      const W = sCanvas.width, H = sCanvas.height, cLeft = parseFloat(sCanvas.style.left) || 0, cTop = parseFloat(sCanvas.style.top) || 0;
+      const b = getShapeVisualBounds(shape, W, H);
+      const px = Math.max(175, Math.min(studioViewport.clientWidth - 175, cLeft + b.cx));
+      const desiredTop = cTop + b.topY - 26; // مرفوع بوضوح فوق الرسمة
+      if (desiredTop < 58) {
+        // لو الرسمة قريبة جداً من الحافة العليا، نضعه تحتها بمسافة واضحة
+        floatingToolbar.classList.add('below-shape');
+        floatingToolbar.style.top = `${Math.min(studioViewport.clientHeight - 48, cTop + b.bottomY + 18)}px`;
+      } else {
+        floatingToolbar.classList.remove('below-shape');
+        floatingToolbar.style.top = `${desiredTop}px`;
+      }
+      floatingToolbar.style.left = `${px}px`;
     }
-    function showFloatingToolbar(shape) {
-      positionFloatingToolbar(shape); floatingToolbar.style.display = 'flex'; btnShapeMove.classList.remove('active');
-      btnShapeEdit.style.display = ['player_ring','teleport','chain_formation','vision_cone','space_zone','distance_line','passing_blocker','offside_barrier'].includes(shape.type) ? 'flex' : 'none';
+
+    function updateTrackBtnVisual(origShape) {
+      const isTr = !!(origShape && origShape.isTracked);
+      btnShapeTrack.classList.toggle('tracked', isTr);
+      btnShapeTrack.innerHTML = isTr
+        ? '<i class="fa-solid fa-link-slash"></i><span>إلغاء التتبع</span>'
+        : '<i class="fa-solid fa-crosshairs"></i><span>تتبع</span>';
+    }
+
+    function showFloatingToolbar(displayShape, origShape = null) {
+      const target = origShape || displayShape;
+      positionFloatingToolbar(displayShape);
+      floatingToolbar.style.display = 'flex';
+      btnShapeMove.classList.remove('active');
+      updateTrackBtnVisual(target);
+      btnShapeEdit.style.display = ['player_ring','teleport','chain_formation','vision_cone','space_zone','distance_line','passing_blocker','offside_barrier'].includes(target.type) ? 'flex' : 'none';
     }
     function hideFloatingToolbar() { floatingToolbar.style.display = 'none'; isMoving = false; isResizing = false; }
 
@@ -940,133 +1292,269 @@
       if (!sCanvas.width || !sCanvas.height) return;
       sCtx.clearRect(0,0,sCanvas.width,sCanvas.height); if (!currentStudioClip) return;
       const cur = isFreezeActive && activeFreezingTime !== null ? activeFreezingTime : studioVideo.currentTime;
-      currentStudioClip.shapes.forEach(sh => { if (Math.abs(sh.triggerTime - cur) <= 0.15) drawSingleShape(sCtx, sh, sCanvas.width, sCanvas.height, studioVideo); });
+
+      // 1. رسم الأشكال المتتبعة النشطة في التوقيت الحالي
+      currentStudioClip.shapes.forEach(sh => {
+        if (sh.isTracked) {
+          if (isTrackingActive && sh === trackingShape) {
+            const dx = trackCurX - trackBaseAnchor.x, dy = trackCurY - trackBaseAnchor.y;
+            drawSingleShape(sCtx, getShapeWithOffset(sh, dx, dy), sCanvas.width, sCanvas.height, studioVideo);
+          } else {
+            const off = interpolateTrackOffset(sh, cur);
+            if (off) drawSingleShape(sCtx, getShapeWithOffset(sh, off.dx, off.dy), sCanvas.width, sCanvas.height, studioVideo);
+          }
+        } else if (studioVideo.paused || isFreezeActive) {
+          // 2. الأشكال الثابتة تظهر عند التوقف أو الوقفة التحليلية
+          if (Math.abs(sh.triggerTime - cur) <= 0.15) drawSingleShape(sCtx, sh, sCanvas.width, sCanvas.height, studioVideo);
+        }
+      });
+
+      // 3. الرسمة قيد الإنشاء أو التعديل
       if (activeShape) {
         if (!currentStudioClip.shapes.includes(activeShape)) drawSingleShape(sCtx, activeShape, sCanvas.width, sCanvas.height, studioVideo);
-        drawResizeHandle(sCtx, activeShape, sCanvas.width, sCanvas.height);
+        if (!activeShape.isTracked) drawResizeHandle(sCtx, activeShape, sCanvas.width, sCanvas.height);
         if (activeShape.type === 'chain_formation' && activeShape.players.length && activeStudioTool === 'chain_formation') {
           const lp = activeShape.players[activeShape.players.length-1];
-          sCtx.save(); sCtx.strokeStyle = 'rgba(239,68,68,0.75)'; sCtx.lineWidth = 2.5; sCtx.setLineDash([6,5]);
+          sCtx.save(); sCtx.strokeStyle = 'rgba(239,68,68,0.8)'; sCtx.lineWidth = 2.5; sCtx.setLineDash([6,5]);
           sCtx.beginPath(); sCtx.moveTo(lp.x*sCanvas.width, lp.y*sCanvas.height); sCtx.lineTo(mouseHoverNX*sCanvas.width, mouseHoverNY*sCanvas.height); sCtx.stroke(); sCtx.restore();
         }
       }
     }
 
+    // ==========================================
+    // محرك الرسومات التكتيكية الاحترافي (Broadcast 3D Style)
+    // ==========================================
     function drawBadgePill(ctx, text, cx, cy, bgCol, borderCol, sf) {
       if (!text) return;
-      ctx.save(); const fs = Math.max(12, Math.round(14*sf)); ctx.font = `800 ${fs}px Cairo, Arial, sans-serif`;
-      const tw = ctx.measureText(text).width, padX = 10*sf, bh = fs*1.65, bw = tw + padX*2, x = cx - bw/2, y = cy - bh/2, r = 6*sf;
-      ctx.beginPath(); ctx.moveTo(x+r,y); ctx.lineTo(x+bw-r,y); ctx.quadraticCurveTo(x+bw,y,x+bw,y+r); ctx.lineTo(x+bw,y+bh-r); ctx.quadraticCurveTo(x+bw,y+bh,x+bw-r,y+bh); ctx.lineTo(x+r,y+bh); ctx.quadraticCurveTo(x,y+bh,x,y+bh-r); ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
-      ctx.fillStyle = bgCol; ctx.fill(); ctx.strokeStyle = borderCol; ctx.lineWidth = 1.8*sf; ctx.stroke();
-      ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, cx, cy + sf*0.5); ctx.restore();
+      ctx.save();
+      const fs = Math.max(12, Math.round(13.5 * sf));
+      ctx.font = `800 ${fs}px Cairo, Arial, sans-serif`;
+      const tw = ctx.measureText(text).width, padX = 11 * sf, bh = fs * 1.72, bw = tw + padX * 2;
+      const x = cx - bw / 2, y = cy - bh / 2, r = bh / 2;
+      ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = 10 * sf; ctx.shadowOffsetY = 3 * sf;
+      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, bw, bh, r) : ctx.rect(x, y, bw, bh);
+      ctx.fillStyle = bgCol; ctx.fill();
+      ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+      ctx.strokeStyle = borderCol; ctx.lineWidth = 1.6 * sf; ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, cx, cy + sf * 0.5);
+      ctx.restore();
     }
 
-    function drawArrowTip(ctx, angle, tipX, tipY, size, color) {
-      ctx.save(); ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(tipX, tipY);
-      ctx.lineTo(tipX - size*Math.cos(angle - Math.PI/6.5), tipY - size*Math.sin(angle - Math.PI/6.5));
-      ctx.lineTo(tipX - size*Math.cos(angle + Math.PI/6.5), tipY - size*Math.sin(angle + Math.PI/6.5));
-      ctx.closePath(); ctx.fill(); ctx.restore();
+    function drawBroadcastArrowHead(ctx, angle, tipX, tipY, size, color) {
+      ctx.save();
+      ctx.translate(tipX, tipY); ctx.rotate(angle);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-size, -size * 0.48);
+      ctx.lineTo(-size * 0.72, 0);
+      ctx.lineTo(-size, size * 0.48);
+      ctx.closePath();
+      ctx.fillStyle = color; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = Math.max(1, size * 0.06); ctx.stroke();
+      ctx.restore();
+    }
+
+    function draw3DGroundRing(ctx, x, y, rx, ry, mainCol, glowCol, sf) {
+      // ظل أرضي ناعم للعمق
+      ctx.save();
+      ctx.fillStyle = 'rgba(0,0,0,0.34)';
+      ctx.beginPath(); ctx.ellipse(x, y + 3.5 * sf, rx * 1.12, ry * 1.15, 0, 0, Math.PI * 2); ctx.fill();
+
+      // إضاءة داخلية متدرجة
+      const rg = ctx.createRadialGradient(x, y, rx * 0.1, x, y, rx);
+      rg.addColorStop(0, glowCol); rg.addColorStop(0.75, 'rgba(56,189,248,0.06)'); rg.addColorStop(1, glowCol);
+      ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+
+      // الحلقة الخارجية المتقطعة (طابع البث الحديث)
+      ctx.strokeStyle = mainCol; ctx.lineWidth = 2 * sf; ctx.globalAlpha = 0.65;
+      ctx.setLineDash([8 * sf, 6 * sf]);
+      ctx.beginPath(); ctx.ellipse(x, y, rx * 1.2, ry * 1.2, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]); ctx.globalAlpha = 1;
+
+      // الحلقة الرئيسية المضيئة
+      ctx.strokeStyle = mainCol; ctx.lineWidth = 3.8 * sf; ctx.shadowColor = mainCol; ctx.shadowBlur = 14 * sf;
+      ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+
+      // خط أبيض رفيع داخلي للمعة احترافية
+      ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.2 * sf;
+      ctx.beginPath(); ctx.ellipse(x, y, rx * 0.88, ry * 0.88, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
     }
 
     function drawResizeHandle(ctx, shape, W, H) {
       const h = getResizeHandleNorm(shape); if (!h) return;
-      ctx.save(); ctx.beginPath(); ctx.arc(h.x*W, h.y*H, 8, 0, Math.PI*2); ctx.fillStyle = '#f59e0b'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#ffffff'; ctx.stroke(); ctx.restore();
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 6;
+      ctx.beginPath(); ctx.arc(h.x*W, h.y*H, 8, 0, Math.PI*2);
+      ctx.fillStyle = '#f59e0b'; ctx.fill();
+      ctx.lineWidth = 2.5; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+      ctx.restore();
     }
 
     function drawSingleShape(ctx, shape, W, H, vidSource) {
-      const sf = Math.max(0.75, W/1000); ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      const sf = Math.max(0.75, W / 1000);
+      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
       if (shape.type === 'spotlight_cone') {
-        const tx = shape.topX*W, ty = shape.topY*H, bx = shape.bottomX*W, by = shape.bottomY*H, rx = shape.radiusX*W, ry = shape.radiusY*H;
-        const grad = ctx.createLinearGradient(tx,ty,bx,by); grad.addColorStop(0,'rgba(255,255,255,0.08)'); grad.addColorStop(0.5,'rgba(255,255,255,0.34)'); grad.addColorStop(1,'rgba(255,255,255,0.52)');
-        ctx.fillStyle = grad; ctx.beginPath(); ctx.moveTo(tx-rx*0.28,ty); ctx.lineTo(tx+rx*0.28,ty); ctx.lineTo(bx+rx,by); ctx.lineTo(bx-rx,by); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5*sf; ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 16*sf;
-        ctx.beginPath(); ctx.ellipse(bx,by,rx,ry,0,0,Math.PI*2); ctx.stroke();
+        const tx = shape.topX * W, ty = shape.topY * H, bx = shape.bottomX * W, by = shape.bottomY * H, rx = shape.radiusX * W, ry = shape.radiusY * H;
+        const grad = ctx.createLinearGradient(tx, ty, bx, by);
+        grad.addColorStop(0, 'rgba(255,255,255,0.0)');
+        grad.addColorStop(0.35, 'rgba(224,242,254,0.16)');
+        grad.addColorStop(0.85, 'rgba(255,255,255,0.34)');
+        grad.addColorStop(1, 'rgba(255,255,255,0.48)');
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.moveTo(tx - rx * 0.35, ty); ctx.lineTo(tx + rx * 0.35, ty); ctx.lineTo(bx + rx, by); ctx.lineTo(bx - rx, by); ctx.closePath(); ctx.fill();
+        draw3DGroundRing(ctx, bx, by, rx, ry, '#ffffff', 'rgba(255,255,255,0.28)', sf);
       } else if (shape.type === 'player_ring') {
-        const x = shape.x*W, y = shape.y*H, rx = shape.radiusX*W, ry = shape.radiusY*H;
-        ctx.fillStyle = 'rgba(56,189,248,0.22)'; ctx.beginPath(); ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2); ctx.fill();
-        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3.5*sf; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 15*sf;
-        ctx.beginPath(); ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2); ctx.stroke(); ctx.shadowBlur = 0;
+        const x = shape.x * W, y = shape.y * H, rx = shape.radiusX * W, ry = shape.radiusY * H;
+        // عمود إضاءة خفيف فوق الحلقة
+        const colGrad = ctx.createLinearGradient(x, y - 55 * sf, x, y);
+        colGrad.addColorStop(0, 'rgba(56,189,248,0)'); colGrad.addColorStop(1, 'rgba(56,189,248,0.20)');
+        ctx.fillStyle = colGrad; ctx.fillRect(x - rx * 0.85, y - 55 * sf, rx * 1.7, 55 * sf);
+        draw3DGroundRing(ctx, x, y, rx, ry, shape.isTracked ? '#34d399' : '#38bdf8', shape.isTracked ? 'rgba(16,185,129,0.28)' : 'rgba(56,189,248,0.28)', sf);
         if (shape.label) {
-          ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.2*sf;
-          ctx.beginPath(); ctx.arc(x, y - ry - 38*sf, 15*sf, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#fff'; ctx.font = `800 ${Math.round(13*sf)}px Cairo, Arial`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(shape.label, x, y - ry - 38*sf + 1);
+          const badgeY = y - ry - 38 * sf, ringCol = shape.isTracked ? '#34d399' : '#38bdf8';
+          ctx.strokeStyle = ringCol; ctx.lineWidth = 1.8 * sf;
+          ctx.beginPath(); ctx.moveTo(x, y - ry); ctx.lineTo(x, badgeY + 13 * sf); ctx.stroke();
+          ctx.fillStyle = 'rgba(7,11,18,0.92)'; ctx.strokeStyle = ringCol; ctx.lineWidth = 2.2 * sf;
+          ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 8 * sf;
+          ctx.beginPath(); ctx.arc(x, badgeY, 14.5 * sf, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.shadowBlur = 0; ctx.fillStyle = '#fff'; ctx.font = `900 ${Math.round(13 * sf)}px Cairo, Arial`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(shape.label, x, badgeY + 0.5);
         }
       } else if (shape.type === 'arrow_pass') {
-        const x1 = shape.x1*W, y1 = shape.y1*H, x2 = shape.x2*W, y2 = shape.y2*H, ang = Math.atan2(y2-y1, x2-x1);
-        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 5*sf; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 14*sf;
-        ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2 - 12*sf*Math.cos(ang), y2 - 12*sf*Math.sin(ang)); ctx.stroke();
-        drawArrowTip(ctx, ang, x2, y2, 20*sf, '#38bdf8');
+        const x1 = shape.x1 * W, y1 = shape.y1 * H, x2 = shape.x2 * W, y2 = shape.y2 * H, ang = Math.atan2(y2 - y1, x2 - x1);
+        const endX = x2 - 14 * sf * Math.cos(ang), endY = y2 - 14 * sf * Math.sin(ang);
+        // ظل أرضي
+        ctx.strokeStyle = 'rgba(0,0,0,0.42)'; ctx.lineWidth = 7 * sf;
+        ctx.beginPath(); ctx.moveTo(x1, y1 + 4 * sf); ctx.lineTo(endX, endY + 4 * sf); ctx.stroke();
+        // تدرج لوني شريطي
+        const g = ctx.createLinearGradient(x1, y1, x2, y2);
+        g.addColorStop(0, 'rgba(56,189,248,0.35)'); g.addColorStop(1, '#38bdf8');
+        ctx.strokeStyle = g; ctx.lineWidth = 5.5 * sf; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 12 * sf;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(endX, endY); ctx.stroke();
+        ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 1.6 * sf;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(endX, endY); ctx.stroke();
+        ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(x1, y1, 4.5 * sf, 0, Math.PI * 2); ctx.fill();
+        drawBroadcastArrowHead(ctx, ang, x2, y2, 22 * sf, '#38bdf8');
       } else if (shape.type === 'arrow_curve') {
-        const x1 = shape.x1*W, y1 = shape.y1*H, x2 = shape.x2*W, y2 = shape.y2*H, mx = (x1+x2)/2, my = (y1+y2)/2, dx = x2-x1, dy = y2-y1, len = Math.hypot(dx,dy)||1;
-        const cpx = mx - (dy/len)*((shape.curveOffset||-0.09)*W), cpy = my + (dx/len)*((shape.curveOffset||-0.09)*W);
-        ctx.strokeStyle = '#ec4899'; ctx.lineWidth = 5*sf; ctx.shadowColor = '#ec4899'; ctx.shadowBlur = 14*sf; ctx.setLineDash([12*sf,7*sf]);
-        ctx.beginPath(); ctx.moveTo(x1,y1); ctx.quadraticCurveTo(cpx,cpy,x2,y2); ctx.stroke(); ctx.setLineDash([]);
-        drawArrowTip(ctx, Math.atan2(y2-cpy, x2-cpx), x2, y2, 20*sf, '#ec4899');
+        const x1 = shape.x1 * W, y1 = shape.y1 * H, x2 = shape.x2 * W, y2 = shape.y2 * H, mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+        const cpx = mx - (dy / len) * ((shape.curveOffset || -0.09) * W), cpy = my + (dx / len) * ((shape.curveOffset || -0.09) * W);
+        ctx.strokeStyle = 'rgba(0,0,0,0.38)'; ctx.lineWidth = 6.5 * sf; ctx.setLineDash([12 * sf, 7 * sf]);
+        ctx.beginPath(); ctx.moveTo(x1, y1 + 4 * sf); ctx.quadraticCurveTo(cpx, cpy + 4 * sf, x2, y2 + 4 * sf); ctx.stroke();
+        const g = ctx.createLinearGradient(x1, y1, x2, y2); g.addColorStop(0, 'rgba(244,114,182,0.45)'); g.addColorStop(1, '#ec4899');
+        ctx.strokeStyle = g; ctx.lineWidth = 5 * sf; ctx.shadowColor = '#ec4899'; ctx.shadowBlur = 12 * sf;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(cpx, cpy, x2, y2); ctx.stroke(); ctx.setLineDash([]);
+        ctx.shadowBlur = 0;
+        drawBroadcastArrowHead(ctx, Math.atan2(y2 - cpy, x2 - cpx), x2, y2, 22 * sf, '#f472b6');
       } else if (shape.type === 'teleport') {
-        const x1 = shape.x1*W, y1 = shape.y1*H, x2 = shape.x2*W, y2 = shape.y2*H, rx = shape.radiusX*W, ry = shape.radiusY*H;
-        ctx.strokeStyle = 'rgba(168,85,247,0.75)'; ctx.lineWidth = 2.8*sf; ctx.setLineDash([6*sf,5*sf]);
-        ctx.beginPath(); ctx.ellipse(x1,y1,rx*0.85,ry*0.85,0,0,Math.PI*2); ctx.stroke();
-        const cpx = (x1+x2)/2, cpy = Math.min(y1,y2) - 45*sf;
-        ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 3.5*sf; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.quadraticCurveTo(cpx,cpy,x2,y2); ctx.stroke(); ctx.setLineDash([]);
-        drawArrowTip(ctx, Math.atan2(y2-cpy, x2-cpx), x2, y2, 16*sf, '#c084fc');
-        ctx.fillStyle = 'rgba(168,85,247,0.32)'; ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 3.5*sf; ctx.shadowColor = '#a855f7'; ctx.shadowBlur = 16*sf;
-        ctx.beginPath(); ctx.ellipse(x2,y2,rx,ry,0,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
-        drawBadgePill(ctx, shape.label, x2, y2 - ry - 26*sf, 'rgba(88,28,135,0.9)', '#c084fc', sf);
+        const x1 = shape.x1 * W, y1 = shape.y1 * H, x2 = shape.x2 * W, y2 = shape.y2 * H, rx = shape.radiusX * W, ry = shape.radiusY * H;
+        ctx.strokeStyle = 'rgba(192,132,252,0.7)'; ctx.lineWidth = 2.5 * sf; ctx.setLineDash([6 * sf, 5 * sf]);
+        ctx.beginPath(); ctx.ellipse(x1, y1, rx * 0.85, ry * 0.85, 0, 0, Math.PI * 2); ctx.stroke();
+        const cpx = (x1 + x2) / 2, cpy = Math.min(y1, y2) - 48 * sf;
+        ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 3.5 * sf; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(cpx, cpy, x2, y2); ctx.stroke(); ctx.setLineDash([]);
+        drawBroadcastArrowHead(ctx, Math.atan2(y2 - cpy, x2 - cpx), x2, y2, 18 * sf, '#c084fc');
+        draw3DGroundRing(ctx, x2, y2, rx, ry, '#a855f7', 'rgba(168,85,247,0.32)', sf);
+        drawBadgePill(ctx, shape.label, x2, y2 - ry - 26 * sf, 'rgba(59,7,100,0.9)', '#d8b4fe', sf);
       } else if (shape.type === 'chain_formation' && shape.players.length) {
-        const pts = shape.players.map(p => ({ x:p.x*W, y:p.y*H, label:p.label })), rx = (shape.ringRadius||0.025)*W, ry = rx*0.55;
-        if (pts.length >= 3) { ctx.fillStyle = 'rgba(239,68,68,0.22)'; ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y); pts.forEach(p => ctx.lineTo(p.x,p.y)); ctx.closePath(); ctx.fill(); }
-        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 4*sf; ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 12*sf;
-        ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y); for (let i=1;i<pts.length;i++) ctx.lineTo(pts[i].x,pts[i].y); ctx.stroke();
+        const pts = shape.players.map(p => ({ x: p.x * W, y: p.y * H, label: p.label })), rx = (shape.ringRadius || 0.025) * W, ry = rx * 0.54;
+        if (pts.length >= 3) {
+          ctx.fillStyle = 'rgba(239,68,68,0.18)'; ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); pts.forEach(p => ctx.lineTo(p.x, p.y)); ctx.closePath(); ctx.fill();
+        }
+        ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.lineWidth = 6 * sf;
+        ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y + 3 * sf); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y + 3 * sf); ctx.stroke();
+        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3.8 * sf; ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 10 * sf;
+        ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y); ctx.stroke(); ctx.shadowBlur = 0;
         pts.forEach(p => {
-          ctx.fillStyle = 'rgba(239,68,68,0.35)'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5*sf;
-          ctx.beginPath(); ctx.ellipse(p.x,p.y,rx,ry,0,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
-          ctx.fillStyle = '#fff'; ctx.font = `800 ${Math.round(12*sf)}px Cairo`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(p.label||'', p.x, p.y+1);
+          draw3DGroundRing(ctx, p.x, p.y, rx, ry, '#ef4444', 'rgba(239,68,68,0.28)', sf);
+          ctx.fillStyle = 'rgba(15,23,42,0.92)'; ctx.strokeStyle = '#fca5a5'; ctx.lineWidth = 1.8 * sf;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 11 * sf, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fff'; ctx.font = `800 ${Math.round(11 * sf)}px Cairo`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(p.label || '', p.x, p.y + 0.5);
         });
       } else if (shape.type === 'vision_cone') {
-        const ox = shape.originX*W, oy = shape.originY*H, tx = shape.targetX*W, ty = shape.targetY*H, len = Math.hypot(tx-ox,ty-oy), ang = Math.atan2(ty-oy,tx-ox), half = (shape.fovAngle||1.05)/2;
-        const grad = ctx.createRadialGradient(ox,oy,5,ox,oy,len||1); grad.addColorStop(0,'rgba(16,185,129,0.52)'); grad.addColorStop(1,'rgba(16,185,129,0.08)');
-        ctx.fillStyle = grad; ctx.beginPath(); ctx.moveTo(ox,oy); ctx.arc(ox,oy,len,ang-half,ang+half); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.5*sf; ctx.stroke();
-        drawBadgePill(ctx, shape.label, ox + Math.cos(ang)*len*0.6, oy + Math.sin(ang)*len*0.6, 'rgba(6,78,59,0.88)', '#34d399', sf);
+        const ox = shape.originX * W, oy = shape.originY * H, tx = shape.targetX * W, ty = shape.targetY * H, len = Math.hypot(tx - ox, ty - oy), ang = Math.atan2(ty - oy, tx - ox), half = (shape.fovAngle || 1.05) / 2;
+        const grad = ctx.createRadialGradient(ox, oy, 4, ox, oy, len || 1);
+        grad.addColorStop(0, 'rgba(16,185,129,0.52)'); grad.addColorStop(0.65, 'rgba(16,185,129,0.22)'); grad.addColorStop(1, 'rgba(16,185,129,0.03)');
+        ctx.fillStyle = grad; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.arc(ox, oy, len, ang - half, ang + half); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = 'rgba(52,211,153,0.45)'; ctx.lineWidth = 1.5 * sf;
+        [0.45, 0.78].forEach(r => { ctx.beginPath(); ctx.arc(ox, oy, len * r, ang - half, ang + half); ctx.stroke(); });
+        ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.4 * sf;
+        ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + Math.cos(ang - half) * len, oy + Math.sin(ang - half) * len);
+        ctx.moveTo(ox, oy); ctx.lineTo(ox + Math.cos(ang + half) * len, oy + Math.sin(ang + half) * len); ctx.stroke();
+        drawBadgePill(ctx, shape.label, ox + Math.cos(ang) * len * 0.62, oy + Math.sin(ang) * len * 0.62, 'rgba(6,78,59,0.9)', '#6ee7b7', sf);
       } else if (shape.type === 'space_zone') {
-        const x = Math.min(shape.x1,shape.x2)*W, y = Math.min(shape.y1,shape.y2)*H, rw = Math.abs(shape.x2-shape.x1)*W, rh = Math.abs(shape.y2-shape.y1)*H;
-        ctx.fillStyle = 'rgba(245,158,11,0.28)'; ctx.fillRect(x,y,rw,rh);
-        ctx.save(); ctx.beginPath(); ctx.rect(x,y,rw,rh); ctx.clip(); ctx.strokeStyle = 'rgba(251,191,36,0.35)'; ctx.lineWidth = 2*sf;
-        for (let d=-rh; d<rw+rh; d+=18*sf) { ctx.beginPath(); ctx.moveTo(x+d,y); ctx.lineTo(x+d-rh,y+rh); ctx.stroke(); }
-        ctx.restore(); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3*sf; ctx.setLineDash([8*sf,5*sf]); ctx.strokeRect(x,y,rw,rh); ctx.setLineDash([]);
-        drawBadgePill(ctx, shape.label, x+rw/2, y+rh/2, 'rgba(120,53,15,0.9)', '#fbbf24', sf);
+        const x = Math.min(shape.x1, shape.x2) * W, y = Math.min(shape.y1, shape.y2) * H, rw = Math.abs(shape.x2 - shape.x1) * W, rh = Math.abs(shape.y2 - shape.y1) * H;
+        const zg = ctx.createLinearGradient(x, y, x + rw, y + rh);
+        zg.addColorStop(0, 'rgba(245,158,11,0.34)'); zg.addColorStop(1, 'rgba(251,191,36,0.14)');
+        ctx.fillStyle = zg; ctx.fillRect(x, y, rw, rh);
+        ctx.save(); ctx.beginPath(); ctx.rect(x, y, rw, rh); ctx.clip();
+        ctx.strokeStyle = 'rgba(253,224,71,0.28)'; ctx.lineWidth = 1.8 * sf;
+        for (let d = -rh; d < rw + rh; d += 18 * sf) { ctx.beginPath(); ctx.moveTo(x + d, y); ctx.lineTo(x + d - rh, y + rh); ctx.stroke(); }
+        ctx.restore();
+        ctx.strokeStyle = 'rgba(245,158,11,0.7)'; ctx.lineWidth = 2 * sf; ctx.setLineDash([8 * sf, 5 * sf]); ctx.strokeRect(x, y, rw, rh); ctx.setLineDash([]);
+        // زوايا احترافية (Corner Brackets)
+        const cLen = Math.min(18 * sf, rw * 0.25, rh * 0.25);
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3.5 * sf;
+        [[x,y,1,1],[x+rw,y,-1,1],[x,y+rh,1,-1],[x+rw,y+rh,-1,-1]].forEach(([cx,cy,dx,dy]) => {
+          ctx.beginPath(); ctx.moveTo(cx + dx*cLen, cy); ctx.lineTo(cx, cy); ctx.lineTo(cx, cy + dy*cLen); ctx.stroke();
+        });
+        drawBadgePill(ctx, shape.label, x + rw / 2, y + rh / 2, 'rgba(69,26,3,0.9)', '#fbbf24', sf);
       } else if (shape.type === 'distance_line') {
-        const x1 = shape.x1*W, y1 = shape.y1*H, x2 = shape.x2*W, y2 = shape.y2*H;
-        ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 3.5*sf; ctx.setLineDash([8*sf,6*sf]); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.setLineDash([]);
-        [[x1,y1],[x2,y2]].forEach(([px,py]) => { ctx.fillStyle = '#06b6d4'; ctx.beginPath(); ctx.arc(px,py,6*sf,0,Math.PI*2); ctx.fill(); });
-        drawBadgePill(ctx, shape.label || `${Math.max(1, Math.round(Math.hypot(x2-x1,y2-y1)/(26*sf)))} م`, (x1+x2)/2, (y1+y2)/2, 'rgba(8,51,68,0.92)', '#22d3ee', sf);
+        const x1 = shape.x1 * W, y1 = shape.y1 * H, x2 = shape.x2 * W, y2 = shape.y2 * H;
+        ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 5.5 * sf; ctx.setLineDash([8 * sf, 6 * sf]);
+        ctx.beginPath(); ctx.moveTo(x1, y1 + 2 * sf); ctx.lineTo(x2, y2 + 2 * sf); ctx.stroke();
+        ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 3.2 * sf;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
+        [[x1,y1],[x2,y2]].forEach(([px,py]) => {
+          ctx.fillStyle = '#083344'; ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2.4 * sf;
+          ctx.beginPath(); ctx.arc(px, py, 6.5 * sf, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        });
+        drawBadgePill(ctx, shape.label || `${Math.max(1, Math.round(Math.hypot(x2 - x1, y2 - y1) / (26 * sf)))} م`, (x1 + x2) / 2, (y1 + y2) / 2, 'rgba(8,51,68,0.94)', '#22d3ee', sf);
       } else if (shape.type === 'ball_trajectory') {
-        const x1 = shape.x1*W, y1 = shape.y1*H, x2 = shape.x2*W, y2 = shape.y2*H, cpx = (x1+x2)/2, cpy = Math.min(y1,y2) - (shape.arcHeight||0.16)*H;
-        ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 3*sf; ctx.setLineDash([6*sf,6*sf]); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
-        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 4.5*sf; ctx.shadowColor = '#fbbf24'; ctx.shadowBlur = 14*sf; ctx.setLineDash([10*sf,6*sf]);
-        ctx.beginPath(); ctx.moveTo(x1,y1); ctx.quadraticCurveTo(cpx,cpy,x2,y2); ctx.stroke(); ctx.setLineDash([]);
-        drawArrowTip(ctx, Math.atan2(y2-cpy,x2-cpx), x2, y2, 18*sf, '#fbbf24');
+        const x1 = shape.x1 * W, y1 = shape.y1 * H, x2 = shape.x2 * W, y2 = shape.y2 * H, cpx = (x1 + x2) / 2, cpy = Math.min(y1, y2) - (shape.arcHeight || 0.16) * H;
+        ctx.strokeStyle = 'rgba(0,0,0,0.42)'; ctx.lineWidth = 3.2 * sf; ctx.setLineDash([6 * sf, 6 * sf]);
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        const bg = ctx.createLinearGradient(x1, y1, x2, y2); bg.addColorStop(0, '#f59e0b'); bg.addColorStop(1, '#fef08a');
+        ctx.strokeStyle = bg; ctx.lineWidth = 4.5 * sf; ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 12 * sf; ctx.setLineDash([10 * sf, 6 * sf]);
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(cpx, cpy, x2, y2); ctx.stroke(); ctx.setLineDash([]); ctx.shadowBlur = 0;
+        draw3DGroundRing(ctx, x2, y2, 16 * sf, 9 * sf, '#fbbf24', 'rgba(251,191,36,0.28)', sf * 0.7);
+        drawBroadcastArrowHead(ctx, Math.atan2(y2 - cpy, x2 - cpx), x2, y2, 19 * sf, '#fef08a');
       } else if (shape.type === 'passing_blocker') {
-        const x1 = shape.x1*W, y1 = shape.y1*H, x2 = shape.x2*W, y2 = shape.y2*H, mx = (x1+x2)/2, my = (y1+y2)/2, xr = 16*sf;
-        ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 5*sf; ctx.shadowColor = '#f43f5e'; ctx.shadowBlur = 14*sf; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
-        ctx.fillStyle = '#9f1239'; ctx.beginPath(); ctx.arc(mx,my,xr*1.2,0,Math.PI*2); ctx.fill();
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 3.5*sf; ctx.beginPath(); ctx.moveTo(mx-xr*0.55,my-xr*0.55); ctx.lineTo(mx+xr*0.55,my+xr*0.55); ctx.moveTo(mx+xr*0.55,my-xr*0.55); ctx.lineTo(mx-xr*0.55,my+xr*0.55); ctx.stroke(); ctx.shadowBlur = 0;
-        drawBadgePill(ctx, shape.label, mx, my - xr*2.1, 'rgba(136,19,55,0.92)', '#fb7185', sf);
+        const x1 = shape.x1 * W, y1 = shape.y1 * H, x2 = shape.x2 * W, y2 = shape.y2 * H, mx = (x1 + x2) / 2, my = (y1 + y2) / 2, xr = 15 * sf;
+        ctx.strokeStyle = 'rgba(244,63,94,0.35)'; ctx.lineWidth = 14 * sf; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 4.5 * sf; ctx.shadowColor = '#f43f5e'; ctx.shadowBlur = 12 * sf; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.shadowBlur = 0; ctx.fillStyle = '#9f1239'; ctx.strokeStyle = '#fda4af'; ctx.lineWidth = 2.2 * sf;
+        ctx.beginPath(); ctx.arc(mx, my, xr * 1.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 3 * sf;
+        ctx.beginPath(); ctx.moveTo(mx - xr * 0.5, my - xr * 0.5); ctx.lineTo(mx + xr * 0.5, my + xr * 0.5); ctx.moveTo(mx + xr * 0.5, my - xr * 0.5); ctx.lineTo(mx - xr * 0.5, my + xr * 0.5); ctx.stroke();
+        drawBadgePill(ctx, shape.label, mx, my - xr * 2.15, 'rgba(136,19,55,0.92)', '#fb7185', sf);
       } else if (shape.type === 'offside_barrier') {
-        const x1 = shape.x1*W, y1 = shape.y1*H, x2 = shape.x2*W, y2 = shape.y2*H;
-        ctx.strokeStyle = '#eab308'; ctx.lineWidth = 4*sf; ctx.shadowColor = '#eab308'; ctx.shadowBlur = 12*sf; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
-        ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2*sf; ctx.setLineDash([5*sf,4*sf]);
-        ctx.beginPath(); ctx.moveTo(x1,y1-24*sf); ctx.lineTo(x1,y1+24*sf); ctx.moveTo(x2,y2-24*sf); ctx.lineTo(x2,y2+24*sf); ctx.stroke(); ctx.setLineDash([]); ctx.shadowBlur = 0;
-        drawBadgePill(ctx, shape.label, (x1+x2)/2, (y1+y2)/2 - 24*sf, 'rgba(113,63,18,0.92)', '#fde047', sf);
+        const x1 = shape.x1 * W, y1 = shape.y1 * H, x2 = shape.x2 * W, y2 = shape.y2 * H;
+        ctx.strokeStyle = 'rgba(234,179,8,0.28)'; ctx.lineWidth = 12 * sf; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3.5 * sf; ctx.shadowColor = '#eab308'; ctx.shadowBlur = 10 * sf; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.8 * sf; ctx.setLineDash([5 * sf, 4 * sf]);
+        ctx.beginPath(); ctx.moveTo(x1, y1 - 24 * sf); ctx.lineTo(x1, y1 + 24 * sf); ctx.moveTo(x2, y2 - 24 * sf); ctx.lineTo(x2, y2 + 24 * sf); ctx.stroke(); ctx.setLineDash([]);
+        drawBadgePill(ctx, shape.label, (x1 + x2) / 2, (y1 + y2) / 2 - 24 * sf, 'rgba(113,63,18,0.92)', '#fde047', sf);
       } else if (shape.type === 'magnifier_zoom') {
-        const cx = shape.x*W, cy = shape.y*H, r = shape.radius*W, zoom = shape.zoomScale||1.85;
+        const cx = shape.x * W, cy = shape.y * H, r = shape.radius * W, zoom = shape.zoomScale || 1.85;
+        ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = 16 * sf;
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = '#000'; ctx.fill(); ctx.shadowBlur = 0;
         if (vidSource && vidSource.videoWidth > 0) {
-          const vw = vidSource.videoWidth, vh = vidSource.videoHeight, sw = (r*2/zoom)*(vw/W), sh = (r*2/zoom)*(vh/H);
-          ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.clip();
-          ctx.drawImage(vidSource, shape.x*vw - sw/2, shape.y*vh - sh/2, sw, sh, cx-r, cy-r, r*2, r*2); ctx.restore();
+          const vw = vidSource.videoWidth, vh = vidSource.videoHeight, sw = (r * 2 / zoom) * (vw / W), sh = (r * 2 / zoom) * (vh / H);
+          ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+          ctx.drawImage(vidSource, shape.x * vw - sw / 2, shape.y * vh - sh / 2, sw, sh, cx - r, cy - r, r * 2, r * 2);
+          // لمعة زجاجية خفيفة للعدسة
+          const lg = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+          lg.addColorStop(0, 'rgba(255,255,255,0.18)'); lg.addColorStop(0.45, 'rgba(255,255,255,0)');
+          ctx.fillStyle = lg; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+          ctx.restore();
         }
-        ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 4.5*sf; ctx.shadowColor = '#a855f7'; ctx.shadowBlur = 16*sf;
-        ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.stroke();
+        ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 4.2 * sf; ctx.shadowColor = '#a855f7'; ctx.shadowBlur = 14 * sf;
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+        ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.4 * sf;
+        ctx.beginPath(); ctx.arc(cx, cy, r * 0.93, 0, Math.PI * 2); ctx.stroke();
       }
       ctx.restore();
     }
@@ -1077,7 +1565,12 @@
       const c = document.createElement('canvas'); c.width = studioVideo.videoWidth; c.height = studioVideo.videoHeight;
       const ctx = c.getContext('2d'); ctx.drawImage(studioVideo, 0, 0, c.width, c.height);
       const cur = studioVideo.currentTime;
-      currentStudioClip.shapes.forEach(s => { if (Math.abs(s.triggerTime - cur) <= 0.15) drawSingleShape(ctx, s, c.width, c.height, studioVideo); });
+      currentStudioClip.shapes.forEach(s => {
+        if (s.isTracked) {
+          const off = interpolateTrackOffset(s, cur);
+          if (off) drawSingleShape(ctx, getShapeWithOffset(s, off.dx, off.dy), c.width, c.height, studioVideo);
+        } else if (Math.abs(s.triggerTime - cur) <= 0.15) drawSingleShape(ctx, s, c.width, c.height, studioVideo);
+      });
       if (activeShape && !currentStudioClip.shapes.includes(activeShape)) drawSingleShape(ctx, activeShape, c.width, c.height, studioVideo);
       const a = document.createElement('a'); a.download = `Ziada_Tactical_Frame_${formatTime(cur).replace(':','-')}.png`; a.href = c.toDataURL('image/png'); a.click();
       showToast('تم حفظ صورة اللقطة بأعلى دقة ✓');
@@ -1088,6 +1581,7 @@
       if (document.getElementById('studioModal').classList.contains('active')) {
         if (e.code === 'Space') { e.preventDefault(); toggleStudioPlay(); }
         else if (e.key === 'Enter' && activeShape) { e.preventDefault(); confirmShape(); }
+        else if (e.key === 'Escape' && isTrackingActive) { e.preventDefault(); stopShapeTracking(); }
         else if (e.key === 'Escape' && activeShape) { e.preventDefault(); deleteActiveShape(); }
         else if (e.key === 'ArrowRight') { e.preventDefault(); stepStudioFrame(1); }
         else if (e.key === 'ArrowLeft') { e.preventDefault(); stepStudioFrame(-1); }
@@ -1099,7 +1593,7 @@
     });
 
     // ==========================================
-    // 7. محرك تصدير الفيديو الاحترافي (أولوية قصوى لـ MP4 H.264 للتليفون والواتساب)
+    // محرك تصدير الفيديو الاحترافي (MP4 H.264 + دعم التتبع الحي + الوقفة للثابت)
     // ==========================================
     function updateExportUI() {
       const ovMode = document.querySelector('input[name="exportOverlayMode"]:checked').value;
@@ -1120,19 +1614,8 @@
     }
 
     function getFastestHDMime() {
-      // أولوية قصوى لـ MP4 H.264 لضمان التشغيل المباشر في معرض التليفون وواتساب واللابتوب
-      const candidates = [
-        'video/mp4;codecs=avc1.42E01E',
-        'video/mp4;codecs=avc1.4d002a',
-        'video/mp4;codecs=h264',
-        'video/mp4',
-        'video/webm;codecs=vp8',
-        'video/webm;codecs=vp9',
-        'video/webm'
-      ];
-      for (const m of candidates) {
-        if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m;
-      }
+      const candidates = ['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1.4d002a','video/mp4;codecs=h264','video/mp4','video/webm;codecs=vp8','video/webm;codecs=vp9','video/webm'];
+      for (const m of candidates) if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m;
       return '';
     }
 
@@ -1188,7 +1671,7 @@
 
         const mimeType = getFastestHDMime();
         const isMp4 = !!(mimeType && mimeType.includes('mp4'));
-        const bitrate = targetHeight >= 1080 ? 9000000 : 5000000;
+        const bitrate = targetHeight >= 1080 ? 8500000 : 5000000;
 
         for (let g = 0; g < exportGroups.length; g++) {
           if (exportCancelRequested) break;
@@ -1202,21 +1685,15 @@
             try {
               fileHandle = await window.showSaveFilePicker({
                 suggestedName,
-                types: [{
-                  description: isMp4 ? 'فيديو MP4' : 'فيديو WebM',
-                  accept: isMp4 ? { 'video/mp4': ['.mp4'] } : { 'video/webm': ['.webm'] }
-                }]
+                types: [{ description: isMp4 ? 'فيديو MP4' : 'فيديو WebM', accept: isMp4 ? { 'video/mp4': ['.mp4'] } : { 'video/webm': ['.webm'] } }]
               });
             } catch (err) { if (err.name === 'AbortError') break; }
           }
 
           const stream = eCanvas.captureStream(30);
           let recorder;
-          try {
-            recorder = mimeType ? new MediaRecorder(stream, { mimeType, videoBitsPerSecond: bitrate }) : new MediaRecorder(stream, { videoBitsPerSecond: bitrate });
-          } catch (e) {
-            recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
-          }
+          try { recorder = mimeType ? new MediaRecorder(stream, { mimeType, videoBitsPerSecond: bitrate }) : new MediaRecorder(stream, { videoBitsPerSecond: bitrate }); }
+          catch (e) { recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream); }
           const chunks = [];
           recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
 
@@ -1225,9 +1702,7 @@
           await new Promise(r => { rVideo.onloadedmetadata = r; });
 
           const exportStartTime = Date.now();
-          // في الـ MP4 نبدأ بدون timeslice لضمان سلامة هيدر الملف في معرض التليفون وواتساب
-          if (isMp4) recorder.start();
-          else recorder.start(250);
+          if (isMp4) recorder.start(); else recorder.start(250);
 
           for (let i = 0; i < group.clips.length; i++) {
             if (exportCancelRequested) break;
@@ -1249,6 +1724,7 @@
             if (exportCancelRequested) break;
 
             const pauseGroups = (overlayMode === 'with_overlay') ? getPauseGroupsForClip(c) : [];
+            const trackedShapes = (overlayMode === 'with_overlay' && c.shapes) ? c.shapes.filter(s => s.isTracked) : [];
             let nextPauseIdx = 0;
             rVideo.currentTime = c.start;
             await new Promise(r => { rVideo.onseeked = r; });
@@ -1260,6 +1736,10 @@
                 freezing = true; rVideo.pause();
                 if (Math.abs(rVideo.currentTime - pg.time) > 0.06) { rVideo.currentTime = pg.time; await new Promise(r => { rVideo.onseeked = r; }); }
                 fCtx.clearRect(0,0,outW,outH); fCtx.drawImage(rVideo,0,0,outW,outH);
+                trackedShapes.forEach(sh => {
+                  const off = interpolateTrackOffset(sh, pg.time);
+                  if (off) drawSingleShape(fCtx, getShapeWithOffset(sh, off.dx, off.dy), outW, outH, rVideo);
+                });
                 pg.shapes.forEach(sh => drawSingleShape(fCtx, sh, outW, outH, rVideo));
                 const t0 = performance.now();
                 function freezeTick(now) {
@@ -1275,6 +1755,14 @@
                 if (freezing) return;
                 if (nextPauseIdx < pauseGroups.length && rVideo.currentTime >= pauseGroups[nextPauseIdx].time) { handleFreeze(pauseGroups[nextPauseIdx++]); return; }
                 eCtx.drawImage(rVideo, 0, 0, outW, outH);
+                // رسم الأشكال المتتبعة حية مع حركة اللاعب بدون إيقاف الفيديو
+                if (trackedShapes.length) {
+                  const curT = rVideo.currentTime;
+                  trackedShapes.forEach(sh => {
+                    const off = interpolateTrackOffset(sh, curT);
+                    if (off) drawSingleShape(eCtx, getShapeWithOffset(sh, off.dx, off.dy), outW, outH, rVideo);
+                  });
+                }
                 const frac = Math.max(0, Math.min(1, (rVideo.currentTime - c.start) / Math.max(0.1, c.end - c.start)));
                 const pct = Math.min(99, Math.round(((i + frac) / group.clips.length) * 100));
                 progressFill.style.width = `${pct}%`; percentTxt.innerText = `${pct}%`;
@@ -1291,16 +1779,11 @@
               statusMsg.innerText = 'جاري إنهاء وحفظ الملف...';
               const rawBlob = new Blob(chunks, { type: isMp4 ? 'video/mp4' : 'video/webm' });
               let finalBlob = rawBlob;
-              if (!isMp4 && typeof ysFixWebmDuration === 'function') {
-                finalBlob = await new Promise(res => ysFixWebmDuration(rawBlob, realDuration, res));
-              }
+              if (!isMp4 && typeof ysFixWebmDuration === 'function') finalBlob = await new Promise(res => ysFixWebmDuration(rawBlob, realDuration, res));
               if (fileHandle) {
-                const writable = await fileHandle.createWritable();
-                await writable.write(finalBlob);
-                await writable.close();
+                const writable = await fileHandle.createWritable(); await writable.write(finalBlob); await writable.close();
               } else {
-                const dlUrl = URL.createObjectURL(finalBlob);
-                const a = document.createElement('a'); a.href = dlUrl; a.download = suggestedName; a.click();
+                const dlUrl = URL.createObjectURL(finalBlob), a = document.createElement('a'); a.href = dlUrl; a.download = suggestedName; a.click();
                 setTimeout(() => URL.revokeObjectURL(dlUrl), 15000);
               }
               resolveSave();
@@ -1318,9 +1801,7 @@
       }
     }
 
-    // ==========================================
-    // 8. نظام الحفظ التلقائي واسترجاع المشروع
-    // ==========================================
+    // الحفظ التلقائي واسترجاع المشروع
     function collectTacticalState() {
       return {
         savedAt: new Date().toISOString(), matchTitle: document.getElementById('matchTitleInput').value || '',
