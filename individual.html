@@ -13,7 +13,8 @@
   <style>
     :root { --bg-dark:#070b12; --card-bg:#111827; --panel-bg:#0b1220; --border:#1f2937; --primary:#38bdf8; --accent:#f59e0b; --success:#10b981; --danger:#ef4444; --text:#f8fafc; --muted:#94a3b8; }
     * { margin:0; padding:0; box-sizing:border-box; font-family:'Cairo',sans-serif; -webkit-tap-highlight-color:transparent; }
-    body { background:var(--bg-dark); color:var(--text); padding:14px; min-height:100vh; overflow-x:hidden; }
+    html, body { max-width:100%; overflow-x:hidden; background:var(--bg-dark); color:var(--text); min-height:100vh; }
+    body { padding:14px; }
     .main-wrapper { max-width:1480px; margin:auto; display:flex; flex-direction:column; gap:14px; }
 
     .top-nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:var(--card-bg); padding:12px 18px; border-radius:12px; border:1px solid var(--border); }
@@ -287,8 +288,8 @@
               <button class="btn-clear-all" onclick="clearAllData()">مسح الكل 🔄</button>
             </div>
             <div class="ops-row">
-              <button class="btn-export" onclick="exportToPDF('current')"><i class="fa-solid fa-file-pdf"></i> PDF (اللاعبة الحالية)</button>
-              <button class="btn-export secondary" onclick="exportToPDF('active')"><i class="fa-solid fa-users"></i> PDF (المشاركات)</button>
+              <button class="btn-export" onclick="exportToPDF('current')"><i class="fa-solid fa-file-pdf"></i> PDF (اللاعب الحالي)</button>
+              <button class="btn-export secondary" onclick="exportToPDF('active')"><i class="fa-solid fa-users"></i> PDF (المشاركين)</button>
               <button class="btn-export csv" onclick="exportToCSV()" title="تصدير جدول إحصائيات الفريق لـ Excel"><i class="fa-solid fa-file-excel"></i> Excel</button>
             </div>
             <div class="hotkey-hint-box">⌨️ <b>اختصارات سريعة:</b> <b>Space</b> تشغيل/إيقاف | <b>0–9</b> رصد فوري | <b>Z</b> تراجع | <b>أسهم</b> تقديم/تأخير.</div>
@@ -393,30 +394,30 @@
       </div>
       <div class="form-group"><label>طريقة اللعب (الخطة):</label><input type="text" id="formationInput" value="4-3-3"></div>
       <div class="form-group">
-        <label>التشكيل الأساسي بالرقم والمركز (11 لاعبة):</label>
-        <textarea id="startersInput" rows="6">1 - مها الدمرداش (حارسة المرمى)
-2 - أمنية محمود (ظهير أيمن)
-4 - نورا خالد (قلب دفاع)
-5 - رنا إبراهيم (قلب دفاع)
-3 - ياسمين سمير (ظهير أيسر)
-6 - مهيرة علي (وسط مدافع)
-8 - إنجي عطية (وسط)
-10 - نادية رمضان (صانعة ألعاب)
-7 - سارة عصام (جناح أيمن)
-11 - منة طارق (جناح أيسر)
-9 - شروق السيد (مهاجمة)</textarea>
+        <label>التشكيل الأساسي بالرقم والمركز (11 لاعب):</label>
+        <textarea id="startersInput" rows="6">1 - حارس مرمى
+2 - ظهير أيمن
+4 - قلب دفاع (يمين)
+5 - قلب دفاع (يسار)
+3 - ظهير أيسر
+6 - وسط مدافع
+8 - وسط ملعب
+10 - صانع ألعاب
+7 - جناح أيمن
+11 - جناح أيسر
+9 - مهاجم صريح</textarea>
       </div>
       <div class="form-group">
-        <label>قائمة البديلات بالرقم والمركز:</label>
-        <textarea id="subsInput" rows="5">16 - حبيبة صبري (حارسة بديلة)
-12 - إيمان حسن (مدافعة بديلة)
-14 - نهى طارق (ظهير بديل)
-15 - سالي منصور (وسط بديل)
-17 - مايا إيهاب (وسط بديل)
-18 - دانا كريم (وسط بديل)
-19 - حلا مصطفى (جناح بديل)
-20 - فرح سمير (جناح بديل)
-21 - ملك إسماعيل (مهاجمة بديلة)</textarea>
+        <label>قائمة البدلاء بالرقم والمركز:</label>
+        <textarea id="subsInput" rows="5">16 - حارس مرمى (بديل)
+12 - قلب دفاع (بديل)
+14 - ظهير (بديل)
+15 - وسط مدافع (بديل)
+17 - وسط ملعب (بديل)
+18 - صانع ألعاب (بديل)
+19 - جناح أيمن (بديل)
+20 - جناح أيسر (بديل)
+21 - مهاجم (بديل)</textarea>
       </div>
       <div style="display:flex; gap:10px; justify-content:center; margin-top:16px;">
         <button style="background:#16a34a; color:#fff; padding:10px 24px; border:none; border-radius:7px; cursor:pointer; font-weight:800; flex:1;" onclick="saveTeamSetup(true)">حفظ واعتماد البيانات</button>
@@ -431,11 +432,11 @@
       <h3 style="color:#ec4899; margin-bottom:10px;"><i class="fa-solid fa-wand-magic-sparkles"></i> محاكاة الرصد الذكي (عرض تجريبي)</h3>
       <div style="background:var(--panel-bg); border:1px solid var(--border); border-radius:8px; padding:11px; margin-bottom:14px; font-size:12.5px; text-align:right; line-height:1.8;">
         <b style="color:var(--primary);">ملاحظة:</b> هذه الأداة تولّد بيانات محاكاة تجريبية لاختبار التقارير والخريطة الحرارية.<br>
-        • لون التيشيرت: <span class="color-dot" id="modalKitDot" style="width:13px; height:13px;"></span> | اللاعبات: <b id="modalPlayersCount">20</b>
+        • لون التيشيرت: <span class="color-dot" id="modalKitDot" style="width:13px; height:13px;"></span> | المراكز: <b id="modalPlayersCount">20</b>
       </div>
       <div class="form-group">
         <label>نطاق المحاكاة:</label>
-        <select id="aiModeSelect"><option value="player">اللاعبة المحددة حالياً فقط</option><option value="all">التشكيل الأساسي بالكامل</option></select>
+        <select id="aiModeSelect"><option value="player">اللاعب / المركز المحدد حالياً فقط</option><option value="all">التشكيل الأساسي بالكامل</option></select>
       </div>
       <div class="ai-progress-container" id="aiProgressBox" style="display:none;">
         <div class="ai-progress-bar"><div class="ai-progress-fill" id="aiProgressFill"></div></div>
@@ -452,7 +453,7 @@
   <div class="modal-overlay" id="dribbleChoiceModal" onclick="if(event.target === this) closeDribbleChoiceModal()">
     <div class="modal-content">
       <h3 style="color:#ea580c; margin-bottom:10px;"><i class="fa-solid fa-bolt"></i> تسجيل مراوغة (1v1)</h3>
-      <div class="modal-player-box"><label style="font-weight:700; color:#ea580c; font-size:13px; display:block; margin-bottom:5px;">اسم اللاعبة المنفذة:</label><select id="dribblePlayerSelect"></select></div>
+      <div class="modal-player-box"><label style="font-weight:700; color:#ea580c; font-size:13px; display:block; margin-bottom:5px;">اللاعب / المركز المنفذ:</label><select id="dribblePlayerSelect"></select></div>
       <div class="choice-grid">
         <button class="btn-choice-ok" style="background:#ea580c;" onclick="startDribblePitch(true)">مراوغة ناجحة ✔</button>
         <button class="btn-choice-bad" onclick="startDribblePitch(false)">مراوغة فاشلة ✖</button>
@@ -499,7 +500,7 @@
   <!-- مودال تحديد مكان الحدث على الملعب -->
   <div class="modal-overlay" id="pitchModal">
     <div class="modal-content">
-      <div class="modal-player-box"><label style="font-weight:700; color:var(--primary); font-size:13px; display:block; margin-bottom:5px;">حدد اللاعبة المنفذة للحدث:</label><select id="modalPlayerSelect"></select></div>
+      <div class="modal-player-box"><label style="font-weight:700; color:var(--primary); font-size:13px; display:block; margin-bottom:5px;">حدد اللاعب / المركز المنفذ للحدث:</label><select id="modalPlayerSelect"></select></div>
       <div id="modalInstructions" style="color:var(--accent); font-weight:800; font-size:14px; margin-bottom:10px;">الخطوة 1: اضغط على مكان الحدث بالملعب</div>
       <canvas id="modalCanvas" width="300" height="450"></canvas>
       <div style="margin-top:12px;"><button style="background:#334155; color:#fff; padding:8px 24px; border:none; border-radius:7px; cursor:pointer; font-weight:700;" onclick="cancelPitchEvent()">إلغاء ومتابعة الفيديو</button></div>
@@ -575,9 +576,9 @@
       pSelect.innerHTML = ''; modalPSelect.innerHTML = ''; dribblePSelect.innerHTML = '';
       const allOpt = document.createElement('option'); allOpt.value = '__ALL__'; allOpt.innerText = `📊 الفريق بالكامل (${matchConfig.myTeam})`; pSelect.appendChild(allOpt);
       const makeGroups = () => {
-        const g1 = document.createElement('optgroup'); g1.label = `--- الأساسيات (${matchConfig.starters.length}) - ${matchConfig.myTeam} ---`;
+        const g1 = document.createElement('optgroup'); g1.label = `--- التشكيل الأساسي (${matchConfig.starters.length}) - ${matchConfig.myTeam} ---`;
         matchConfig.starters.forEach(p => { const o = document.createElement('option'); o.value = p; o.innerText = p; g1.appendChild(o); });
-        const g2 = document.createElement('optgroup'); g2.label = `--- البديلات (${matchConfig.subs.length}) ---`;
+        const g2 = document.createElement('optgroup'); g2.label = `--- البدلاء (${matchConfig.subs.length}) ---`;
         matchConfig.subs.forEach(p => { const o = document.createElement('option'); o.value = p; o.innerText = p; g2.appendChild(o); });
         return [g1, g2];
       };
@@ -609,7 +610,6 @@
       document.getElementById('dispMatchSub').innerText = `${matchConfig.myTeam} × ${matchConfig.opponent} | المؤشرات الفنية والخريطة الحرارية`;
     }
 
-    // تحديث عداد الأكشنات المتبقية للباقة العادية (3 أو 4 حسب إعداد الأدمن)
     function updateFreeQuotaBadge() {
       const box = document.getElementById('freeActionsQuota');
       if (!box) return;
@@ -637,7 +637,7 @@
       if (!canAddNewEvent()) return;
       video.pause();
       document.getElementById('modalKitDot').style.backgroundColor = matchConfig.primaryKitColor;
-      document.getElementById('modalPlayersCount').innerText = `${matchConfig.starters.length + matchConfig.subs.length} لاعبة`;
+      document.getElementById('modalPlayersCount').innerText = `${matchConfig.starters.length + matchConfig.subs.length} لاعب`;
       document.getElementById('aiProgressBox').style.display = 'none';
       document.getElementById('btnStartAI').style.display = 'inline-block';
       aiAutoModal.style.display = 'flex';
@@ -828,7 +828,7 @@
     function renderCurrentPlayerView() {
       updateFreeQuotaBadge();
       const sel = pSelect.value || '__ALL__', isTeamAll = (sel === '__ALL__');
-      document.getElementById('dispPlayerTitle').innerText = isTeamAll ? `التقرير الجماعي الشامل للفريق: ${matchConfig.myTeam}` : `التقرير الفني والبدني للاعبة: ${sel}`;
+      document.getElementById('dispPlayerTitle').innerText = isTeamAll ? `التقرير الجماعي الشامل للفريق: ${matchConfig.myTeam}` : `التقرير الفني والبدني: ${sel}`;
       drawVerticalPitch(activeCtx, activeCanvas.width, activeCanvas.height);
 
       const filteredEvents = isTeamAll ? [...eventsData] : eventsData.filter(ev => ev.player === sel);
@@ -900,11 +900,11 @@
     }
 
     async function exportToPDF(scope = 'current') {
-      if (window.ZiadaPlan && !ZiadaPlan.checkExport('pdf', scope === 'current' ? 'تقرير اللاعبة PDF' : 'التقرير الشامل للفريق PDF')) return;
+      if (window.ZiadaPlan && !ZiadaPlan.checkExport('pdf', scope === 'current' ? 'تقرير اللاعب PDF' : 'التقرير الشامل للفريق PDF')) return;
       const { jsPDF } = window.jspdf, origVal = pSelect.value;
       let targets = [];
       if (scope === 'current') targets = [origVal];
-      else { const ap = [...new Set(eventsData.map(e => e.player))]; if (!ap.length) return alert('لا توجد أحداث مسجلة لأي لاعبة لتصديرها!'); targets = ['__ALL__', ...ap]; }
+      else { const ap = [...new Set(eventsData.map(e => e.player))]; if (!ap.length) return alert('لا توجد أحداث مسجلة لتصديرها!'); targets = ['__ALL__', ...ap]; }
 
       const progModal = document.getElementById('pdfProgressModal'), progFill = document.getElementById('pdfProgressFill'), progTxt = document.getElementById('pdfStatusText');
       progModal.style.display = 'flex'; progFill.style.width = '5%';
@@ -930,7 +930,7 @@
     function exportToCSV() {
       if (window.ZiadaPlan && !ZiadaPlan.checkExport('pdf', 'جدول الإحصائيات Excel (CSV)')) return;
       const allPlayers = [...matchConfig.starters, ...matchConfig.subs];
-      const headers = ['اللاعبة','التقييم /10','باص صح','باص خطأ','دقة التمرير %','استلام صح','استلام خطأ','مراوغة ناجحة','مراوغة فاشلة','استخلاص','فقدان','هوائي فائز','هوائي خاسر','أرضي فائز','أرضي خاسر','كروس صح','كروس خطأ','تسديدات','أهداف'];
+      const headers = ['اللاعب / المركز','التقييم /10','باص صح','باص خطأ','دقة التمرير %','استلام صح','استلام خطأ','مراوغة ناجحة','مراوغة فاشلة','استخلاص','فقدان','هوائي فائز','هوائي خاسر','أرضي فائز','أرضي خاسر','كروس صح','كروس خطأ','تسديدات','أهداف'];
       const rows = [headers.join(',')];
       allPlayers.forEach(p => {
         const list = eventsData.filter(e => e.player === p); if (!list.length) return;
