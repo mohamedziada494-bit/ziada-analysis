@@ -10,6 +10,7 @@
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+  <script src="plan-guard.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
@@ -378,6 +379,19 @@
     } catch (e) {}
 
     let isRegistering = false;
+    let wasInitiallyLoggedIn = false;
+    let indexCloseHooksBound = false;
+
+    function bindCloseHooksAfterFreshLogin() {
+      if (indexCloseHooksBound) return;
+      indexCloseHooksBound = true;
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden' && window.ZiadaPlan) ZiadaPlan.trackClose('hidden');
+      });
+      window.addEventListener('pagehide', () => {
+        if (window.ZiadaPlan) ZiadaPlan.trackClose('pagehide');
+      });
+    }
 
     function syncPromoWhatsappLinks() {
       const phone = String(globalPlanConfig.whatsappNumber || '201027482686').replace(/[^\d]/g, '');
@@ -404,7 +418,10 @@
     (function instantRestoreUI() {
       try {
         const cachedUser = JSON.parse(localStorage.getItem('ziada_active_user') || 'null');
-        if (cachedUser && cachedUser.uid) showDashboard(cachedUser, true);
+        if (cachedUser && cachedUser.uid) {
+          wasInitiallyLoggedIn = true;
+          showDashboard(cachedUser, true);
+        }
       } catch (e) {}
     })();
 
@@ -469,6 +486,11 @@
             if (res.ok) {
               const enrichedUser = Object.assign({}, userData, { effectivePlan: res.effectivePlan, expiredGold: !!res.expiredGold });
               localStorage.setItem('ziada_active_user', JSON.stringify(enrichedUser));
+              if (!wasInitiallyLoggedIn && window.ZiadaPlan) {
+                wasInitiallyLoggedIn = true;
+                ZiadaPlan.trackOpen();
+                bindCloseHooksAfterFreshLogin();
+              }
               showDashboard(enrichedUser, false);
             } else { localStorage.removeItem('ziada_active_user'); await auth.signOut(); showAuthPanel(); }
           } else { localStorage.removeItem('ziada_active_user'); await auth.signOut(); showAuthPanel(); }
@@ -477,7 +499,7 @@
           if (cachedUser && cachedUser.uid === user.uid) showDashboard(cachedUser, true);
           else { showAuthPanel(); showAlert('حدث خطأ أثناء جلب البيانات. تأكد من اتصالك بالإنترنت.', 'error'); }
         }
-      } else { localStorage.removeItem('ziada_active_user'); showAuthPanel(); }
+      } else { localStorage.removeItem('ziada_active_user'); wasInitiallyLoggedIn = false; showAuthPanel(); }
     });
 
     function showAuthPanel() {
@@ -526,10 +548,15 @@
       if (!skipSubModal) checkSubscription(user);
     }
 
-    function handleLogout() {
+    async function handleLogout() {
+      if (window.ZiadaPlan) {
+        ZiadaPlan.trackClose('logout');
+        await new Promise(r => setTimeout(r, 200));
+      }
       auth.signOut().then(() => {
         localStorage.removeItem('ziada_active_user');
         sessionStorage.removeItem('ziada_sub_shown');
+        wasInitiallyLoggedIn = false;
         showAuthPanel();
         document.getElementById('login-form').reset();
       });
@@ -576,12 +603,22 @@
         const email = document.getElementById('reg-email').value.trim(), name = document.getElementById('reg-name').value.trim();
         const cred = await auth.createUserWithEmailAndPassword(email, document.getElementById('reg-password').value);
         createdUser = cred.user;
-        const newUserDoc = { uid: createdUser.uid, name, email, role: 'coach', plan: 'free', status: initStatus, permissions: initPermissions, createdAt: firebase.firestore.FieldValue.serverTimestamp() };
+        const nowIso = new Date().toISOString();
+        const newUserDoc = {
+          uid: createdUser.uid, name, email, role: 'coach', plan: 'free', status: initStatus, permissions: initPermissions,
+          isOnline: !!(cfg.autoApproveFree && cfg.skipEmailVerifyForFree),
+          lastOpenedAt: nowIso, lastSeenAt: nowIso, lastPage: 'الصفحة الرئيسية',
+          totalSessions: 1, totalExports: 0, pdfExports: 0, videoExports: 0, imageExports: 0,
+          activityLog: [{ action: 'open', label: 'تسجيل حساب وفتح المنصة', page: 'الصفحة الرئيسية', at: nowIso }],
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
         await db.collection('users').doc(createdUser.uid).set(newUserDoc);
 
         if (cfg.autoApproveFree && cfg.skipEmailVerifyForFree) {
           const activeObj = Object.assign({}, newUserDoc, { effectivePlan: 'free', expiredGold: false });
           localStorage.setItem('ziada_active_user', JSON.stringify(activeObj));
+          wasInitiallyLoggedIn = true;
+          bindCloseHooksAfterFreshLogin();
           document.getElementById('register-form').reset(); isRegistering = false; showDashboard(activeObj, true);
         } else {
           await createdUser.sendEmailVerification();

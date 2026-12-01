@@ -1,5 +1,14 @@
-// Ziada Analysis - Free vs Gold Plan Guard Engine
+// Ziada Analysis - Free vs Gold Plan Guard + Activity & Reports Tracker
 (function () {
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyCvhDAm6YtDvmj6D7q-SyJakij9gDSe3o4",
+    authDomain: "ziada-analysis-82e34.firebaseapp.com",
+    projectId: "ziada-analysis-82e34",
+    storageBucket: "ziada-analysis-82e34.firebasestorage.app",
+    messagingSenderId: "763163562341",
+    appId: "1:763163562341:web:a4ca77775d3ea05a0b518c"
+  };
+
   const DEFAULT_CONFIG = {
     autoApproveFree: true,
     skipEmailVerifyForFree: true,
@@ -78,6 +87,20 @@
     }
   };
 
+  function getCurrentPageLabel() {
+    const path = (window.location.pathname || '').toLowerCase();
+    if (path.includes('head_coach')) return 'استوديو المدير الفني';
+    if (path.includes('performance_dev')) return 'مطور الأداء';
+    if (path.includes('mental_coach')) return 'المعد النفسي';
+    if (path.includes('tactical')) return 'التحليل التكتيكي';
+    if (path.includes('individual')) return 'التحليل الفردي';
+    if (path.includes('live')) return 'التحليل المباشر (لايف)';
+    if (path.includes('referee')) return 'التحكيم والـ VAR';
+    if (path.includes('goalkeeper')) return 'حراس المرمى';
+    if (path.includes('admin')) return 'لوحة الإدارة';
+    return 'الصفحة الرئيسية';
+  }
+
   function getPagePromo() {
     if (window.ZIADA_PAGE_PROMO) return window.ZIADA_PAGE_PROMO;
     const path = (window.location.pathname || '').toLowerCase();
@@ -126,6 +149,273 @@
     return u.plan === 'gold' || u.status === 'approved';
   }
 
+  // =========================================================================
+  // محرك تتبع فتح/إغلاق الحساب وعدد التقارير والتحميلات (Firestore)
+  // =========================================================================
+  let trackerDb = null;
+  let trackerReadyPromise = null;
+  let cachedIdToken = '';
+  let cachedActivityLog = null;
+  let lastCloseRecordedAt = 0;
+  let lastHiddenAt = 0;
+  let heartbeatInterval = null;
+
+  function isAdminPage() {
+    return (window.location.pathname || '').toLowerCase().includes('admin');
+  }
+
+  function loadScriptOnce(src) {
+    return new Promise((resolve, reject) => {
+      if (document.querySelector(`script[src="${src}"]`)) { resolve(); return; }
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = false;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('Failed to load ' + src));
+      document.head.appendChild(s);
+    });
+  }
+
+  function ensureTrackerFirebase() {
+    if (trackerDb) return Promise.resolve(trackerDb);
+    if (trackerReadyPromise) return trackerReadyPromise;
+
+    trackerReadyPromise = (async () => {
+      try {
+        if (!window.firebase) {
+          await loadScriptOnce('https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js');
+        }
+        if (!window.firebase.auth) {
+          await loadScriptOnce('https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js');
+        }
+        if (!window.firebase.firestore) {
+          await loadScriptOnce('https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js');
+        }
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        trackerDb = firebase.firestore();
+
+        const auth = firebase.auth();
+        auth.onAuthStateChanged(async (fbUser) => {
+          if (fbUser) {
+            try { cachedIdToken = await fbUser.getIdToken(); } catch (e) {}
+          } else {
+            cachedIdToken = '';
+          }
+        });
+        if (auth.currentUser) {
+          try { cachedIdToken = await auth.currentUser.getIdToken(); } catch (e) {}
+        }
+        return trackerDb;
+      } catch (e) {
+        return null;
+      }
+    })();
+
+    return trackerReadyPromise;
+  }
+
+  function getLogCacheKey(uid) {
+    return 'ziada_actlog_' + uid;
+  }
+
+  async function getUserActivityLog(uid, db) {
+    if (Array.isArray(cachedActivityLog)) return cachedActivityLog;
+    try {
+      const snap = await db.collection('users').doc(uid).get();
+      if (snap.exists && Array.isArray(snap.data().activityLog)) {
+        cachedActivityLog = snap.data().activityLog.slice(0, 15);
+        localStorage.setItem(getLogCacheKey(uid), JSON.stringify(cachedActivityLog));
+        return cachedActivityLog;
+      }
+    } catch (e) {}
+    try {
+      cachedActivityLog = JSON.parse(localStorage.getItem(getLogCacheKey(uid)) || '[]');
+    } catch (e) {
+      cachedActivityLog = [];
+    }
+    return cachedActivityLog;
+  }
+
+  function pushLogEntry(logArr, entry, uid) {
+    const next = [entry].concat(Array.isArray(logArr) ? logArr : []).slice(0, 15);
+    cachedActivityLog = next;
+    try { localStorage.setItem(getLogCacheKey(uid), JSON.stringify(next)); } catch (e) {}
+    return next;
+  }
+
+  async function recordSessionOpen() {
+    if (isAdminPage()) return;
+    const u = getActiveUser();
+    if (!u || !u.uid) return;
+    const db = await ensureTrackerFirebase();
+    if (!db) return;
+
+    const nowIso = new Date().toISOString();
+    const pageLabel = getCurrentPageLabel();
+    const prevLog = await getUserActivityLog(u.uid, db);
+    const updatedLog = pushLogEntry(prevLog, {
+      action: 'open',
+      label: 'فتح المنصة',
+      page: pageLabel,
+      at: nowIso
+    }, u.uid);
+
+    try {
+      await db.collection('users').doc(u.uid).update({
+        isOnline: true,
+        lastOpenedAt: nowIso,
+        lastSeenAt: nowIso,
+        lastPage: pageLabel,
+        totalSessions: firebase.firestore.FieldValue.increment(1),
+        activityLog: updatedLog
+      });
+    } catch (e) {}
+
+    if (heartbeatInterval) clearInterval(heartbeatInterval);
+    heartbeatInterval = setInterval(async () => {
+      if (document.visibilityState !== 'visible') return;
+      const curU = getActiveUser();
+      if (!curU || !curU.uid || !trackerDb) return;
+      try {
+        await trackerDb.collection('users').doc(curU.uid).update({
+          isOnline: true,
+          lastSeenAt: new Date().toISOString(),
+          lastPage: getCurrentPageLabel()
+        });
+      } catch (e) {}
+    }, 45000);
+  }
+
+  function recordSessionClose(reasonLabel) {
+    if (isAdminPage()) return;
+    const u = getActiveUser();
+    if (!u || !u.uid) return;
+
+    const nowMs = Date.now();
+    if (nowMs - lastCloseRecordedAt < 4000 && reasonLabel !== 'logout') return;
+    lastCloseRecordedAt = nowMs;
+
+    const nowIso = new Date().toISOString();
+    const pageLabel = getCurrentPageLabel();
+    const labelText = reasonLabel === 'logout' ? 'تسجيل خروج' : 'إغلاق المنصة';
+    const nextLog = pushLogEntry(cachedActivityLog || [], {
+      action: 'close',
+      label: labelText,
+      page: pageLabel,
+      at: nowIso
+    }, u.uid);
+
+    // 1. إرسال عبر Fetch + keepalive لضمان وصول وقت الإغلاق حتى لو أُغلق التبويب فوراً
+    try {
+      const restUrl =
+        `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/users/${encodeURIComponent(u.uid)}` +
+        `?updateMask.fieldPaths=isOnline&updateMask.fieldPaths=lastClosedAt&updateMask.fieldPaths=lastSeenAt&updateMask.fieldPaths=lastPage`;
+      const headers = { 'Content-Type': 'application/json' };
+      if (cachedIdToken) headers['Authorization'] = 'Bearer ' + cachedIdToken;
+      fetch(restUrl, {
+        method: 'PATCH',
+        headers,
+        keepalive: true,
+        body: JSON.stringify({
+          fields: {
+            isOnline: { booleanValue: false },
+            lastClosedAt: { stringValue: nowIso },
+            lastSeenAt: { stringValue: nowIso },
+            lastPage: { stringValue: pageLabel }
+          }
+        })
+      }).catch(() => {});
+    } catch (e) {}
+
+    // 2. تحديث سجل النشاط عبر Firestore SDK
+    if (trackerDb) {
+      try {
+        trackerDb.collection('users').doc(u.uid).update({
+          isOnline: false,
+          lastClosedAt: nowIso,
+          lastSeenAt: nowIso,
+          lastPage: pageLabel,
+          activityLog: nextLog
+        }).catch(() => {});
+      } catch (e) {}
+    }
+  }
+
+  async function recordExportEvent(type, featureLabel) {
+    const u = getActiveUser();
+    if (!u || !u.uid) return;
+    const db = await ensureTrackerFirebase();
+    if (!db) return;
+
+    const nowIso = new Date().toISOString();
+    const pageLabel = getCurrentPageLabel();
+    const cleanType = (type === 'pdf' || type === 'video' || type === 'image') ? type : 'pdf';
+    const typeAr = cleanType === 'video' ? 'فيديو' : (cleanType === 'image' ? 'صورة HD' : 'تقرير PDF/Excel');
+    const finalLabel = featureLabel || typeAr;
+
+    const prevLog = await getUserActivityLog(u.uid, db);
+    const updatedLog = pushLogEntry(prevLog, {
+      action: 'export',
+      exportType: cleanType,
+      label: finalLabel,
+      page: pageLabel,
+      at: nowIso
+    }, u.uid);
+
+    const payload = {
+      isOnline: true,
+      lastSeenAt: nowIso,
+      lastPage: pageLabel,
+      lastExportAt: nowIso,
+      lastExportLabel: finalLabel,
+      lastExportType: cleanType,
+      totalExports: firebase.firestore.FieldValue.increment(1),
+      activityLog: updatedLog
+    };
+    if (cleanType === 'pdf') payload.pdfExports = firebase.firestore.FieldValue.increment(1);
+    else if (cleanType === 'video') payload.videoExports = firebase.firestore.FieldValue.increment(1);
+    else if (cleanType === 'image') payload.imageExports = firebase.firestore.FieldValue.increment(1);
+
+    try {
+      await db.collection('users').doc(u.uid).update(payload);
+    } catch (e) {}
+  }
+
+  function initActivityTracking() {
+    if (isAdminPage()) return;
+    const u = getActiveUser();
+    if (!u || !u.uid) return;
+
+    recordSessionOpen();
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        lastHiddenAt = Date.now();
+        recordSessionClose('hidden');
+      } else if (document.visibilityState === 'visible') {
+        // لو رجع للتبويب بعد أكتر من دقيقة نسجّل فتح جديد، وإلا نحدّث الحالة أونلاين فقط
+        if (lastHiddenAt && (Date.now() - lastHiddenAt) > 60000) {
+          recordSessionOpen();
+        } else if (trackerDb) {
+          const curU = getActiveUser();
+          if (curU && curU.uid) {
+            trackerDb.collection('users').doc(curU.uid).update({
+              isOnline: true,
+              lastSeenAt: new Date().toISOString(),
+              lastPage: getCurrentPageLabel()
+            }).catch(() => {});
+          }
+        }
+      }
+    });
+
+    window.addEventListener('pagehide', () => recordSessionClose('pagehide'));
+    window.addEventListener('beforeunload', () => recordSessionClose('beforeunload'));
+  }
+
+  // =========================================================================
+  // واجهة الترقية وصلاحيات باقة Gold
+  // =========================================================================
   function buildWhatsappLink(reasonText) {
     const cfg = getConfig();
     const u = getActiveUser();
@@ -286,7 +576,10 @@
   }
 
   function checkExport(type, featureLabel) {
-    if (isGold()) return true;
+    if (isGold()) {
+      recordExportEvent(type, featureLabel);
+      return true;
+    }
     const cfg = getConfig();
     if (type === 'video' && cfg.freeBlockVideoExport) {
       openUpgradeModal(`تصدير الفيديو (${featureLabel || 'HD'}) متاح لباقة Gold فقط.`);
@@ -300,6 +593,7 @@
       openUpgradeModal(`حفظ الصور بجودة HD متاح لباقة Gold فقط.`);
       return false;
     }
+    recordExportEvent(type, featureLabel);
     return true;
   }
 
@@ -377,12 +671,20 @@
     canAutoSave,
     openUpgradeModal,
     closeUpgradeModal,
-    buildWhatsappLink
+    buildWhatsappLink,
+    trackExport: recordExportEvent,
+    trackClose: recordSessionClose,
+    trackOpen: recordSessionOpen
   };
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', injectNavPlanBadge);
-  } else {
+  function boot() {
     injectNavPlanBadge();
+    initActivityTracking();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
   }
 })();
