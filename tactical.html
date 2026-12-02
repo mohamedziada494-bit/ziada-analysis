@@ -6,6 +6,7 @@
   <title>Ziada Analysis - استوديو التحليل والرسم وتصدير الحالات المتقدم الشامل</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/fix-webm-duration@1.0.6/fix-webm-duration.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
@@ -1561,6 +1562,9 @@
       }
     });
 
+    // ==========================================
+    // محرك تصدير MP4 القياسي (WebCodecs + mp4-muxer — قابل للتقديم على كل المشغلات)
+    // ==========================================
     function updateExportUI() {
       const ovMode = document.querySelector('input[name="exportOverlayMode"]:checked').value;
       const typeMode = document.querySelector('input[name="exportTypeMode"]:checked').value;
@@ -1579,57 +1583,49 @@
       if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
     }
 
-    function getUniversalExportMime() {
-      const candidates = [
-        'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
-        'video/mp4;codecs=avc1.4d002a,mp4a.40.2',
-        'video/mp4;codecs=h264,aac',
-        'video/mp4;codecs=avc1.42E01E',
-        'video/mp4;codecs=h264',
-        'video/mp4',
-        'video/webm;codecs=vp8,opus',
-        'video/webm;codecs=vp8',
-        'video/webm;codecs=vp9,opus',
-        'video/webm'
-      ];
-      for (const m of candidates) if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m;
-      return '';
-    }
-
-    function createSilentAudioTrack() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return null;
-        const ctx = new AudioCtx();
-        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        const dest = ctx.createMediaStreamDestination();
-        gain.gain.value = 0;
-        osc.connect(gain);
-        gain.connect(dest);
-        osc.start();
-        const track = dest.stream.getAudioTracks()[0] || null;
-        return { track, close: () => { try { osc.stop(); ctx.close(); } catch (e) {} } };
-      } catch (e) {
-        return null;
-      }
-    }
+    function sleepMs(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 
     function waitVideoSeeked(vid, targetSec) {
       return new Promise(resolve => {
-        const clamped = Math.max(0, Math.min((vid.duration && isFinite(vid.duration)) ? vid.duration - 0.05 : targetSec, targetSec));
-        if (Math.abs(vid.currentTime - clamped) < 0.03) { resolve(); return; }
+        const maxT = (vid.duration && isFinite(vid.duration)) ? Math.max(0, vid.duration - 0.05) : targetSec;
+        const clamped = Math.max(0, Math.min(maxT, targetSec));
+        if (Math.abs(vid.currentTime - clamped) < 0.025 && vid.readyState >= 2) { resolve(); return; }
         let done = false;
-        const finish = () => { if (done) return; done = true; clearTimeout(tid); vid.removeEventListener('seeked', finish); resolve(); };
+        const finish = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(tid);
+          vid.removeEventListener('seeked', finish);
+          resolve();
+        };
         const tid = setTimeout(finish, 900);
         vid.addEventListener('seeked', finish, { once: true });
         vid.currentTime = clamped;
       });
     }
 
-    function sleepMs(ms) {
-      return new Promise(resolve => setTimeout(resolve, ms));
+    async function ensureMp4MuxerLoaded() {
+      if (window.Mp4Muxer && window.Mp4Muxer.Muxer) return true;
+      return new Promise(resolve => {
+        const s = document.createElement('script');
+        s.src = 'https://unpkg.com/mp4-muxer@5.1.3/build/mp4-muxer.min.js';
+        s.onload = () => resolve(!!(window.Mp4Muxer && window.Mp4Muxer.Muxer));
+        s.onerror = () => resolve(false);
+        document.head.appendChild(s);
+      });
+    }
+
+    async function findSupportedH264Config(width, height, bitrate, fps) {
+      if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') return null;
+      const codecs = ['avc1.420028', 'avc1.4d002a', 'avc1.64002a', 'avc1.42E028', 'avc1.42001f'];
+      for (const codec of codecs) {
+        const cfg = { codec, width, height, bitrate, framerate: fps, avc: { format: 'avc' } };
+        try {
+          const res = await VideoEncoder.isConfigSupported(cfg);
+          if (res && res.supported) return cfg;
+        } catch (e) {}
+      }
+      return null;
     }
 
     function drawTitleSlate(ctx, W, H, matchTitle, categoryTitle, clipNumText) {
@@ -1644,12 +1640,271 @@
 
     function cancelExportEngine() { exportCancelRequested = true; document.getElementById('exportStatusMsg').innerText = 'جاري الإلغاء...'; }
 
+    // تصدير MP4 قياسي عبر WebCodecs + mp4-muxer (يدعم التقديم والمدة الصحيحة على جميع المشغلات)
+    async function exportGroupWithStandardMP4(group, opts) {
+      const { eCanvas, eCtx, outW, outH, bitrate, h264Config, overlayMode, freezeSec, useTitleCards, typeMode, matchTitle, progressFill, percentTxt, statusMsg } = opts;
+      const FPS = 30;
+      const FRAME_US = Math.round(1000000 / FPS);
+
+      const target = new Mp4Muxer.ArrayBufferTarget();
+      const muxer = new Mp4Muxer.Muxer({
+        target,
+        video: { codec: 'avc', width: outW, height: outH },
+        fastStart: 'in-memory',
+        firstTimestampBehavior: 'offset'
+      });
+
+      let encoderErr = null;
+      const encoder = new VideoEncoder({
+        output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+        error: (err) => { encoderErr = err; }
+      });
+      encoder.configure(h264Config);
+
+      let frameIndex = 0;
+      async function encodeCanvasFrame(forceKey = false) {
+        if (encoderErr) throw encoderErr;
+        while (encoder.encodeQueueSize > 10 && !exportCancelRequested) await sleepMs(12);
+        if (exportCancelRequested) return;
+        const vf = new VideoFrame(eCanvas, { timestamp: frameIndex * FRAME_US, duration: FRAME_US });
+        encoder.encode(vf, { keyFrame: forceKey || (frameIndex % (FPS * 2) === 0) });
+        vf.close();
+        frameIndex++;
+      }
+
+      const rVideo = document.createElement('video');
+      rVideo.src = video.src;
+      rVideo.muted = true;
+      rVideo.playsInline = true;
+      rVideo.preload = 'auto';
+      // إلحاق الفيديو بالصفحة بشكل مخفي يمنع المتصفح من إيقاف فك التشفير في المنتصف
+      rVideo.style.cssText = 'position:fixed;left:-9999px;top:0;width:16px;height:16px;opacity:0.01;pointer-events:none;';
+      document.body.appendChild(rVideo);
+
+      try {
+        await new Promise((res, rej) => {
+          if (rVideo.readyState >= 1) res();
+          else { rVideo.addEventListener('loadedmetadata', res, { once: true }); rVideo.addEventListener('error', rej, { once: true }); }
+        });
+
+        async function recordVideoSegment(segStart, segEnd, trackedShapes, clipIdx, clipStart, clipDur) {
+          if (segEnd - segStart <= 0.04 || exportCancelRequested) return;
+          await waitVideoSeeked(rVideo, segStart);
+          if (exportCancelRequested) return;
+
+          const drawAndPush = async (t, forceKey = false) => {
+            eCtx.drawImage(rVideo, 0, 0, outW, outH);
+            if (trackedShapes.length) {
+              trackedShapes.forEach(sh => {
+                const off = interpolateTrackOffset(sh, t);
+                if (off) drawSingleShape(eCtx, getShapeWithOffset(sh, off.dx, off.dy), outW, outH, rVideo);
+              });
+            }
+            await encodeCanvasFrame(forceKey);
+          };
+
+          await drawAndPush(segStart, true);
+          rVideo.playbackRate = 1.0;
+          await rVideo.play().catch(() => {});
+
+          let nextSampleT = segStart + (1 / FPS);
+          let lastVt = rVideo.currentTime;
+          let lastProgressMs = Date.now();
+
+          while (!exportCancelRequested) {
+            const vt = rVideo.currentTime;
+            if (vt >= segEnd - 0.015 || rVideo.ended) break;
+
+            if (vt >= nextSampleT) {
+              const gapFrames = Math.min(3, Math.max(1, Math.round((vt - nextSampleT) * FPS) + 1));
+              for (let k = 0; k < gapFrames; k++) {
+                if (exportCancelRequested) break;
+                await drawAndPush(vt, false);
+              }
+              nextSampleT = vt + (1 / FPS);
+            }
+
+            if (Math.abs(vt - lastVt) > 0.005) {
+              lastVt = vt;
+              lastProgressMs = Date.now();
+            } else {
+              if (rVideo.paused) rVideo.play().catch(() => {});
+              if (Date.now() - lastProgressMs > 1200) {
+                const nudge = Math.min(segEnd, nextSampleT + 0.04);
+                await waitVideoSeeked(rVideo, nudge);
+                await drawAndPush(nudge, false);
+                nextSampleT = nudge + (1 / FPS);
+                lastVt = rVideo.currentTime;
+                lastProgressMs = Date.now();
+                await rVideo.play().catch(() => {});
+              }
+            }
+
+            const frac = Math.max(0, Math.min(1, (vt - clipStart) / Math.max(0.2, clipDur)));
+            const pct = Math.min(99, Math.round(((clipIdx + frac) / group.clips.length) * 100));
+            progressFill.style.width = `${pct}%`;
+            percentTxt.innerText = `${pct}%`;
+            await new Promise(r => requestAnimationFrame(r));
+          }
+          rVideo.pause();
+        }
+
+        for (let i = 0; i < group.clips.length; i++) {
+          if (exportCancelRequested) break;
+          const c = group.clips[i];
+          const cStart = Math.max(0, c.start);
+          const cEnd = Math.min(rVideo.duration || c.end, c.end);
+          const cDur = Math.max(0.4, cEnd - cStart);
+          statusMsg.innerText = `جاري التصدير (${i+1}/${group.clips.length}): ${c.category}`;
+
+          // 1. فاصل العنوان بمدة دقيقة تماماً (1.3 ثانية = 39 فريم)
+          if (useTitleCards && (group.clips.length > 1 || typeMode === 'merged_full')) {
+            drawTitleSlate(eCtx, outW, outH, matchTitle, c.category, `لقطة ${i+1} من ${group.clips.length}  |  ${formatTime(cStart)}`);
+            const slateFrames = Math.round(1.3 * FPS);
+            for (let f = 0; f < slateFrames; f++) {
+              if (exportCancelRequested) break;
+              await encodeCanvasFrame(f === 0);
+            }
+          }
+          if (exportCancelRequested) break;
+
+          // 2. تقسيم اللقطة حول الوقفات التحليلية الثابتة
+          const pauseGroups = (overlayMode === 'with_overlay')
+            ? getPauseGroupsForClip(c).filter(pg => pg.time >= cStart && pg.time <= cEnd)
+            : [];
+          const trackedShapes = (overlayMode === 'with_overlay' && c.shapes) ? c.shapes.filter(s => s.isTracked) : [];
+
+          let cursor = cStart;
+          for (const pg of pauseGroups) {
+            if (exportCancelRequested) break;
+            if (pg.time > cursor + 0.05) {
+              await recordVideoSegment(cursor, pg.time, trackedShapes, i, cStart, cDur);
+            }
+            if (exportCancelRequested) break;
+
+            // الوقفة التحليلية بالرسم بمدة مضبوطة تماماً (freezeSec ثانية)
+            await waitVideoSeeked(rVideo, pg.time);
+            eCtx.drawImage(rVideo, 0, 0, outW, outH);
+            trackedShapes.forEach(sh => {
+              const off = interpolateTrackOffset(sh, pg.time);
+              if (off) drawSingleShape(eCtx, getShapeWithOffset(sh, off.dx, off.dy), outW, outH, rVideo);
+            });
+            pg.shapes.forEach(sh => drawSingleShape(eCtx, sh, outW, outH, rVideo));
+
+            const freezeFrames = Math.round(freezeSec * FPS);
+            for (let f = 0; f < freezeFrames; f++) {
+              if (exportCancelRequested) break;
+              await encodeCanvasFrame(f === 0);
+            }
+            cursor = pg.time + 0.04;
+          }
+
+          if (!exportCancelRequested && cursor < cEnd - 0.04) {
+            await recordVideoSegment(cursor, cEnd, trackedShapes, i, cStart, cDur);
+          }
+        }
+
+        if (exportCancelRequested) {
+          try { encoder.close(); } catch (e) {}
+          return null;
+        }
+
+        statusMsg.innerText = 'جاري تجميع فهرس MP4 النهائي...';
+        await encoder.flush();
+        encoder.close();
+        muxer.finalize();
+        return new Blob([target.buffer], { type: 'video/mp4' });
+      } finally {
+        rVideo.pause();
+        rVideo.src = '';
+        if (rVideo.parentNode) rVideo.parentNode.removeChild(rVideo);
+      }
+    }
+
+    // مسار احتياطي WebM في حال عدم دعم المتصفح لـ WebCodecs
+    async function exportGroupFallbackWebM(group, opts) {
+      const { eCanvas, eCtx, outW, outH, bitrate, overlayMode, freezeSec, useTitleCards, typeMode, matchTitle, progressFill, percentTxt, statusMsg } = opts;
+      const webmMime = ['video/webm;codecs=vp8', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+      const stream = eCanvas.captureStream(30);
+      const recorder = webmMime ? new MediaRecorder(stream, { mimeType: webmMime, videoBitsPerSecond: bitrate }) : new MediaRecorder(stream);
+      const chunks = [];
+      recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+      const rVideo = document.createElement('video');
+      rVideo.src = video.src; rVideo.muted = true; rVideo.playsInline = true;
+      rVideo.style.cssText = 'position:fixed;left:-9999px;top:0;width:16px;height:16px;opacity:0.01;pointer-events:none;';
+      document.body.appendChild(rVideo);
+
+      try {
+        await new Promise(r => { if (rVideo.readyState >= 1) r(); else rVideo.addEventListener('loadedmetadata', r, { once: true }); });
+        const startMs = Date.now();
+        recorder.start(250);
+
+        for (let i = 0; i < group.clips.length; i++) {
+          if (exportCancelRequested) break;
+          const c = group.clips[i];
+          statusMsg.innerText = `جاري التصدير (${i+1}/${group.clips.length}): ${c.category}`;
+          if (useTitleCards && (group.clips.length > 1 || typeMode === 'merged_full')) {
+            const s0 = Date.now();
+            while (Date.now() - s0 < 1300 && !exportCancelRequested) {
+              drawTitleSlate(eCtx, outW, outH, matchTitle, c.category, `لقطة ${i+1} من ${group.clips.length}  |  ${formatTime(c.start)}`);
+              await sleepMs(33);
+            }
+          }
+          await waitVideoSeeked(rVideo, c.start);
+          await rVideo.play().catch(() => {});
+          const pauseGroups = (overlayMode === 'with_overlay') ? getPauseGroupsForClip(c) : [];
+          const trackedShapes = (overlayMode === 'with_overlay' && c.shapes) ? c.shapes.filter(s => s.isTracked) : [];
+          let nextP = 0;
+          while (!exportCancelRequested && rVideo.currentTime < c.end && !rVideo.ended) {
+            const vt = rVideo.currentTime;
+            if (nextP < pauseGroups.length && vt >= pauseGroups[nextP].time) {
+              const pg = pauseGroups[nextP++];
+              rVideo.pause();
+              await waitVideoSeeked(rVideo, pg.time);
+              const f0 = Date.now();
+              while (Date.now() - f0 < freezeSec * 1000 && !exportCancelRequested) {
+                eCtx.drawImage(rVideo, 0, 0, outW, outH);
+                pg.shapes.forEach(sh => drawSingleShape(eCtx, sh, outW, outH, rVideo));
+                await sleepMs(33);
+              }
+              await rVideo.play().catch(() => {});
+              continue;
+            }
+            eCtx.drawImage(rVideo, 0, 0, outW, outH);
+            trackedShapes.forEach(sh => {
+              const off = interpolateTrackOffset(sh, vt);
+              if (off) drawSingleShape(eCtx, getShapeWithOffset(sh, off.dx, off.dy), outW, outH, rVideo);
+            });
+            const frac = Math.max(0, Math.min(1, (vt - c.start) / Math.max(0.2, c.end - c.start)));
+            const pct = Math.min(99, Math.round(((i + frac) / group.clips.length) * 100));
+            progressFill.style.width = `${pct}%`; percentTxt.innerText = `${pct}%`;
+            await sleepMs(33);
+          }
+          rVideo.pause();
+        }
+
+        const dur = Date.now() - startMs;
+        return await new Promise(resolve => {
+          recorder.onstop = async () => {
+            if (exportCancelRequested) { resolve(null); return; }
+            const raw = new Blob(chunks, { type: 'video/webm' });
+            if (typeof ysFixWebmDuration === 'function') ysFixWebmDuration(raw, dur, resolve);
+            else resolve(raw);
+          };
+          if (recorder.state !== 'inactive') recorder.stop(); else resolve(null);
+        });
+      } finally {
+        rVideo.pause(); rVideo.src = '';
+        if (rVideo.parentNode) rVideo.parentNode.removeChild(rVideo);
+      }
+    }
+
     async function runExportEngine() {
       if (window.ZiadaPlan && !ZiadaPlan.checkExport('video', 'تصدير فيديو التحليل التكتيكي HD')) return;
       if (isExportRunning) return;
       if (!clips.length) return alert('لا توجد حالات مقطوعة لتصديرها!');
       if (!video.src) return alert('يرجى تحميل فيديو المباراة أولاً!');
-      if (!window.MediaRecorder) return alert('متصفحك لا يدعم تسجيل الفيديو المباشر.');
 
       video.pause(); isExportRunning = true; exportCancelRequested = false;
       const startBtn = document.getElementById('startExportBtn'), cancelBtn = document.getElementById('cancelExportBtn');
@@ -1657,13 +1912,13 @@
       const percentTxt = document.getElementById('exportPercentTxt'), statusMsg = document.getElementById('exportStatusMsg');
 
       startBtn.disabled = true; cancelBtn.style.display = 'block'; progressWrap.style.display = 'flex';
-      progressFill.style.width = '0%'; percentTxt.innerText = '0%';
+      progressFill.style.width = '0%'; percentTxt.innerText = '0%'; statusMsg.innerText = 'جاري تجهيز محرك MP4 القياسي...';
 
       const typeMode = document.querySelector('input[name="exportTypeMode"]:checked').value;
       const selectedCat = document.getElementById('exportCategorySelect').value;
       const overlayMode = document.querySelector('input[name="exportOverlayMode"]:checked').value;
       const targetHeight = parseInt(document.getElementById('exportQualitySelect').value) || 720;
-      const freezeMs = (parseInt(document.getElementById('freezeDurationSelect').value) || 4) * 1000;
+      const freezeSec = parseInt(document.getElementById('freezeDurationSelect').value) || 4;
       const useTitleCards = document.getElementById('includeTitleCards').checked;
       const matchTitle = document.getElementById('matchTitleInput').value.trim();
 
@@ -1672,39 +1927,23 @@
       else if (typeMode === 'category_separate') { const flt = clips.filter(c => c.category === selectedCat); if (flt.length) exportGroups.push({ groupName: selectedCat, clips: flt }); }
       else exportGroups.push({ groupName: matchTitle ? `${matchTitle}_تقرير_تكتيكي` : 'تقرير_تكتيكي_شامل', clips: [...clips] });
 
-      const silentAudio = createSilentAudioTrack();
-      let finalSavedExt = 'mp4';
-
       try {
         const srcW = video.videoWidth || 1280, srcH = video.videoHeight || 720, scale = Math.min(1, targetHeight / srcH);
-        let outW = Math.round(srcW * scale), outH = Math.round(srcH * scale);
-        if (outW % 2 !== 0) outW++; if (outH % 2 !== 0) outH++;
+        let outW = Math.round((srcW * scale) / 2) * 2, outH = Math.round((srcH * scale) / 2) * 2;
+        if (outW < 2) outW = 1280; if (outH < 2) outH = 720;
 
         const eCanvas = document.getElementById('exportRenderCanvas'); eCanvas.width = outW; eCanvas.height = outH;
         const eCtx = eCanvas.getContext('2d', { alpha: false });
-        const frozenBuffer = document.createElement('canvas'); frozenBuffer.width = outW; frozenBuffer.height = outH;
-        const fCtx = frozenBuffer.getContext('2d', { alpha: false });
+        const bitrate = targetHeight >= 1080 ? 7500000 : 4500000;
 
-        const mimeType = getUniversalExportMime();
-        const bitrate = targetHeight >= 1080 ? 8000000 : 4500000;
+        const hasMuxer = await ensureMp4MuxerLoaded();
+        const h264Config = hasMuxer ? await findSupportedH264Config(outW, outH, bitrate, 30) : null;
+        const useStandardMP4 = !!(hasMuxer && h264Config);
+        const ext = useStandardMP4 ? 'mp4' : 'webm';
 
         for (let g = 0; g < exportGroups.length; g++) {
           if (exportCancelRequested) break;
           const group = exportGroups[g]; if (!group.clips.length) continue;
-
-          const combinedStream = eCanvas.captureStream(30);
-          if (silentAudio && silentAudio.track) {
-            try { combinedStream.addTrack(silentAudio.track); } catch (e) {}
-          }
-
-          let recorder;
-          try { recorder = mimeType ? new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: bitrate }) : new MediaRecorder(combinedStream, { videoBitsPerSecond: bitrate }); }
-          catch (e) { recorder = mimeType ? new MediaRecorder(combinedStream, { mimeType }) : new MediaRecorder(combinedStream); }
-
-          const actualMime = recorder.mimeType || mimeType || 'video/webm';
-          const actualIsMp4 = actualMime.includes('mp4');
-          const ext = actualIsMp4 ? 'mp4' : 'webm';
-          finalSavedExt = ext;
           const suggestedName = `${group.groupName.replace(/[\s/\\:*?"<>|()]/g, '_')}.${ext}`;
 
           let fileHandle = null;
@@ -1712,132 +1951,43 @@
             try {
               fileHandle = await window.showSaveFilePicker({
                 suggestedName,
-                types: [{ description: actualIsMp4 ? 'فيديو MP4' : 'فيديو WebM', accept: actualIsMp4 ? { 'video/mp4': ['.mp4'] } : { 'video/webm': ['.webm'] } }]
+                types: [{ description: useStandardMP4 ? 'فيديو MP4 قياسي' : 'فيديو WebM', accept: useStandardMP4 ? { 'video/mp4': ['.mp4'] } : { 'video/webm': ['.webm'] } }]
               });
-            } catch (err) { if (err.name === 'AbortError') break; }
+            } catch (err) { if (err.name === 'AbortError') { exportCancelRequested = true; break; } }
           }
 
-          const chunks = [];
-          recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+          const opts = { eCanvas, eCtx, outW, outH, bitrate, h264Config, overlayMode, freezeSec, useTitleCards, typeMode, matchTitle, progressFill, percentTxt, statusMsg };
+          const finalBlob = useStandardMP4
+            ? await exportGroupWithStandardMP4(group, opts)
+            : await exportGroupFallbackWebM(group, opts);
 
-          const rVideo = document.createElement('video');
-          rVideo.src = video.src; rVideo.muted = true; rVideo.playsInline = true; rVideo.preload = 'auto';
-          await new Promise(r => {
-            if (rVideo.readyState >= 1) r();
-            else rVideo.addEventListener('loadedmetadata', r, { once: true });
-          });
+          if (exportCancelRequested || !finalBlob) break;
 
-          const exportStartTime = Date.now();
-          recorder.start(250);
-
-          for (let i = 0; i < group.clips.length; i++) {
-            if (exportCancelRequested) break;
-            const c = group.clips[i];
-            const clipDurSec = Math.max(0.5, c.end - c.start);
-            statusMsg.innerText = `جاري التصدير (${i+1}/${group.clips.length}): ${c.category}`;
-
-            if (useTitleCards && (group.clips.length > 1 || typeMode === 'merged_full')) {
-              const slateMs = 1400;
-              const sStartMs = Date.now();
-              while (Date.now() - sStartMs < slateMs && !exportCancelRequested) {
-                drawTitleSlate(eCtx, outW, outH, matchTitle, c.category, `لقطة ${i+1} من ${group.clips.length}  |  ${formatTime(c.start)}`);
-                await sleepMs(33);
-              }
-            }
-            if (exportCancelRequested) break;
-
-            const pauseGroups = (overlayMode === 'with_overlay') ? getPauseGroupsForClip(c) : [];
-            const trackedShapes = (overlayMode === 'with_overlay' && c.shapes) ? c.shapes.filter(s => s.isTracked) : [];
-            let nextPauseIdx = 0;
-
-            await waitVideoSeeked(rVideo, c.start);
-            await rVideo.play().catch(() => {});
-
-            const segStartMs = Date.now();
-            let accumulatedFreezeMs = 0;
-
-            while (!exportCancelRequested) {
-              const elapsedSec = (Date.now() - segStartMs - accumulatedFreezeMs) / 1000;
-              if (elapsedSec >= clipDurSec || rVideo.ended) break;
-
-              const desiredVidTime = Math.min(c.end, c.start + elapsedSec);
-              if (Math.abs(rVideo.currentTime - desiredVidTime) > 0.35 && !rVideo.seeking) {
-                try { rVideo.currentTime = desiredVidTime; } catch (e) {}
-              }
-
-              if (nextPauseIdx < pauseGroups.length && desiredVidTime >= pauseGroups[nextPauseIdx].time) {
-                const pg = pauseGroups[nextPauseIdx++];
-                rVideo.pause();
-                await waitVideoSeeked(rVideo, pg.time);
-                fCtx.drawImage(rVideo, 0, 0, outW, outH);
-                trackedShapes.forEach(sh => {
-                  const off = interpolateTrackOffset(sh, pg.time);
-                  if (off) drawSingleShape(fCtx, getShapeWithOffset(sh, off.dx, off.dy), outW, outH, rVideo);
-                });
-                pg.shapes.forEach(sh => drawSingleShape(fCtx, sh, outW, outH, rVideo));
-
-                const fStartMs = Date.now();
-                while (Date.now() - fStartMs < freezeMs && !exportCancelRequested) {
-                  eCtx.drawImage(frozenBuffer, 0, 0);
-                  await sleepMs(33);
-                }
-                accumulatedFreezeMs += (Date.now() - fStartMs);
-                await rVideo.play().catch(() => {});
-                continue;
-              }
-
-              eCtx.drawImage(rVideo, 0, 0, outW, outH);
-              if (trackedShapes.length) {
-                const curT = rVideo.currentTime;
-                trackedShapes.forEach(sh => {
-                  const off = interpolateTrackOffset(sh, curT);
-                  if (off) drawSingleShape(eCtx, getShapeWithOffset(sh, off.dx, off.dy), outW, outH, rVideo);
-                });
-              }
-
-              const frac = Math.max(0, Math.min(1, elapsedSec / clipDurSec));
-              const pct = Math.min(99, Math.round(((i + frac) / group.clips.length) * 100));
-              progressFill.style.width = `${pct}%`; percentTxt.innerText = `${pct}%`;
-              await sleepMs(33);
-            }
-
-            rVideo.pause();
+          if (fileHandle) {
+            const writable = await fileHandle.createWritable();
+            await writable.write(finalBlob);
+            await writable.close();
+          } else {
+            const dlUrl = URL.createObjectURL(finalBlob), a = document.createElement('a');
+            a.href = dlUrl; a.download = suggestedName; a.click();
+            setTimeout(() => URL.revokeObjectURL(dlUrl), 15000);
           }
-
-          rVideo.src = '';
-          const realDuration = Date.now() - exportStartTime;
-
-          await new Promise(resolveSave => {
-            recorder.onstop = async () => {
-              if (exportCancelRequested) { resolveSave(); return; }
-              statusMsg.innerText = 'جاري إنهاء وحفظ الملف...';
-              const rawBlob = new Blob(chunks, { type: actualMime });
-              let finalBlob = rawBlob;
-              if (!actualIsMp4 && typeof ysFixWebmDuration === 'function') {
-                finalBlob = await new Promise(res => ysFixWebmDuration(rawBlob, realDuration, res));
-              }
-              if (fileHandle) {
-                const writable = await fileHandle.createWritable(); await writable.write(finalBlob); await writable.close();
-              } else {
-                const dlUrl = URL.createObjectURL(finalBlob), a = document.createElement('a'); a.href = dlUrl; a.download = suggestedName; a.click();
-                setTimeout(() => URL.revokeObjectURL(dlUrl), 15000);
-              }
-              resolveSave();
-            };
-            if (recorder.state !== 'inactive') recorder.stop(); else resolveSave();
-          });
         }
 
         if (exportCancelRequested) { statusMsg.innerText = 'تم إلغاء التصدير.'; showToast('تم إلغاء التصدير'); }
-        else { progressFill.style.width = '100%'; percentTxt.innerText = '100%'; statusMsg.innerText = `تم التصدير بنجاح (${finalSavedExt.toUpperCase()}) 🚀`; showToast(`تم تصدير الفيديو وحفظه بنجاح (${finalSavedExt.toUpperCase()}) ✓`); }
+        else {
+          progressFill.style.width = '100%'; percentTxt.innerText = '100%';
+          statusMsg.innerText = `تم التصدير بنجاح (${ext.toUpperCase()} قياسي) 🚀`;
+          showToast(`تم تصدير الفيديو (${ext.toUpperCase()}) بنجاح — يعمل على جميع المشغلات ✓`);
+        }
       } catch (err) {
         alert('حدث خطأ أثناء التصدير: ' + err.message);
       } finally {
-        if (silentAudio && silentAudio.close) silentAudio.close();
         isExportRunning = false; startBtn.disabled = false; cancelBtn.style.display = 'none';
       }
     }
 
+    // الحفظ التلقائي واسترجاع المشروع
     function collectTacticalState() {
       return {
         savedAt: new Date().toISOString(), matchTitle: document.getElementById('matchTitleInput').value || '',
