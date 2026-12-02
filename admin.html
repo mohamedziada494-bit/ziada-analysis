@@ -19,7 +19,7 @@
     #adminLoader { position:fixed; inset:0; background:var(--bg-dark); z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; color:var(--primary); font-weight:700; font-size:15px; }
     #adminLoader i { font-size:36px; }
 
-    .main-wrapper { max-width:1520px; margin:auto; display:none; flex-direction:column; gap:16px; }
+    .main-wrapper { max-width:1480px; margin:auto; display:none; flex-direction:column; gap:16px; }
     .top-nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; background:var(--card-bg); padding:14px 22px; border-radius:12px; border:1px solid var(--border-color); }
     .brand-title { font-size:1.2rem; font-weight:800; color:var(--accent); display:flex; align-items:center; gap:10px; }
     .top-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
@@ -30,7 +30,7 @@
     .btn-plan-settings { background:linear-gradient(135deg,#b45309,#f59e0b); color:#070b12; border:none; padding:9px 18px; border-radius:6px; cursor:pointer; font-weight:900; display:inline-flex; align-items:center; gap:8px; font-size:13px; transition:0.2s; box-shadow:0 4px 14px rgba(245,158,11,0.3); }
     .btn-plan-settings:hover { filter:brightness(1.1); transform:translateY(-1px); }
 
-    .stats-overview-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(195px,1fr)); gap:12px; }
+    .stats-overview-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
     .stat-card { background:var(--card-bg); border:1px solid var(--border-color); border-radius:12px; padding:16px; display:flex; align-items:center; justify-content:space-between; }
     .stat-info h4 { font-size:12px; color:var(--text-muted); margin-bottom:4px; }
     .stat-info span { font-size:23px; font-weight:900; }
@@ -43,7 +43,7 @@
     .search-input { min-width:230px; }
     .search-input:focus, .filter-select:focus { border-color:var(--primary); }
 
-    .users-table { width:100%; border-collapse:collapse; text-align:right; min-width:1100px; }
+    .users-table { width:100%; border-collapse:collapse; text-align:right; min-width:960px; }
     .users-table th { background:#070b12; padding:11px 12px; font-size:12px; color:var(--text-muted); border-bottom:2px solid var(--border-color); white-space:nowrap; }
     .users-table td { padding:12px; font-size:12.5px; border-bottom:1px solid var(--border-color); vertical-align:middle; }
     .users-table tr:hover td { background:rgba(56,189,248,0.04); }
@@ -59,17 +59,9 @@
     .online-dot { width:7px; height:7px; border-radius:50%; background:#4ade80; box-shadow:0 0 8px #4ade80; display:inline-block; animation:pulseDot 1.6s infinite; }
     @keyframes pulseDot { 0%, 100% { opacity:1; transform:scale(1); } 50% { opacity:0.5; transform:scale(1.3); } }
 
-    .activity-meta-lines { font-size:11px; color:#cbd5e1; line-height:1.65; }
+    .activity-meta-lines { font-size:11.5px; color:#cbd5e1; line-height:1.7; }
     .activity-meta-lines b { color:var(--text-muted); font-weight:700; }
     .activity-page-tag { display:inline-block; font-size:10.5px; color:#7dd3fc; background:rgba(56,189,248,0.1); padding:1px 6px; border-radius:4px; margin-top:2px; }
-
-    .reports-cell-box { display:flex; flex-direction:column; gap:4px; }
-    .reports-total-num { font-size:15px; font-weight:900; color:#4ade80; display:inline-flex; align-items:center; gap:5px; }
-    .reports-breakdown { display:flex; gap:4px; flex-wrap:wrap; }
-    .rep-chip { font-size:10.5px; font-weight:800; padding:1px 6px; border-radius:5px; background:#070b12; border:1px solid #334155; color:#cbd5e1; }
-    .rep-chip.pdf { border-color:rgba(245,158,11,0.45); color:#fde68a; }
-    .rep-chip.vid { border-color:rgba(56,189,248,0.45); color:#7dd3fc; }
-    .rep-chip.img { border-color:rgba(168,85,247,0.45); color:#d8b4fe; }
 
     .actions-cell { display:flex; flex-wrap:wrap; gap:5px; }
     .btn-action-mini { padding:5px 9px; border-radius:6px; font-size:11px; font-weight:700; border:none; cursor:pointer; display:inline-flex; align-items:center; gap:4px; transition:0.2s; }
@@ -83,8 +75,6 @@
     .btn-edit-sub:hover { background:#38bdf8; color:#070b12; }
     .btn-perm-edit { background:#1e293b; color:#ec4899; border:1px solid #ec4899; }
     .btn-perm-edit:hover { background:#ec4899; color:#fff; }
-    .btn-activity-log { background:#1e293b; color:#2dd4bf; border:1px solid #14b8a6; }
-    .btn-activity-log:hover { background:#14b8a6; color:#070b12; }
     .btn-reset-dev { background:#1e293b; color:#a78bfa; border:1px solid #a78bfa; }
     .btn-reset-dev:hover { background:#a78bfa; color:#070b12; }
     .btn-del { background:#1e293b; color:#ef4444; border:1px solid #ef4444; }
@@ -114,22 +104,7 @@
     .perm-item input { width:15px; height:15px; accent-color:var(--primary); cursor:pointer; }
     .creds-box { background:#070b12; border:1px dashed var(--success); border-radius:8px; padding:14px; margin:14px 0; font-size:13px; line-height:1.9; white-space:pre-line; color:#e2e8f0; }
 
-    /* نافذة سجل النشاط والتقارير التفصيلي */
-    .act-summary-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:12px 0; }
-    .act-sum-card { background:#070b12; border:1px solid #1f2937; border-radius:8px; padding:9px 6px; text-align:center; }
-    .act-sum-card span { display:block; font-size:10.5px; color:var(--text-muted); margin-bottom:2px; }
-    .act-sum-card b { font-size:16px; font-weight:900; }
-    .act-meta-strip { background:#070b12; border:1px solid #1f2937; border-radius:8px; padding:10px 12px; font-size:12px; line-height:1.8; margin-bottom:12px; color:#cbd5e1; }
-    .act-timeline { display:flex; flex-direction:column; gap:7px; max-height:320px; overflow-y:auto; margin-bottom:14px; }
-    .act-row { display:flex; align-items:center; justify-content:space-between; gap:10px; background:#070b12; border:1px solid #1f2937; border-right:3.5px solid #38bdf8; border-radius:8px; padding:9px 11px; font-size:12px; }
-    .act-row.type-open { border-right-color:#10b981; }
-    .act-row.type-close { border-right-color:#f97316; }
-    .act-row.type-export { border-right-color:#f59e0b; }
-    .act-row-left { display:flex; align-items:center; gap:9px; min-width:0; }
-    .act-icon { width:30px; height:30px; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0; }
-    .act-time { font-size:11px; color:var(--text-muted); white-space:nowrap; direction:ltr; }
-
-    @media (max-width:640px) { .form-row, .form-row-3, .perm-grid { grid-template-columns:1fr; } .act-summary-grid { grid-template-columns:repeat(2,1fr); } }
+    @media (max-width:640px) { .form-row, .form-row-3, .perm-grid { grid-template-columns:1fr; } }
   </style>
 
   <script>
@@ -151,7 +126,7 @@
 
   <div class="main-wrapper" id="mainWrapper">
     <header class="top-nav">
-      <div class="brand-title"><i class="fa-solid fa-user-shield"></i><span>لوحة تحكم المدير العام وإدارة الباقات والنشاط</span></div>
+      <div class="brand-title"><i class="fa-solid fa-user-shield"></i><span>لوحة تحكم المدير العام وإدارة الباقات والصلاحيات</span></div>
       <div class="top-actions">
         <button onclick="openPlanSettingsModal()" class="btn-plan-settings"><i class="fa-solid fa-crown"></i> إعدادات باقة Free و Gold</button>
         <button onclick="openCreateUserModal()" class="btn-create-user"><i class="fa-solid fa-user-plus"></i> إنشاء حساب مشترك جديد</button>
@@ -165,13 +140,12 @@
       <div class="stat-card"><div class="stat-info"><h4>مشتركي Gold (مدفوع)</h4><span id="statGoldUsers" style="color:var(--accent);">0</span></div><div class="stat-icon" style="background:rgba(245,158,11,0.15); color:var(--accent);"><i class="fa-solid fa-crown"></i></div></div>
       <div class="stat-card"><div class="stat-info"><h4>يوزر عادي (Free)</h4><span id="statFreeUsers" style="color:#cbd5e1;">0</span></div><div class="stat-icon" style="background:rgba(148,163,184,0.15); color:#cbd5e1;"><i class="fa-solid fa-chalkboard-user"></i></div></div>
       <div class="stat-card"><div class="stat-info"><h4>في الانتظار / موقوف</h4><span id="statPendingUsers" style="color:var(--danger);">0</span></div><div class="stat-icon" style="background:rgba(239,68,68,0.15); color:var(--danger);"><i class="fa-solid fa-clock-rotate-left"></i></div></div>
-      <div class="stat-card"><div class="stat-info"><h4>إجمالي التقارير والتحميلات</h4><span id="statTotalReports" style="color:#2dd4bf;">0</span></div><div class="stat-icon" style="background:rgba(20,184,166,0.16); color:#2dd4bf;"><i class="fa-solid fa-file-arrow-down"></i></div></div>
     </div>
 
     <div class="table-container">
       <div id="errorBanner" class="error-banner"></div>
       <div class="table-toolbar">
-        <h3 style="color:#fff; font-size:15px;"><i class="fa-solid fa-list-check"></i> قائمة المشتركين ومتابعة النشاط والتقارير:</h3>
+        <h3 style="color:#fff; font-size:15px;"><i class="fa-solid fa-list-check"></i> قائمة المشتركين وأوقات الفتح والإغلاق:</h3>
         <div class="toolbar-controls">
           <input type="text" id="searchInput" class="search-input" placeholder="ابحث بالاسم أو البريد الإلكتروني..." oninput="renderUsersTable()">
           <select id="statusFilter" class="filter-select" onchange="renderUsersTable()">
@@ -185,7 +159,6 @@
           <select id="sortSelect" class="filter-select" onchange="renderUsersTable()">
             <option value="default">ترتيب: الافتراضي</option>
             <option value="online_first">ترتيب: المتصلون أولاً</option>
-            <option value="most_exports">ترتيب: الأكثر تحميلاً للتقارير</option>
             <option value="latest_open">ترتيب: أحدث دخول للمنصة</option>
           </select>
         </div>
@@ -197,8 +170,7 @@
             <th>#</th>
             <th>المشترك</th>
             <th>الباقة والحالة</th>
-            <th>الحالة / آخر فتح وإغلاق</th>
-            <th>التقارير والتحميلات</th>
+            <th>وقت الفتح والإغلاق</th>
             <th>المدة المتبقية</th>
             <th>إجراءات الإدارة</th>
           </tr>
@@ -375,21 +347,6 @@
     </div>
   </div>
 
-  <!-- Modal 5: سجل نشاط المستخدم (آخر 15 عملية فتح/إغلاق وتحميل تقارير) -->
-  <div id="activityLogModal" class="modal-overlay" onclick="if(event.target === this) closeModals()">
-    <div class="modal-box wide">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-        <h3 style="color:#2dd4bf; font-size:16px;"><i class="fa-solid fa-clock-rotate-left"></i> سجل نشاط: <span id="actModalUserName" style="color:#fff;"></span></h3>
-        <span id="actModalOnlineBadge"></span>
-      </div>
-      <div id="actModalMeta" class="act-meta-strip"></div>
-      <div class="act-summary-grid" id="actModalSummary"></div>
-      <div style="font-size:12.5px; font-weight:800; color:var(--primary); margin-bottom:8px;"><i class="fa-solid fa-list-ul"></i> آخر 15 عملية (دخول / خروج / تحميل تقارير):</div>
-      <div class="act-timeline" id="actModalTimeline"></div>
-      <button onclick="closeModals()" style="width:100%; background:#374151; color:#fff; border:none; padding:10px; border-radius:7px; cursor:pointer; font-weight:700;">إغلاق</button>
-    </div>
-  </div>
-
   <script>
     const firebaseConfig = {
       apiKey: "AIzaSyCvhDAm6YtDvmj6D7q-SyJakij9gDSe3o4",
@@ -431,7 +388,7 @@
       if (!u || !u.isOnline) return false;
       if (!u.lastSeenAt) return true;
       const diffMs = Date.now() - new Date(u.lastSeenAt).getTime();
-      return !isNaN(diffMs) && diffMs <= 150000; // دقيقتان ونصف سماحية للنبضة
+      return !isNaN(diffMs) && diffMs <= 150000;
     }
 
     function getDaysRemaining(subEnd) {
@@ -528,11 +485,10 @@
     }
 
     function updateOverviewStats() {
-      let total = 0, golds = 0, frees = 0, pendings = 0, onlineNow = 0, totalReports = 0;
+      let total = 0, golds = 0, frees = 0, pendings = 0, onlineNow = 0;
       usersList.forEach((u) => {
         total++;
         if (isUserCurrentlyOnline(u)) onlineNow++;
-        totalReports += Number(u.totalExports || 0);
         if (u.status === 'pending' && u.role !== 'admin') pendings++;
         else if (u._plan === 'gold') golds++;
         else if (u._plan === 'free') frees++;
@@ -542,7 +498,6 @@
       document.getElementById('statGoldUsers').innerText = golds;
       document.getElementById('statFreeUsers').innerText = frees;
       document.getElementById('statPendingUsers').innerText = pendings;
-      document.getElementById('statTotalReports').innerText = totalReports;
     }
 
     function loadUsers() {
@@ -588,9 +543,6 @@
           if (ob !== oa) return ob - oa;
           return (new Date(b.lastSeenAt || 0).getTime()) - (new Date(a.lastSeenAt || 0).getTime());
         }
-        if (sortMode === 'most_exports') {
-          return Number(b.totalExports || 0) - Number(a.totalExports || 0);
-        }
         if (sortMode === 'latest_open') {
           return (new Date(b.lastOpenedAt || 0).getTime()) - (new Date(a.lastOpenedAt || 0).getTime());
         }
@@ -599,7 +551,7 @@
       });
 
       if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#94a3b8; padding:24px;">لا توجد نتائج مطابقة للبحث.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#94a3b8; padding:24px;">لا توجد نتائج مطابقة للبحث.</td></tr>';
         return;
       }
 
@@ -624,11 +576,6 @@
           ? `<span class="presence-pill presence-online"><span class="online-dot"></span> متصل الآن</span>`
           : `<span class="presence-pill presence-offline">⚪ غير متصل</span>`;
 
-        const totalExp = Number(u.totalExports || 0);
-        const pdfExp = Number(u.pdfExports || 0);
-        const vidExp = Number(u.videoExports || 0);
-        const imgExp = Number(u.imageExports || 0);
-
         return `
           <tr>
             <td>${idx + 1}</td>
@@ -648,22 +595,10 @@
                 ${u.lastPage ? `<span class="activity-page-tag"><i class="fa-solid fa-location-dot"></i> ${escapeHtml(u.lastPage)}</span>` : ''}
               </div>
             </td>
-            <td>
-              <div class="reports-cell-box">
-                <span class="reports-total-num"><i class="fa-solid fa-file-arrow-down" style="font-size:13px;"></i> ${totalExp} تحميل</span>
-                <div class="reports-breakdown">
-                  <span class="rep-chip pdf">PDF: ${pdfExp}</span>
-                  <span class="rep-chip vid">فيديو: ${vidExp}</span>
-                  <span class="rep-chip img">صور: ${imgExp}</span>
-                </div>
-                ${u.lastExportLabel ? `<div style="font-size:10.5px; color:#94a3b8; max-width:170px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(u.lastExportLabel)}">آخرها: ${escapeHtml(u.lastExportLabel)}</div>` : ''}
-              </div>
-            </td>
             <td>${remainingText}</td>
             <td>
-              <div class="actions-cell">
-                <button onclick="openActivityModal('${u._id}')" class="btn-action-mini btn-activity-log"><i class="fa-solid fa-clock-rotate-left"></i> سجل النشاط</button>
-                ${u.role !== 'admin' ? `
+              ${u.role !== 'admin' ? `
+                <div class="actions-cell">
                   ${isPending
                     ? `<button onclick="openActivationModal('${u._id}')" class="btn-action-mini btn-status-toggle"><i class="fa-solid fa-check"></i> تفعيل</button>`
                     : `<button onclick="openActivationModal('${u._id}')" class="btn-action-mini ${u._plan === 'free' ? 'btn-gold-up' : 'btn-edit-sub'}"><i class="fa-solid fa-crown"></i> ${u._plan === 'free' ? 'ترقية لـ Gold' : 'إدارة الباقة'}</button>
@@ -672,63 +607,12 @@
                   <button onclick="openPermissionsModal('${u._id}')" class="btn-action-mini btn-perm-edit"><i class="fa-solid fa-sliders"></i> الصلاحيات</button>
                   <button onclick="resetUserDevice('${u._id}')" class="btn-action-mini btn-reset-dev" title="السماح بتسجيل الدخول من جهاز جديد"><i class="fa-solid fa-laptop"></i> فك الجهاز</button>
                   <button onclick="deleteUser('${u._id}')" class="btn-action-mini btn-del"><i class="fa-solid fa-trash"></i> حذف</button>
-                ` : ''}
-              </div>
+                </div>
+              ` : '<span style="color:#94a3b8; font-size:11px;">صلاحيات كاملة</span>'}
             </td>
           </tr>
         `;
       }).join('');
-    }
-
-    function openActivityModal(uid) {
-      const u = usersDataMap[uid];
-      if (!u) return;
-      const isOnline = isUserCurrentlyOnline(u);
-      document.getElementById('actModalUserName').textContent = u.name || u.email || 'المشترك';
-      document.getElementById('actModalOnlineBadge').innerHTML = isOnline
-        ? '<span class="presence-pill presence-online"><span class="online-dot"></span> متصل الآن</span>'
-        : '<span class="presence-pill presence-offline">⚪ غير متصل</span>';
-
-      document.getElementById('actModalMeta').innerHTML = `
-        <div><b>آخر فتح للمنصة:</b> <span style="direction:ltr; display:inline-block; color:#4ade80;">${formatDateTimeAr(u.lastOpenedAt)}</span></div>
-        <div><b>آخر إغلاق / خروج:</b> <span style="direction:ltr; display:inline-block; color:#fb923c;">${formatDateTimeAr(u.lastClosedAt)}</span></div>
-        <div><b>آخر أداة مفتوحة:</b> <span style="color:#38bdf8;">${escapeHtml(u.lastPage || '—')}</span> &nbsp;|&nbsp; <b>عدد مرات الدخول:</b> <b style="color:#fff;">${Number(u.totalSessions || 0)}</b></div>
-      `;
-
-      document.getElementById('actModalSummary').innerHTML = `
-        <div class="act-sum-card"><span>إجمالي التحميلات</span><b style="color:#4ade80;">${Number(u.totalExports || 0)}</b></div>
-        <div class="act-sum-card"><span>تقارير PDF/Excel</span><b style="color:#fbbf24;">${Number(u.pdfExports || 0)}</b></div>
-        <div class="act-sum-card"><span>فيديوهات</span><b style="color:#38bdf8;">${Number(u.videoExports || 0)}</b></div>
-        <div class="act-sum-card"><span>صور HD</span><b style="color:#c084fc;">${Number(u.imageExports || 0)}</b></div>
-      `;
-
-      const logArr = Array.isArray(u.activityLog) ? u.activityLog : [];
-      const listEl = document.getElementById('actModalTimeline');
-      if (!logArr.length) {
-        listEl.innerHTML = '<div style="text-align:center; color:#94a3b8; padding:22px; font-size:12.5px;">لا توجد عمليات مسجلة لهذا المستخدم حتى الآن (ستظهر تلقائياً بمجرد دخوله أو تحميله لتقرير).</div>';
-      } else {
-        listEl.innerHTML = logArr.slice(0, 15).map((item) => {
-          const isOpen = item.action === 'open';
-          const isClose = item.action === 'close';
-          const cls = isOpen ? 'type-open' : (isClose ? 'type-close' : 'type-export');
-          const iconBg = isOpen ? 'rgba(16,185,129,0.16)' : (isClose ? 'rgba(249,115,22,0.16)' : 'rgba(245,158,11,0.18)');
-          const iconCol = isOpen ? '#4ade80' : (isClose ? '#fb923c' : '#fbbf24');
-          const iconFa = isOpen ? 'fa-right-to-bracket' : (isClose ? 'fa-right-from-bracket' : (item.exportType === 'video' ? 'fa-film' : (item.exportType === 'image' ? 'fa-image' : 'fa-file-pdf')));
-          return `
-            <div class="act-row ${cls}">
-              <div class="act-row-left">
-                <div class="act-icon" style="background:${iconBg}; color:${iconCol};"><i class="fa-solid ${iconFa}"></i></div>
-                <div style="min-width:0;">
-                  <div style="font-weight:800; color:#f8fafc;">${escapeHtml(item.label || item.action)}</div>
-                  <div style="font-size:11px; color:#94a3b8;">${escapeHtml(item.page || 'المنصة')}</div>
-                </div>
-              </div>
-              <div class="act-time">${formatDateTimeAr(item.at)}</div>
-            </div>
-          `;
-        }).join('');
-      }
-      document.getElementById('activityLogModal').style.display = 'flex';
     }
 
     function toggleNewUserGoldFields() { document.getElementById('newUserGoldDatesBox').style.display = (document.getElementById('newUserPlan').value === 'gold') ? 'block' : 'none'; }
@@ -811,7 +695,7 @@
         await db.collection('users').doc(createdSecondaryUser.uid).set({
           uid: createdSecondaryUser.uid, name, email, role: 'coach', plan, status: 'approved', createdByAdmin: true, permissions,
           subscriptionStartDate: startDate, subscriptionEnd: expireDate, allowMultiDevice: multiDevice, currentDeviceId: '',
-          isOnline: false, totalSessions: 0, totalExports: 0, pdfExports: 0, videoExports: 0, imageExports: 0, activityLog: [],
+          isOnline: false,
           createdAt: firebase.firestore.FieldValue.serverTimestamp(), subscriptionStartServer: firebase.firestore.FieldValue.serverTimestamp()
         });
         await secondaryAuth.signOut();
@@ -922,7 +806,6 @@
       document.getElementById('permissionsModal').style.display = 'none';
       document.getElementById('createUserModal').style.display = 'none';
       document.getElementById('planSettingsModal').style.display = 'none';
-      document.getElementById('activityLogModal').style.display = 'none';
       currentUserIdToManage = null;
     }
 

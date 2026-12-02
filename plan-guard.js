@@ -1,4 +1,4 @@
-// Ziada Analysis - Free vs Gold Plan Guard + Activity & Reports Tracker
+// Ziada Analysis - Free vs Gold Plan Guard + Open/Close Presence Tracker
 (function () {
   const FIREBASE_CONFIG = {
     apiKey: "AIzaSyCvhDAm6YtDvmj6D7q-SyJakij9gDSe3o4",
@@ -150,12 +150,11 @@
   }
 
   // =========================================================================
-  // محرك تتبع فتح/إغلاق الحساب وعدد التقارير والتحميلات (Firestore)
+  // تتبع وقت الفتح والإغلاق والحالة اللحظية فقط (Firestore)
   // =========================================================================
   let trackerDb = null;
   let trackerReadyPromise = null;
   let cachedIdToken = '';
-  let cachedActivityLog = null;
   let lastCloseRecordedAt = 0;
   let lastHiddenAt = 0;
   let heartbeatInterval = null;
@@ -214,35 +213,6 @@
     return trackerReadyPromise;
   }
 
-  function getLogCacheKey(uid) {
-    return 'ziada_actlog_' + uid;
-  }
-
-  async function getUserActivityLog(uid, db) {
-    if (Array.isArray(cachedActivityLog)) return cachedActivityLog;
-    try {
-      const snap = await db.collection('users').doc(uid).get();
-      if (snap.exists && Array.isArray(snap.data().activityLog)) {
-        cachedActivityLog = snap.data().activityLog.slice(0, 15);
-        localStorage.setItem(getLogCacheKey(uid), JSON.stringify(cachedActivityLog));
-        return cachedActivityLog;
-      }
-    } catch (e) {}
-    try {
-      cachedActivityLog = JSON.parse(localStorage.getItem(getLogCacheKey(uid)) || '[]');
-    } catch (e) {
-      cachedActivityLog = [];
-    }
-    return cachedActivityLog;
-  }
-
-  function pushLogEntry(logArr, entry, uid) {
-    const next = [entry].concat(Array.isArray(logArr) ? logArr : []).slice(0, 15);
-    cachedActivityLog = next;
-    try { localStorage.setItem(getLogCacheKey(uid), JSON.stringify(next)); } catch (e) {}
-    return next;
-  }
-
   async function recordSessionOpen() {
     if (isAdminPage()) return;
     const u = getActiveUser();
@@ -252,22 +222,13 @@
 
     const nowIso = new Date().toISOString();
     const pageLabel = getCurrentPageLabel();
-    const prevLog = await getUserActivityLog(u.uid, db);
-    const updatedLog = pushLogEntry(prevLog, {
-      action: 'open',
-      label: 'فتح المنصة',
-      page: pageLabel,
-      at: nowIso
-    }, u.uid);
 
     try {
       await db.collection('users').doc(u.uid).update({
         isOnline: true,
         lastOpenedAt: nowIso,
         lastSeenAt: nowIso,
-        lastPage: pageLabel,
-        totalSessions: firebase.firestore.FieldValue.increment(1),
-        activityLog: updatedLog
+        lastPage: pageLabel
       });
     } catch (e) {}
 
@@ -297,15 +258,8 @@
 
     const nowIso = new Date().toISOString();
     const pageLabel = getCurrentPageLabel();
-    const labelText = reasonLabel === 'logout' ? 'تسجيل خروج' : 'إغلاق المنصة';
-    const nextLog = pushLogEntry(cachedActivityLog || [], {
-      action: 'close',
-      label: labelText,
-      page: pageLabel,
-      at: nowIso
-    }, u.uid);
 
-    // 1. إرسال عبر Fetch + keepalive لضمان وصول وقت الإغلاق حتى لو أُغلق التبويب فوراً
+    // إرسال عبر Fetch + keepalive لضمان وصول وقت الإغلاق حتى لو أُغلق التبويب فوراً
     try {
       const restUrl =
         `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/users/${encodeURIComponent(u.uid)}` +
@@ -327,58 +281,16 @@
       }).catch(() => {});
     } catch (e) {}
 
-    // 2. تحديث سجل النشاط عبر Firestore SDK
     if (trackerDb) {
       try {
         trackerDb.collection('users').doc(u.uid).update({
           isOnline: false,
           lastClosedAt: nowIso,
           lastSeenAt: nowIso,
-          lastPage: pageLabel,
-          activityLog: nextLog
+          lastPage: pageLabel
         }).catch(() => {});
       } catch (e) {}
     }
-  }
-
-  async function recordExportEvent(type, featureLabel) {
-    const u = getActiveUser();
-    if (!u || !u.uid) return;
-    const db = await ensureTrackerFirebase();
-    if (!db) return;
-
-    const nowIso = new Date().toISOString();
-    const pageLabel = getCurrentPageLabel();
-    const cleanType = (type === 'pdf' || type === 'video' || type === 'image') ? type : 'pdf';
-    const typeAr = cleanType === 'video' ? 'فيديو' : (cleanType === 'image' ? 'صورة HD' : 'تقرير PDF/Excel');
-    const finalLabel = featureLabel || typeAr;
-
-    const prevLog = await getUserActivityLog(u.uid, db);
-    const updatedLog = pushLogEntry(prevLog, {
-      action: 'export',
-      exportType: cleanType,
-      label: finalLabel,
-      page: pageLabel,
-      at: nowIso
-    }, u.uid);
-
-    const payload = {
-      isOnline: true,
-      lastSeenAt: nowIso,
-      lastPage: pageLabel,
-      lastExportAt: nowIso,
-      lastExportLabel: finalLabel,
-      lastExportType: cleanType,
-      totalExports: firebase.firestore.FieldValue.increment(1),
-      activityLog: updatedLog
-    };
-    if (cleanType === 'pdf') payload.pdfExports = firebase.firestore.FieldValue.increment(1);
-    else if (cleanType === 'video') payload.videoExports = firebase.firestore.FieldValue.increment(1);
-    else if (cleanType === 'image') payload.imageExports = firebase.firestore.FieldValue.increment(1);
-
-    try {
-      await db.collection('users').doc(u.uid).update(payload);
-    } catch (e) {}
   }
 
   function initActivityTracking() {
@@ -393,7 +305,6 @@
         lastHiddenAt = Date.now();
         recordSessionClose('hidden');
       } else if (document.visibilityState === 'visible') {
-        // لو رجع للتبويب بعد أكتر من دقيقة نسجّل فتح جديد، وإلا نحدّث الحالة أونلاين فقط
         if (lastHiddenAt && (Date.now() - lastHiddenAt) > 60000) {
           recordSessionOpen();
         } else if (trackerDb) {
@@ -576,10 +487,7 @@
   }
 
   function checkExport(type, featureLabel) {
-    if (isGold()) {
-      recordExportEvent(type, featureLabel);
-      return true;
-    }
+    if (isGold()) return true;
     const cfg = getConfig();
     if (type === 'video' && cfg.freeBlockVideoExport) {
       openUpgradeModal(`تصدير الفيديو (${featureLabel || 'HD'}) متاح لباقة Gold فقط.`);
@@ -593,7 +501,6 @@
       openUpgradeModal(`حفظ الصور بجودة HD متاح لباقة Gold فقط.`);
       return false;
     }
-    recordExportEvent(type, featureLabel);
     return true;
   }
 
@@ -672,7 +579,6 @@
     openUpgradeModal,
     closeUpgradeModal,
     buildWhatsappLink,
-    trackExport: recordExportEvent,
     trackClose: recordSessionClose,
     trackOpen: recordSessionOpen
   };
