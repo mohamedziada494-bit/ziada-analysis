@@ -1,4 +1,4 @@
-// Ziada Analysis - Referee Live Studio + Pre/Post Buffer + Zoom + Tab Capture + QR Sync
+// Ziada Analysis - Referee Live Studio + Fullscreen Wide Camera + Pre/Post Buffer + Zoom + Tab Capture + QR Sync
 (function () {
   const URL_ROOM_ID = new URLSearchParams(window.location.search).get('room');
   const IS_RECEIVER = !!URL_ROOM_ID;
@@ -72,7 +72,7 @@
   }
 
   // =========================================================================
-  // 1. حقن التنسيقات (CSS) بنفس شكل live.html
+  // 1. حقن التنسيقات (CSS)
   // =========================================================================
   function injectStyles() {
     if (document.getElementById('rlInjectedStyles')) return;
@@ -107,6 +107,7 @@
       .rl-viewport-box { background:var(--card-bg); border:1px solid var(--border-color); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:12px; }
       .rl-video-container { position:relative; width:100%; height:54vh; min-height:240px; background:#000; border-radius:10px; overflow:hidden; display:flex; justify-content:center; align-items:center; border:1px solid #1e293b; touch-action:none; }
       #rlVideo { width:100%; height:100%; object-fit:contain; transition:transform 0.15s ease-out; }
+      .rl-video-container.fill-screen #rlVideo { object-fit:cover; }
       .rl-rec-indicator { position:absolute; top:12px; right:12px; background:rgba(220,38,38,0.9); color:#fff; padding:4px 12px; border-radius:20px; font-size:12px; font-weight:800; display:none; align-items:center; gap:6px; z-index:5; animation:pulseRed 1.4s infinite; }
       .rl-wakelock-pill { position:absolute; top:12px; left:12px; background:rgba(15,23,42,0.85); border:1px solid rgba(16,185,129,0.5); color:#4ade80; padding:3px 10px; border-radius:16px; font-size:11px; font-weight:700; display:none; align-items:center; gap:5px; z-index:5; }
       .rl-buffer-pill { position:absolute; bottom:10px; right:10px; background:rgba(2,6,23,0.84); border:1px solid rgba(56,189,248,0.5); color:#38bdf8; padding:3px 11px; border-radius:16px; font-size:11px; font-weight:800; display:none; align-items:center; gap:5px; z-index:5; pointer-events:none; }
@@ -541,8 +542,8 @@
   // 3. وضع المحلل الرئيسي (تاب تحليل لايف للحكام داخل referee.html)
   // =========================================================================
   let rlStream = null, rlIsCamera = false, rlIsScreen = false, rlFacing = 'environment', rlWakeLock = null;
-  let rlRotation = 0, rlZoom = 1, rlZoomMin = 1, rlZoomMax = 5, rlHwZoom = false;
-  let rlHls = null, rlPendingUrl = '';
+  let rlRotation = 0, rlZoom = 1, rlZoomMin = 1, rlZoomMax = 5, rlHwZoom = false, rlFillScreen = true;
+  let rlHls = null, rlPendingUrl = '', rlIsRestartingCam = false;
   let rlMainRec = null, rlMainChunks = [], rlIsFullRec = false, rlMatchStart = 0, rlTimerInt = null;
   let rlScoreA = 0, rlScoreB = 0, rlClips = [], rlSaveTimer = null, rlPendingSaved = null;
   let rlCanvasCount = 0, rlCanvasRaf = null, rlCanvasStream = null;
@@ -590,9 +591,16 @@
     rlUpdateZoomUI();
   }
 
+  function rlUpdateFillUI() {
+    const box = getEl('rlVideoBox'), lbl = getEl('rlHudFillLbl');
+    if (box) box.classList.toggle('fill-screen', rlFillScreen && rlIsCamera);
+    if (lbl) lbl.textContent = rlFillScreen ? 'ملء' : 'إطار';
+  }
+
   function rlApplyPreviewTransform() {
     const vid = getEl('rlVideo'), box = getEl('rlVideoBox');
     if (!vid || !box) return;
+    rlUpdateFillUI();
     const digitalScale = (!rlHwZoom && rlZoom > 1.01) ? rlZoom : 1;
     const tr = [];
     if (rlRotation) tr.push(`rotate(${rlRotation}deg)`);
@@ -895,7 +903,7 @@
     });
   }
 
-  // المصادر (كاميرا / التقاط شاشة / رابط / فيديو محلي)
+  // المصادر (كاميرا عريضة + إصلاح تلقائي للاتجاه عند لف الموبايل)
   function rlInitStreamFromVideo() {
     const vid = getEl('rlVideo');
     if (vid.srcObject) { rlStream = vid.srcObject; return; }
@@ -905,14 +913,14 @@
     } catch (e) { rlStream = null; }
   }
 
-  function rlStopAllStreams() {
+  function rlStopAllStreams(keepCameraman = false) {
     if (rlIsFullRec) rlToggleFullRecord();
     rlStopRollingEngine();
     if (rlHls) { try { rlHls.destroy(); } catch (e) {} rlHls = null; }
     if (rlStream) { rlStream.getTracks().forEach(t => t.stop()); rlStream = null; }
     rlIsCamera = false; rlIsScreen = false; rlRotation = 0; rlZoom = 1; rlHwZoom = false;
     rlUpdateZoomUI(); rlApplyPreviewTransform();
-    document.body.classList.remove('rl-cam-active', 'rl-show-full-ui');
+    if (!keepCameraman) document.body.classList.remove('rl-cam-active', 'rl-show-full-ui');
     const vid = getEl('rlVideo');
     if (vid) { vid.srcObject = null; vid.src = ''; vid.muted = false; vid.controls = true; }
     const bCam = getEl('rlBtnToggleCam'), bScr = getEl('rlBtnCaptureScreen');
@@ -923,14 +931,18 @@
     rlRelWakeLock();
   }
 
-  async function rlStartCamera() {
+  async function rlStartCamera(silent = false) {
     const q = parseInt(getEl('rlQualitySelect')?.value || '720', 10);
-    const isLand = window.innerWidth >= window.innerHeight;
+    const isLand = window.innerWidth >= window.innerHeight || document.body.classList.contains('rl-cameraman-mode');
+    const targetW = isLand ? (q === 1080 ? 1920 : 1280) : (q === 1080 ? 1080 : 720);
+    const targetH = isLand ? (q === 1080 ? 1080 : 720) : (q === 1080 ? 1920 : 1280);
+
     rlStream = await navigator.mediaDevices.getUserMedia({
       video: {
         facingMode: { ideal: rlFacing },
-        width: { ideal: isLand ? (q === 1080 ? 1920 : 1280) : (q === 1080 ? 1080 : 720) },
-        height: { ideal: isLand ? (q === 1080 ? 1080 : 720) : (q === 1080 ? 1920 : 1280) },
+        width: { ideal: targetW },
+        height: { ideal: targetH },
+        aspectRatio: { ideal: isLand ? (16 / 9) : (9 / 16) },
         frameRate: { ideal: 30, min: 24 }
       },
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
@@ -947,7 +959,58 @@
     getEl('rlBtnFlipCam').style.display = 'inline-flex';
     getEl('rlBtnRotateCam').style.display = 'inline-flex';
     rlApplyPreviewTransform(); rlReqWakeLock(); rlStartRollingEngine();
-    toast(`تم تشغيل الكاميرا (${q}p) — الزوم وذاكرة قبل/بعد جاهزان ✓`);
+    if (!silent) toast(`تم تشغيل الكاميرا (${q}p) — الزوم وذاكرة قبل/بعد جاهزان ✓`);
+  }
+
+  // التأكد من تطابق اتجاه الكاميرا مع اتجاه الشاشة (يمنع ظهور الشريط الرأسي بالعرض)
+  let orientTimer = null;
+  function rlEnsureCameraMatchesScreen() {
+    if (!rlIsCamera || rlIsRestartingCam || rlIsFullRec || rlClips.some(c => c.status === 'recording')) return;
+    clearTimeout(orientTimer);
+    orientTimer = setTimeout(async () => {
+      const vid = getEl('rlVideo');
+      if (!rlIsCamera || !rlStream || !vid || rlIsRestartingCam || rlIsFullRec) return;
+      const screenIsLand = window.innerWidth > window.innerHeight;
+      const vidIsLand = (vid.videoWidth || 0) > (vid.videoHeight || 0);
+      if (vid.videoWidth > 0 && screenIsLand === vidIsLand) {
+        rlApplyPreviewTransform();
+        return;
+      }
+
+      const q = parseInt(getEl('rlQualitySelect')?.value || '720', 10);
+      const targetW = screenIsLand ? (q === 1080 ? 1920 : 1280) : (q === 1080 ? 1080 : 720);
+      const targetH = screenIsLand ? (q === 1080 ? 1080 : 720) : (q === 1080 ? 1920 : 1280);
+      const vt = rlStream.getVideoTracks()[0];
+
+      if (vt && vt.applyConstraints) {
+        try {
+          await vt.applyConstraints({
+            width: { ideal: targetW },
+            height: { ideal: targetH },
+            aspectRatio: { ideal: screenIsLand ? (16 / 9) : (9 / 16) },
+            frameRate: { ideal: 30, min: 24 }
+          });
+        } catch (e) {}
+      }
+
+      setTimeout(async () => {
+        if (!rlIsCamera || rlIsFullRec || rlIsRestartingCam) return;
+        const stillMismatch = vid.videoWidth > 0 && ((window.innerWidth > window.innerHeight) !== (vid.videoWidth > vid.videoHeight));
+        if (stillMismatch) {
+          rlIsRestartingCam = true;
+          try {
+            const wasCamMode = document.body.classList.contains('rl-cameraman-mode');
+            rlStopAllStreams(true);
+            await rlStartCamera(true);
+            if (wasCamMode) document.body.classList.add('rl-cameraman-mode');
+          } catch (e) {}
+          rlIsRestartingCam = false;
+        } else {
+          rlApplyPreviewTransform();
+          rlStartRollingEngine();
+        }
+      }, 280);
+    }, 220);
   }
 
   async function rlToggleScreenCapture() {
@@ -1192,7 +1255,6 @@
     inp.value = '';
     rlRenderCustomButtons();
     if (typeof window.loadCustomCases === 'function') window.loadCustomCases();
-    // التبديل تلقائياً لعرض الأزرار المخصصة ليشاهد المستخدم الزر الجديد
     rlSwitchGroup('custom', getEl('rlRoleBtn-custom'));
     toast(`تمت إضافة زر: ${name} ✓`);
   }
@@ -1262,7 +1324,6 @@
     const varPane = getEl('tab-var');
     if (!tabsBar || !varPane) return;
 
-    // 1. زر التاب العلوي
     const tabBtn = document.createElement('button');
     tabBtn.className = 'main-tab-btn live-tab-btn';
     tabBtn.id = 'tabBtn-live';
@@ -1270,7 +1331,6 @@
     tabBtn.onclick = () => window.switchMainTab('live', tabBtn);
     tabsBar.insertBefore(tabBtn, getEl('tabBtn-movement'));
 
-    // 2. محتوى التاب
     const pane = document.createElement('div');
     pane.id = 'tab-live';
     pane.className = 'tab-pane';
@@ -1345,6 +1405,7 @@
               <button class="rl-hud-btn" onclick="RefLive.cycleBuffer()" style="border-color:rgba(56,189,248,0.65); color:#7dd3fc;"><i class="fa-solid fa-scissors"></i> <span id="rlHudBufLbl">5ث + 5ث</span></button>
             </div>
             <div class="rl-hud-group">
+              <button class="rl-hud-btn" onclick="RefLive.toggleFill()" style="border-color:rgba(56,189,248,0.65); color:#bae6fd;" title="ملء الشاشة أو الأبعاد الأصلية"><i class="fa-solid fa-up-right-and-down-left-from-center"></i> <span id="rlHudFillLbl">ملء</span></button>
               <button class="rl-hud-btn" onclick="RefLive.rotateCam()" style="border-color:rgba(245,158,11,0.75); color:#fde68a;"><i class="fa-solid fa-rotate-right"></i> <span id="rlHudRotLbl">تدوير</span></button>
               <button class="rl-hud-btn" onclick="RefLive.openQrRoom()" style="border-color:rgba(16,185,129,0.7); color:#6ee7b7;"><i class="fa-solid fa-qrcode"></i> QR (<span id="rlHudPeerCount">0</span>)</button>
               <button class="rl-hud-btn" id="rlHudFlipBtn" onclick="RefLive.flipCam()"><i class="fa-solid fa-camera-rotate"></i> تبديل</button>
@@ -1407,7 +1468,6 @@
     `;
     varPane.parentNode.insertBefore(pane, getEl('tab-movement'));
 
-    // ملء أزرار حكم الساحة والمساعدين
     const fillBtns = (containerId, arr) => {
       const box = getEl(containerId);
       arr.forEach(item => {
@@ -1421,7 +1481,6 @@
     fillBtns('rlGroup-main', MAIN_REF_BUTTONS);
     fillBtns('rlGroup-ar', AR_REF_BUTTONS);
 
-    // 3. حقن الكانفس والمودالات
     const extras = document.createElement('div');
     extras.innerHTML = `
       <canvas id="rlRecCanvas" style="display:none;"></canvas>
@@ -1468,7 +1527,6 @@
     `;
     document.body.appendChild(extras);
 
-    // ربط Pinch-to-Zoom + أحداث الفيديو + التدوير التلقائي
     const vBox = getEl('rlVideoBox'), vid = getEl('rlVideo');
     let pDist = 0, pZoom = 1, lastP = 0;
     vBox.addEventListener('touchstart', e => {
@@ -1494,39 +1552,22 @@
       }
     };
 
-    // ربط تغيير اسم حكم الساحة والمباراة مع بث QR
     ['refereeNameInput', 'matchNameInput'].forEach(id => {
       const el = getEl(id);
       if (el) el.addEventListener('input', rlBroadcastMeta);
     });
 
-    // تحديث تلقائي عند لف الهاتف بالعرض
-    let orientTimer = null;
-    const onOrient = () => {
-      if (!rlIsCamera || rlIsFullRec || rlClips.some(c => c.status === 'recording')) return;
-      clearTimeout(orientTimer);
-      orientTimer = setTimeout(async () => {
-        if (!rlIsCamera || rlIsFullRec || !rlStream) return;
-        const vt = rlStream.getVideoTracks()[0];
-        if (!vt || !vt.applyConstraints) return;
-        const q = parseInt(getEl('rlQualitySelect')?.value || '720', 10);
-        const isLand = window.innerWidth >= window.innerHeight;
-        try {
-          await vt.applyConstraints({
-            width: { ideal: isLand ? (q === 1080 ? 1920 : 1280) : (q === 1080 ? 1080 : 720) },
-            height: { ideal: isLand ? (q === 1080 ? 1080 : 720) : (q === 1080 ? 1920 : 1280) },
-            frameRate: { ideal: 30, min: 24 }
-          });
-          setTimeout(() => { rlApplyPreviewTransform(); rlStartRollingEngine(); }, 180);
-        } catch (e) {}
-      }, 300);
-    };
-    window.addEventListener('orientationchange', onOrient);
-    window.addEventListener('resize', rlApplyPreviewTransform);
+    window.addEventListener('orientationchange', rlEnsureCameraMatchesScreen);
+    if (screen.orientation && screen.orientation.addEventListener) {
+      screen.orientation.addEventListener('change', rlEnsureCameraMatchesScreen);
+    }
+    window.addEventListener('resize', () => {
+      rlApplyPreviewTransform();
+      rlEnsureCameraMatchesScreen();
+    });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (rlIsCamera || rlIsScreen || rlIsFullRec)) rlReqWakeLock(); });
     window.addEventListener('beforeunload', rlSaveNow);
 
-    // ربط تبديل التاب الأساسي في referee.html
     const origSwitch = window.switchMainTab;
     if (typeof origSwitch === 'function') {
       window.switchMainTab = function (tabId, btnEl) {
@@ -1537,6 +1578,7 @@
 
     rlUpdateBufferLbls();
     rlUpdateZoomUI();
+    rlUpdateFillUI();
     rlRenderCustomButtons();
     rlRenderTable();
     rlCheckSavedClips();
@@ -1557,6 +1599,11 @@
       this.onQualityOrBuffer();
       toast(`تم ضبط التقطيع: ${sel.value}ث قبل + ${sel.value}ث بعد ✓`);
     },
+    toggleFill() {
+      rlFillScreen = !rlFillScreen;
+      rlUpdateFillUI();
+      toast(rlFillScreen ? 'وضع ملء الشاشة بالكامل ✓' : 'وضع الأبعاد الأصلية 16:9 ✓');
+    },
     async toggleCam() {
       if (rlIsCamera) rlStopAllStreams();
       else {
@@ -1569,7 +1616,7 @@
       if (!rlIsCamera) return;
       if (rlIsFullRec || rlClips.some(c => c.status === 'recording')) return alert('انتظر انتهاء التسجيل أو اللقطة الحالية قبل تبديل الكاميرا.');
       rlFacing = rlFacing === 'environment' ? 'user' : 'environment';
-      rlStopAllStreams();
+      rlStopAllStreams(true);
       try { await rlStartCamera(); } catch (e) { rlFacing = 'environment'; alert('تعذر تبديل الكاميرا على هذا الجهاز.'); }
     },
     rotateCam() {
@@ -1588,14 +1635,17 @@
       getEl('rlHudFlipBtn').style.display = rlIsCamera ? 'inline-flex' : 'none';
       getEl('rlHudCloseCamBtn').style.display = (rlIsCamera || rlIsScreen) ? 'inline-flex' : 'none';
       rlUpdateZoomUI();
+      rlUpdateFillUI();
       if (on) {
         window.scrollTo({ top: 0, behavior: 'instant' });
         try { if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen(); } catch (e) {}
         try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); } catch (e) {}
-        setTimeout(rlApplyPreviewTransform, 240);
+        rlEnsureCameraMatchesScreen();
+        setTimeout(rlApplyPreviewTransform, 250);
       } else {
         try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
         try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (e) {}
+        rlEnsureCameraMatchesScreen();
         setTimeout(rlApplyPreviewTransform, 200);
       }
     },
@@ -1612,7 +1662,7 @@
       vid.controls = true; vid.muted = false; vid.src = URL.createObjectURL(f);
       vid.play().catch(() => {}); toast(`تم تحميل: ${f.name}`);
     },
-    stopAll: rlStopAllStreams,
+    stopAll: () => rlStopAllStreams(false),
     toggleFullRec: rlToggleFullRecord,
     switchGroup: rlSwitchGroup,
     addCustom: rlAddCustomButton,
