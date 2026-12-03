@@ -47,7 +47,7 @@
     .btn-red { background:#dc2626; } .btn-dark { background:#1e293b; border:1px solid #334155; color:#e2e8f0; }
 
     .video-workspace { display:grid; grid-template-columns:305px 1fr; gap:14px; align-items:start; }
-    .psych-tags-panel { background:var(--card-bg); border:1px solid var(--border); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:8px; max-height:82vh; overflow-y:auto; }
+    .psych-tags-panel { background:var(--card-bg); border:1px solid var(--border); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:8px; max-height:86vh; overflow-y:auto; }
     .mode-box { background:#070b12; border:1px solid var(--primary); border-radius:8px; padding:9px; display:flex; flex-direction:column; gap:5px; font-size:12px; font-weight:700; }
     .mode-box label { display:flex; align-items:center; gap:6px; cursor:pointer; }
     .tag-group-title { font-size:11.5px; font-weight:800; padding:3px 6px; border-radius:5px; margin-top:4px; }
@@ -58,7 +58,7 @@
     .ptag-btn.rec-on { background:#dc2626 !important; border-color:#fff !important; animation:pulseRed 1.1s infinite; justify-content:center; grid-column:1/-1; }
     @keyframes pulseRed { 0%,100% { opacity:1; } 50% { opacity:0.65; } }
 
-    .video-stage { width:100%; background:#000; border-radius:10px; overflow:hidden; height:46vh; min-height:240px; display:flex; align-items:center; justify-content:center; border:1px solid #1e293b; }
+    .video-stage { width:100%; background:#000; border-radius:10px; overflow:hidden; height:44vh; min-height:230px; display:flex; align-items:center; justify-content:center; border:1px solid #1e293b; }
     .video-stage video { width:100%; height:100%; object-fit:contain; }
     .ctrl-strip { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#0b1220; padding:8px 10px; border-radius:8px; border:1px solid #1e293b; }
     .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:9px; }
@@ -66,6 +66,10 @@
     .kpi-box small { display:block; color:var(--muted); font-size:11px; font-weight:700; }
     .kpi-box b { font-size:20px; font-weight:900; color:var(--cyan); }
     .live-banner { display:none; background:rgba(168,85,247,0.16); border:1px solid var(--primary); color:#e9d5ff; padding:9px 14px; border-radius:8px; font-weight:800; font-size:13px; align-items:center; justify-content:center; gap:9px; }
+    .momentum-box { background:#070b12; border:1px solid #1e293b; border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:6px; }
+    #momentumCanvas { width:100%; height:135px; display:block; border-radius:6px; }
+    .tilt-alert { display:none; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.45); color:#fca5a5; padding:6px 10px; border-radius:7px; font-size:12px; font-weight:800; }
+
     .data-table { width:100%; border-collapse:collapse; font-size:12.5px; text-align:right; min-width:560px; }
     .data-table th { background:#0b1220; color:#c084fc; padding:9px; border-bottom:1px solid #334155; }
     .data-table td { padding:8px 9px; border-bottom:1px solid var(--border); vertical-align:middle; }
@@ -75,25 +79,44 @@
     .b-warn { background:rgba(245,158,11,0.18); color:#fde68a; border:1px solid rgba(245,158,11,0.4); }
 
     .mot-grid { display:grid; grid-template-columns:1.35fr 1fr; gap:14px; align-items:start; }
+    .sub-pill-row { display:flex; gap:6px; flex-wrap:wrap; }
+    .sub-pill { background:#1e293b; border:1px solid #334155; color:#cbd5e1; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer; }
+    .sub-pill.active { background:linear-gradient(135deg,#0284c7,#2563eb); color:#fff; border-color:var(--cyan); }
     .mot-canvas-box { position:relative; width:100%; background:#020617; border:2px solid #334155; border-radius:12px; overflow:hidden; display:flex; justify-content:center; align-items:center; }
     #motCanvas { width:100%; height:auto; display:block; cursor:pointer; touch-action:none; }
     .mot-overlay-msg { position:absolute; top:12px; left:50%; transform:translateX(-50%); background:rgba(2,6,23,0.86); border:1px solid var(--primary); color:#fff; padding:5px 16px; border-radius:20px; font-size:13px; font-weight:800; pointer-events:none; white-space:nowrap; }
-    .breath-stage { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:18px; background:#070b12; border:1px solid #1e293b; border-radius:12px; min-height:220px; }
+
+    /* مختبر كبح الاندفاع والقرار تحت الضغط */
+    .pressure-stage { position:relative; background:radial-gradient(circle at center,#0f172a,#020617); border:2px solid #334155; border-radius:12px; min-height:290px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:20px; text-align:center; user-select:none; }
+    .pressure-cue-word { font-size:clamp(2.2rem,5.5vw,3.8rem); font-weight:900; letter-spacing:1px; min-height:66px; display:flex; align-items:center; justify-content:center; }
+    .pressure-sub { font-size:13px; color:var(--muted); max-width:520px; }
+    .pressure-btns { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; width:100%; max-width:460px; }
+    .p-choice-btn { padding:12px 8px; border-radius:10px; border:2px solid #334155; background:#111827; color:#fff; font-size:14px; font-weight:900; cursor:pointer; transition:0.15s; }
+    .p-choice-btn:active { transform:scale(0.95); }
+    .pressure-flash-ok { border-color:#10b981 !important; box-shadow:0 0 24px rgba(16,185,129,0.35); }
+    .pressure-flash-err { border-color:#ef4444 !important; box-shadow:0 0 24px rgba(239,68,68,0.45); }
+
+    .breath-stage { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:18px; background:#070b12; border:1px solid #1e293b; border-radius:12px; min-height:210px; }
     .breath-circle { width:125px; height:125px; border-radius:50%; background:radial-gradient(circle,rgba(56,189,248,0.55),rgba(168,85,247,0.3)); border:3px solid var(--cyan); display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:900; font-size:15px; transition:transform 1s ease-in-out, border-color 0.4s; box-shadow:0 0 28px rgba(56,189,248,0.3); }
     .program-box { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:12px; font-size:12.5px; line-height:1.85; color:#e2e8f0; }
 
-    .qr-grid { display:grid; grid-template-columns:340px 1fr; gap:14px; align-items:start; }
+    .qr-grid { display:grid; grid-template-columns:390px 1fr; gap:14px; align-items:start; }
     .qr-card-center { display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; background:#070b12; border:1px dashed var(--cyan); border-radius:12px; padding:14px; }
     #mentalQrBox { background:#fff; padding:10px; border-radius:10px; display:inline-block; }
     .traffic-dot { width:13px; height:13px; border-radius:50%; display:inline-block; vertical-align:middle; margin-left:6px; }
+    .q-manage-row { display:flex; justify-content:space-between; align-items:center; gap:6px; background:#0b1220; border:1px solid #1e293b; border-radius:8px; padding:7px 9px; font-size:12px; }
+    .micro-tip { font-size:11.5px; color:#fde68a; background:rgba(245,158,11,0.1); border-right:3px solid var(--accent); padding:4px 8px; border-radius:5px; margin-top:4px; }
 
     .assess-grid { display:grid; grid-template-columns:1.25fr 0.9fr; gap:14px; align-items:start; }
     .q-item { background:#0b1220; border:1px solid #1e293b; border-radius:9px; padding:10px 12px; display:flex; flex-direction:column; gap:7px; }
-    .q-scale { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
-    .q-opt { padding:6px 4px; border-radius:6px; border:1px solid #334155; background:#111827; color:#cbd5e1; font-size:11.5px; font-weight:700; cursor:pointer; text-align:center; }
+    .q-scale { display:grid; grid-template-columns:repeat(auto-fit,minmax(82px,1fr)); gap:6px; }
+    .q-opt { padding:6px 4px; border-radius:6px; border:1px solid #334155; background:#111827; color:#cbd5e1; font-size:11px; font-weight:700; cursor:pointer; text-align:center; }
     .q-opt.selected { background:var(--primary); color:#fff; border-color:#e9d5ff; }
     .bar-track { width:100%; height:10px; background:#1e293b; border-radius:99px; overflow:hidden; margin-top:4px; }
     .bar-fill { height:100%; border-radius:99px; transition:width 0.3s; }
+    .builder-box { background:#070b12; border:1px solid #334155; border-radius:10px; padding:11px; display:flex; flex-direction:column; gap:8px; }
+    .rec-tip-card { background:#070b12; border:1px solid rgba(56,189,248,0.35); border-right:4px solid var(--cyan); border-radius:9px; padding:9px 11px; font-size:12px; line-height:1.7; color:#e2e8f0; }
+    .delta-pill { display:inline-block; padding:2px 9px; border-radius:999px; font-size:11.5px; font-weight:900; }
 
     .two-col { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
     .skill-row { background:#0b1220; border:1px solid #1e293b; border-radius:8px; padding:8px 10px; display:flex; flex-direction:column; gap:5px; }
@@ -104,7 +127,7 @@
 
     .fullscreen-modal { display:none; position:fixed; inset:0; z-index:9900; background:#020617; flex-direction:column; justify-content:center; align-items:center; padding:24px; text-align:center; }
     #playerCheckinUI { display:none; position:fixed; inset:0; z-index:9950; background:#070b12; overflow-y:auto; padding:18px; }
-    .checkin-box { max-width:460px; margin:16px auto; background:var(--card-bg); border:1.5px solid var(--primary); border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:13px; }
+    .checkin-box { max-width:480px; margin:16px auto; background:var(--card-bg); border:1.5px solid var(--primary); border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:13px; }
     .rate-row { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
     .rate-btn { padding:9px 4px; border-radius:8px; border:1px solid #334155; background:#0b1220; color:#cbd5e1; font-weight:800; cursor:pointer; }
     .rate-btn.active { background:var(--primary); color:#fff; border-color:#fff; }
@@ -167,7 +190,7 @@
     <div class="checkin-box" id="playerCheckinForm">
       <div style="text-align:center;">
         <div style="font-size:38px;">🧠💚</div>
-        <h2 style="color:#c084fc; font-size:18px;">فحص الجاهزية النفسية السريع</h2>
+        <h2 style="color:#c084fc; font-size:18px;" id="pcRoomTitle">فحص الجاهزية النفسية السريع</h2>
         <p style="font-size:12px; color:var(--muted);">إجاباتك سرية تماماً وتساعد المعد النفسي على دعمك بأفضل شكل</p>
       </div>
       <div class="field"><label>اسمك / رقمك:</label><input type="text" id="pcName" class="input-ui" placeholder="مثال: سارة #7"></div>
@@ -211,7 +234,7 @@
   <div class="modal-overlay" id="recoveryModal">
     <div class="modal-card">
       <h3 style="color:#c084fc; margin-bottom:8px;"><i class="fa-solid fa-clock-rotate-left"></i> تم العثور على جلسة إعداد نفسي محفوظة</h3>
-      <p style="font-size:13px; color:#cbd5e1; margin-bottom:12px;">هل تريد استكمال بياناتك وتقارير اللاعبين المحفوظة أم البدء من جديد؟</p>
+      <p style="font-size:13px; color:#cbd5e1; margin-bottom:12px;">هل تريد استكمال بياناتك وأسئلتك وتقاريرك المحفوظة أم البدء من جديد؟</p>
       <div id="recoveryMeta" style="background:#070b12; padding:12px; border-radius:10px; margin-bottom:14px; font-size:13px; line-height:1.8;"></div>
       <div style="display:flex; gap:10px;">
         <button class="btn btn-green" style="flex:1;" onclick="restoreSavedProject()">استكمال القديم</button>
@@ -234,21 +257,22 @@
     </header>
 
     <div class="tabs-container">
-      <button class="tab-btn active" id="tabBtn-video" onclick="switchTab('video', this)"><i class="fa-solid fa-scissors"></i> التحليل النفسي للمباراة</button>
-      <button class="tab-btn" id="tabBtn-mot" onclick="switchTab('mot', this)"><i class="fa-solid fa-cubes"></i> التتبع البصري (Neuro-Track) وبرامج العقل</button>
+      <button class="tab-btn active" id="tabBtn-video" onclick="switchTab('video', this)"><i class="fa-solid fa-scissors"></i> التحليل النفسي والزخم</button>
+      <button class="tab-btn" id="tabBtn-mot" onclick="switchTab('mot', this)"><i class="fa-solid fa-cubes"></i> التتبع البصري ومختبر الضغط</button>
       <button class="tab-btn" id="tabBtn-qr" onclick="switchTab('qr', this)"><i class="fa-solid fa-qrcode"></i> فحص الجاهزية (QR)</button>
       <button class="tab-btn" id="tabBtn-assess" onclick="switchTab('assess', this)"><i class="fa-solid fa-clipboard-check"></i> القياسات النفسية</button>
       <button class="tab-btn" id="tabBtn-profile" onclick="switchTab('profile', this)"><i class="fa-solid fa-user-shield"></i> البروفايل النفسي والجلسات</button>
       <button class="tab-btn" id="tabBtn-prep" onclick="switchTab('prep', this)"><i class="fa-solid fa-fire"></i> سيناريوهات المباراة وكارت التركيز</button>
     </div>
 
-    <!-- التاب 1: التحليل النفسي للفيديو وتقطيع الحالات -->
+    <!-- التاب 1: التحليل النفسي للفيديو + منحنى الزخم النفسي -->
     <div id="videoTab" class="tab-content active">
       <div class="kpi-grid" style="margin-bottom:12px;">
         <div class="kpi-box"><small>إجمالي الحالات النفسية</small><b id="vpTotal">0</b></div>
-        <div class="kpi-box"><small>مؤشرات سلبية (عصبية/توتر/تهور)</small><b id="vpNeg" style="color:#f87171;">0</b></div>
-        <div class="kpi-box"><small>مؤشرات إيجابية (ثقة/هدوء/قيادة)</small><b id="vpPos" style="color:#4ade80;">0</b></div>
-        <div class="kpi-box"><small>أكثر حالة متكررة</small><b id="vpTop" style="font-size:15px; color:var(--accent);">-</b></div>
+        <div class="kpi-box"><small>مؤشرات سلبية</small><b id="vpNeg" style="color:#f87171;">0</b></div>
+        <div class="kpi-box"><small>مؤشرات إيجابية</small><b id="vpPos" style="color:#4ade80;">0</b></div>
+        <div class="kpi-box"><small>مؤشر الاتزان الذهني</small><b id="vpResilience" style="color:#c084fc;">-</b></div>
+        <div class="kpi-box"><small>أكثر حالة متكررة</small><b id="vpTop" style="font-size:14px; color:var(--accent);">-</b></div>
       </div>
 
       <div class="video-workspace">
@@ -310,7 +334,17 @@
             <span id="vpVideoFileName" style="font-size:12px; color:var(--muted);">لم يتم تحميل فيديو بعد</span>
           </div>
 
-          <div style="overflow-x:auto; max-height:280px; background:#070b12; border-radius:9px; border:1px solid var(--border);">
+          <!-- الميزة الاحترافية: منحنى الزخم النفسي وكشف لحظات الانكسار -->
+          <div class="momentum-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:12px; font-weight:800;">
+              <span style="color:var(--cyan);"><i class="fa-solid fa-wave-square"></i> منحنى الزخم النفسي واكتشاف لحظات الانهيار (Mental Momentum)</span>
+              <span style="color:var(--muted); font-size:11px;">🟢 إيجابي (+1) | 🔴 سلبي (-1)</span>
+            </div>
+            <canvas id="momentumCanvas" width="840" height="145"></canvas>
+            <div class="tilt-alert" id="tiltAlertBox"></div>
+          </div>
+
+          <div style="overflow-x:auto; max-height:240px; background:#070b12; border-radius:9px; border:1px solid var(--border);">
             <table class="data-table">
               <thead><tr><th>التوقيت</th><th>اللاعب</th><th>الحالة النفسية</th><th>الملاحظة</th><th>الإجراءات</th></tr></thead>
               <tbody id="psychLogBody"><tr><td colspan="5" style="text-align:center; color:var(--muted); padding:16px;">لم يتم رصد حالات نفسية بعد.</td></tr></tbody>
@@ -320,33 +354,74 @@
       </div>
     </div>
 
-    <!-- التاب 2: التتبع البصري (Neuro-Track 3D) وبرامج العقل -->
+    <!-- التاب 2: التتبع البصري + مختبر كبح الاندفاع تحت الضغط + التنفس + البرامج -->
     <div id="motTab" class="tab-content">
       <div class="mot-grid">
         <div class="card">
           <div class="card-title">
-            <span><i class="fa-solid fa-cubes"></i> التتبع البصري متعدد الأهداف (Neuro-Track 3D MOT)</span>
-            <span style="font-size:12px; color:var(--accent);">تدريب الوعي المحيطي وسرعة معالجة الملعب</span>
-          </div>
-          <div class="kpi-grid">
-            <div class="kpi-box"><small>مؤشر السرعة التكيّفي</small><b id="motSpeedScore" style="color:#c084fc;">1.00x</b></div>
-            <div class="kpi-box"><small>أعلى سرعة محققة</small><b id="motBestSpeed" style="color:#4ade80;">1.00x</b></div>
-            <div class="kpi-box"><small>الدقة</small><b id="motAccuracy">-</b></div>
-            <div class="kpi-box"><small>الجولات</small><b id="motTrials">0</b></div>
-          </div>
-          <div class="mot-canvas-box">
-            <canvas id="motCanvas" width="760" height="430"></canvas>
-            <div class="mot-overlay-msg" id="motStatusMsg">اضغط "ابدأ الجولة" لتحديد الكرات الصفراء ثم تتبعها داخل المكعب</div>
-          </div>
-          <div class="ctrl-strip">
-            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:12px; font-weight:700;">
-              <label>إجمالي الكرات: <select id="motTotalBalls" class="input-ui" style="width:65px; display:inline-block;"><option value="6">6</option><option value="8" selected>8</option><option value="10">10</option></select></label>
-              <label>الأهداف المطلوبة: <select id="motTargetBalls" class="input-ui" style="width:65px; display:inline-block;"><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option></select></label>
-              <label>مدة الحركة: <select id="motDurationSec" class="input-ui" style="width:72px; display:inline-block;"><option value="6">6ث</option><option value="8" selected>8ث</option><option value="10">10ث</option></select></label>
+            <div class="sub-pill-row">
+              <button class="sub-pill active" id="subPill-mot" onclick="switchCogSubMode('mot')"><i class="fa-solid fa-cubes"></i> التتبع البصري (3D)</button>
+              <button class="sub-pill" id="subPill-pressure" onclick="switchCogSubMode('pressure')"><i class="fa-solid fa-bolt"></i> مختبر كبح الاندفاع تحت الضغط (جديد)</button>
             </div>
-            <div style="display:flex; gap:7px;">
-              <button class="btn btn-green" id="btnStartMot" onclick="startMotTrial()"><i class="fa-solid fa-play"></i> ابدأ الجولة</button>
-              <button class="btn btn-dark" onclick="resetMotStats()"><i class="fa-solid fa-rotate-right"></i> تصفير</button>
+            <span style="font-size:11.5px; color:var(--accent);" id="cogSubHint">تدريب الوعي المحيطي وسرعة المعالجة</span>
+          </div>
+
+          <!-- 2A: التتبع البصري متعدد الأهداف -->
+          <div id="cogPane-mot" style="display:flex; flex-direction:column; gap:10px;">
+            <div class="kpi-grid">
+              <div class="kpi-box"><small>مؤشر السرعة التكيّفي</small><b id="motSpeedScore" style="color:#c084fc;">1.00x</b></div>
+              <div class="kpi-box"><small>أعلى سرعة محققة</small><b id="motBestSpeed" style="color:#4ade80;">1.00x</b></div>
+              <div class="kpi-box"><small>الدقة</small><b id="motAccuracy">-</b></div>
+              <div class="kpi-box"><small>الجولات</small><b id="motTrials">0</b></div>
+            </div>
+            <div class="mot-canvas-box">
+              <canvas id="motCanvas" width="760" height="420"></canvas>
+              <div class="mot-overlay-msg" id="motStatusMsg">اضغط "ابدأ الجولة" لتحديد الكرات الصفراء ثم تتبعها داخل المكعب</div>
+            </div>
+            <div class="ctrl-strip">
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:12px; font-weight:700;">
+                <label>إجمالي الكرات: <select id="motTotalBalls" class="input-ui" style="width:65px; display:inline-block;"><option value="6">6</option><option value="8" selected>8</option><option value="10">10</option></select></label>
+                <label>الأهداف المطلوبة: <select id="motTargetBalls" class="input-ui" style="width:65px; display:inline-block;"><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option></select></label>
+                <label>مدة الحركة: <select id="motDurationSec" class="input-ui" style="width:72px; display:inline-block;"><option value="6">6ث</option><option value="8" selected>8ث</option><option value="10">10ث</option></select></label>
+              </div>
+              <div style="display:flex; gap:7px;">
+                <button class="btn btn-green" id="btnStartMot" onclick="startMotTrial()"><i class="fa-solid fa-play"></i> ابدأ الجولة</button>
+                <button class="btn btn-dark" onclick="resetMotStats()"><i class="fa-solid fa-rotate-right"></i> تصفير</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2B: مختبر كبح الاندفاع والقرار تحت ضغط الجماهير (Stroop + Go/No-Go) -->
+          <div id="cogPane-pressure" style="display:none; flex-direction:column; gap:10px;">
+            <div class="kpi-grid">
+              <div class="kpi-box"><small>متوسط زمن القرار</small><b id="plAvgRt">-</b></div>
+              <div class="kpi-box"><small>كبح الاندفاع (تجنب الفخ)</small><b id="plInhib" style="color:#4ade80;">-</b></div>
+              <div class="kpi-box"><small>أخطاء التهور</small><b id="plImpulsive" style="color:#f87171;">0</b></div>
+              <div class="kpi-box"><small>الوقت المتبقي</small><b id="plTimer" style="color:var(--accent);">45ث</b></div>
+            </div>
+
+            <div class="pressure-stage" id="pressureStage">
+              <div style="font-size:12px; color:var(--cyan); font-weight:800;" id="plRuleBanner">
+                القاعدة: اضغط على <u>لون الحبر الحقيقي</u> وتجاهل الكلمة المكتوبة — وإذا ظهر 🟥 «توقف / طرد» لا تضغط شيئاً!
+              </div>
+              <div class="pressure-cue-word" id="plCueWord" style="color:#e2e8f0;">جاهز لاختبار الضغط؟</div>
+              <div class="pressure-sub" id="plFeedback">يدرّب اللاعب على سرعة القرار السليم وكبح التهور الانفعالي تحت تشويش الجماهير والصافرات.</div>
+              <div class="pressure-btns" id="plChoiceBtns">
+                <button class="p-choice-btn" style="border-color:#38bdf8; color:#38bdf8;" onclick="answerPressure('blue')">أزرق</button>
+                <button class="p-choice-btn" style="border-color:#10b981; color:#4ade80;" onclick="answerPressure('green')">أخضر</button>
+                <button class="p-choice-btn" style="border-color:#facc15; color:#fde047;" onclick="answerPressure('yellow')">أصفر</button>
+              </div>
+            </div>
+
+            <div class="ctrl-strip">
+              <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:12px; font-weight:700;">
+                <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="plCrowdNoise" checked> 🏟️ تشغيل ضجيج جماهير وصافرات تشويش</label>
+                <label>المدة: <select id="plDurationSel" class="input-ui" style="width:72px; display:inline-block;"><option value="30">30ث</option><option value="45" selected>45ث</option><option value="60">60ث</option></select></label>
+              </div>
+              <div style="display:flex; gap:7px;">
+                <button class="btn btn-green" id="btnStartPressure" onclick="togglePressureLab()"><i class="fa-solid fa-play"></i> بدء الاختبار</button>
+                <button class="btn btn-gold" onclick="printPressureLabPDF()"><i class="fa-solid fa-file-pdf"></i> طباعة النتيجة</button>
+              </div>
             </div>
           </div>
         </div>
@@ -383,20 +458,45 @@
       </div>
     </div>
 
-    <!-- التاب 3: فحص الجاهزية النفسية بالـ QR -->
+    <!-- التاب 3: فحص الجاهزية النفسية بالـ QR + تحكم كامل بالأسئلة -->
     <div id="qrTab" class="tab-content">
       <div class="qr-grid">
-        <div class="card">
-          <div class="card-title"><span><i class="fa-solid fa-qrcode" style="color:var(--cyan);"></i> غرفة الفحص السريع</span></div>
-          <p style="font-size:12.5px; color:var(--muted); line-height:1.7;">أنشئ كود QR قبل التمرين أو المباراة؛ اللاعبون يمسحونه بموبايلاتهم (بدون تسجيل دخول) وتظهر نتائجهم فوراً بنظام إشارات المرور.</p>
-          <button class="btn btn-cyan" style="width:100%;" onclick="createMentalQRRoom()"><i class="fa-solid fa-qrcode"></i> إنشاء غرفة و QR للفريق</button>
-          <div class="qr-card-center" id="mentalQrWrap" style="display:none;">
-            <div id="mentalQrBox"></div>
-            <div style="font-family:monospace; font-size:18px; font-weight:900; color:var(--accent);" id="mentalRoomCodeTxt">----</div>
-            <div style="display:flex; gap:7px; flex-wrap:wrap; justify-content:center;">
-              <button class="btn btn-sm btn-dark" onclick="copyMentalQRLink()"><i class="fa-solid fa-copy"></i> نسخ الرابط</button>
-              <button class="btn btn-sm btn-red" onclick="closeMentalQRRoom()"><i class="fa-solid fa-power-off"></i> إنهاء الغرفة</button>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="card">
+            <div class="card-title"><span><i class="fa-solid fa-qrcode" style="color:var(--cyan);"></i> غرفة الفحص السريع</span></div>
+            <div class="field"><label>عنوان الجلسة (يظهر للاعبين):</label><input type="text" id="qrSessionTitle" class="input-ui" value="فحص الجاهزية قبل المباراة" oninput="syncCheckinQuestionsToRoom(); scheduleAutoSave();"></div>
+            <button class="btn btn-cyan" style="width:100%;" onclick="createMentalQRRoom()"><i class="fa-solid fa-qrcode"></i> إنشاء غرفة و QR للفريق</button>
+            <div class="qr-card-center" id="mentalQrWrap" style="display:none;">
+              <div id="mentalQrBox"></div>
+              <div style="font-family:monospace; font-size:18px; font-weight:900; color:var(--accent);" id="mentalRoomCodeTxt">----</div>
+              <div style="display:flex; gap:7px; flex-wrap:wrap; justify-content:center;">
+                <button class="btn btn-sm btn-dark" onclick="copyMentalQRLink()"><i class="fa-solid fa-copy"></i> نسخ الرابط</button>
+                <button class="btn btn-sm btn-red" onclick="closeMentalQRRoom()"><i class="fa-solid fa-power-off"></i> إنهاء الغرفة</button>
+              </div>
             </div>
+          </div>
+
+          <!-- لوحة إدارة وتخصيص أسئلة الجاهزية -->
+          <div class="card">
+            <div class="card-title">
+              <span><i class="fa-solid fa-pen-to-square"></i> تخصيص أسئلة الجاهزية (<span id="checkinQCount">5</span>)</span>
+              <select id="checkinPresetSel" class="input-ui" style="width:155px; padding:4px 7px; font-size:11.5px;" onchange="applyCheckinPreset(this.value)">
+                <option value="">قوالب جاهزة...</option>
+                <option value="prematch">قبل المباراة (الافتراضي)</option>
+                <option value="training">مران يومي وإجهاد</option>
+                <option value="postloss">استشفاء بعد خسارة</option>
+              </select>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              <input type="text" id="newCheckinQText" class="input-ui" placeholder="اكتب سؤال جاهزية جديد (مثال: الرغبة في الالتحامات)...">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <label style="font-size:11.5px; color:#fde68a; display:flex; align-items:center; gap:5px; cursor:pointer;">
+                  <input type="checkbox" id="newCheckinQReverse"> سؤال عكسي (5 = توتر/إرهاق مرتفع)
+                </label>
+                <button class="btn btn-sm btn-green" onclick="addCheckinQuestion()"><i class="fa-solid fa-plus"></i> إضافة</button>
+              </div>
+            </div>
+            <div id="checkinQuestionsEditor" style="display:flex; flex-direction:column; gap:6px; max-height:250px; overflow-y:auto;"></div>
           </div>
         </div>
 
@@ -413,38 +513,76 @@
           </div>
           <div style="overflow-x:auto; background:#070b12; border-radius:9px; border:1px solid var(--border);">
             <table class="data-table">
-              <thead><tr><th>الحالة</th><th>اللاعب</th><th>النوم</th><th>الهدوء</th><th>الثقة</th><th>التركيز</th><th>الطاقة</th><th>ملاحظة خاصة</th></tr></thead>
-              <tbody id="qrRespBody"><tr><td colspan="8" style="text-align:center; color:var(--muted); padding:18px;">أنشئ غرفة QR وسيظهر تقييم اللاعبين هنا لحظياً.</td></tr></tbody>
+              <thead id="qrRespHead"></thead>
+              <tbody id="qrRespBody"><tr><td colspan="6" style="text-align:center; color:var(--muted); padding:18px;">أنشئ غرفة QR وسيظهر تقييم اللاعبين هنا لحظياً مع توصية تدخل سريعة.</td></tr></tbody>
             </table>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- التاب 4: القياسات والاختبارات النفسية -->
+    <!-- التاب 4: القياسات والاختبارات النفسية (تحكم كامل + مقارنة تطور) -->
     <div id="assessTab" class="tab-content">
       <div class="assess-grid">
         <div class="card">
           <div class="card-title">
             <span><i class="fa-solid fa-clipboard-check"></i> استمارة القياس النفسي الرياضي</span>
-            <select id="assessScaleSelect" class="input-ui" style="width:240px;" onchange="renderAssessmentForm()">
-              <option value="csai">مقياس قلق المنافسة والثقة (CSAI-2)</option>
-              <option value="mtq">مقياس الصلابة الذهنية (Mental Toughness)</option>
-              <option value="focus">مقياس التركيز والتحكم في الانفعال</option>
-            </select>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <select id="assessScaleSelect" class="input-ui" style="width:225px;" onchange="onAssessScaleChanged()"></select>
+              <button class="btn btn-sm btn-dark" onclick="toggleScaleBuilder()"><i class="fa-solid fa-sliders"></i> إدارة المقاييس والأسئلة</button>
+            </div>
           </div>
-          <div class="field"><label>اسم اللاعب الخاضع للقياس:</label><input type="text" id="assessPlayerName" class="input-ui" placeholder="مثال: أمنية محمود #2"></div>
+
+          <div class="builder-box" id="scaleBuilderBox" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <b style="color:var(--accent); font-size:12.5px;"><i class="fa-solid fa-wand-magic"></i> تحكم كامل في المقاييس النفسية</b>
+              <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                <select id="scaleMaxSelect" class="input-ui" style="width:130px; padding:4px 7px; font-size:11.5px;" onchange="changeCurrentScalePoints(this.value)">
+                  <option value="4">تدرج رباعي (1-4)</option>
+                  <option value="5">تدرج خماسي (1-5)</option>
+                </select>
+                <button class="btn btn-sm btn-cyan" onclick="createNewCustomScale()"><i class="fa-solid fa-plus"></i> مقياس جديد</button>
+                <button class="btn btn-sm btn-red" id="btnDelScale" onclick="deleteCurrentScale()"><i class="fa-solid fa-trash"></i> حذف المقياس</button>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 135px auto; gap:6px;">
+              <input type="text" id="newAssessQText" class="input-ui" placeholder="نص العبارة أو السؤال النفسي...">
+              <input type="text" id="newAssessQCat" class="input-ui" placeholder="البُعد (ثقة/قلق/تركيز)">
+              <button class="btn btn-sm btn-green" onclick="addAssessmentQuestion()">+ إضافة</button>
+            </div>
+            <label style="font-size:11.5px; color:#fde68a; display:flex; align-items:center; gap:5px; cursor:pointer;">
+              <input type="checkbox" id="newAssessQReverse"> عبارة سلبية / عكسية (الارتفاع فيها يعني قلق أو توتر يحتاج خفضاً)
+            </label>
+            <div id="assessQuestionsManager" style="display:flex; flex-direction:column; gap:5px; max-height:175px; overflow-y:auto;"></div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 165px; gap:8px;">
+            <div class="field"><label>اسم اللاعب الخاضع للقياس:</label><input type="text" id="assessPlayerName" class="input-ui" placeholder="مثال: أمنية محمود #2"></div>
+            <div class="field"><label>الموقف / المرحلة:</label>
+              <select id="assessStageSelect" class="input-ui">
+                <option value="قبل المباراة">قبل المباراة</option>
+                <option value="بعد المباراة">بعد المباراة</option>
+                <option value="فترة إعداد">فترة إعداد</option>
+                <option value="متابعة دورية">متابعة دورية</option>
+              </select>
+            </div>
+          </div>
+
           <div id="assessQuestionsBox" style="display:flex; flex-direction:column; gap:8px;"></div>
           <button class="btn btn-green" style="width:100%; padding:10px;" onclick="calculateAssessment()"><i class="fa-solid fa-calculator"></i> حساب النتيجة والتشخيص النفسي</button>
         </div>
 
         <div class="card">
           <div class="card-title">
-            <span><i class="fa-solid fa-chart-bar"></i> نتيجة القياس والتوصية</span>
-            <button class="btn btn-sm btn-gold" onclick="printAssessmentPDF()"><i class="fa-solid fa-file-pdf"></i> طباعة PDF</button>
+            <span><i class="fa-solid fa-chart-bar"></i> التشخيص ومقارنة التطور وخطة التدخل</span>
+            <div style="display:flex; gap:5px;">
+              <button class="btn btn-sm btn-cyan" onclick="pushAssessToProfile()" title="إضافة النتيجة لجلسات البروفايل"><i class="fa-solid fa-share-from-square"></i> ترحيل للبروفايل</button>
+              <button class="btn btn-sm btn-gold" onclick="printAssessmentPDF()"><i class="fa-solid fa-file-pdf"></i> طباعة PDF</button>
+            </div>
           </div>
-          <div id="assessResultBox" style="display:flex; flex-direction:column; gap:10px; color:var(--muted); font-size:13px;">اختر المقياس وأجب على العبارات ثم اضغط "حساب النتيجة" لعرض التحليل والتوصيات التخصصية.</div>
-          <div class="card-title" style="margin-top:8px;"><span>سجل القياسات المحفوظة</span></div>
+          <div id="assessResultBox" style="display:flex; flex-direction:column; gap:10px; color:var(--muted); font-size:13px;">اختر المقياس وأجب على العبارات ثم اضغط "حساب النتيجة" لعرض المؤشر العام ومقارنة التطور والتوصيات التخصصية.</div>
+          <div class="card-title" style="margin-top:8px;"><span>سجل القياسات المحفوظة (<span id="assessHistCount">0</span>)</span></div>
           <div id="assessHistoryBox" style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto; font-size:12px;"></div>
         </div>
       </div>
@@ -537,14 +675,18 @@
     const db = firebase.firestore();
 
     let audioCtx = null;
-    function playTone(freq = 660, dur = 120) {
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+    function playTone(freq = 660, dur = 120, vol = 0.18) {
       try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.frequency.value = freq; g.gain.setValueAtTime(0.18, audioCtx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur / 1000);
-        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur / 1000);
+        const ctx = ensureAudio();
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = freq; g.gain.setValueAtTime(vol, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur / 1000);
+        o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + dur / 1000);
       } catch (e) {}
     }
 
@@ -559,35 +701,86 @@
       document.getElementById(id + 'Tab').classList.add('active');
       if (id === 'profile') drawMpRadar();
       if (id === 'prep') renderFocusCard();
+      if (id === 'video') drawMomentumChart();
     }
 
-    // وضع اللاعب عبر QR (?mRoom=)
-    const CHECKIN_METRICS = [
-      { key:'sleep', label:'جودة النوم ليلة أمس (1 سيء - 5 ممتاز)' },
-      { key:'calm', label:'الهدوء وقلة التوتر حالياً (1 متوتر جداً - 5 هادئ جداً)' },
-      { key:'confidence', label:'مستوى الثقة بالنفس (1 منخفض - 5 مرتفع جداً)' },
-      { key:'focus', label:'التركيز وصفاء الذهن (1 مشتت - 5 مركز بالكامل)' },
-      { key:'energy', label:'الطاقة والحالة المزاجية (1 مرهق - 5 متحمس)' }
-    ];
-    let pcScores = { sleep:4, calm:4, confidence:4, focus:4, energy:4 };
+    // =========================================================================
+    // قوالب وأسئلة الجاهزية القابلة للتخصيص + وضع اللاعب عبر QR (?mRoom=)
+    // =========================================================================
+    const CHECKIN_PRESETS = {
+      prematch: [
+        { key:'sleep', label:'جودة النوم ليلة أمس (1 سيء - 5 ممتاز)', reverse:false },
+        { key:'calm', label:'الهدوء وقلة التوتر حالياً (1 متوتر جداً - 5 هادئ جداً)', reverse:false },
+        { key:'confidence', label:'مستوى الثقة بالنفس (1 منخفض - 5 مرتفع جداً)', reverse:false },
+        { key:'focus', label:'التركيز وصفاء الذهن (1 مشتت - 5 مركز بالكامل)', reverse:false },
+        { key:'energy', label:'الطاقة والحالة المزاجية (1 مرهق - 5 متحمس)', reverse:false }
+      ],
+      training: [
+        { key:'sleep', label:'جودة النوم والراحة (1 سيء - 5 ممتاز)', reverse:false },
+        { key:'fatigue', label:'مستوى الإجهاد الذهني حالياً (1 مرتاح - 5 مرهق جداً)', reverse:true },
+        { key:'motivation', label:'الحماس والرغبة في التدريب (1 ضعيف - 5 عالٍ جداً)', reverse:false },
+        { key:'focus', label:'القدرة على التركيز والتنفيذ (1 مشتت - 5 عالٍ)', reverse:false }
+      ],
+      postloss: [
+        { key:'recovery', label:'القدرة على تجاوز نتيجة المباراة السابقة (1 صعب - 5 متجاوز تماماً)', reverse:false },
+        { key:'pressure', label:'الإحساس بالضغط أو اللوم الذاتي (1 هادئ - 5 ضغط شديد)', reverse:true },
+        { key:'confidence', label:'ثقتك في الفريق وفي قدراتك القادمة (1 منخفضة - 5 عالية)', reverse:false },
+        { key:'team_spirit', label:'الروح الجماعية والدعم داخل غرفة الملابس (1 ضعيفة - 5 ممتازة)', reverse:false }
+      ]
+    };
+
+    let checkinMetrics = CHECKIN_PRESETS.prematch.map(x => ({ ...x }));
+    let pcScores = {};
+
+    function buildPlayerCheckinQuestions(metricsList) {
+      pcScores = {};
+      metricsList.forEach(m => { pcScores[m.key] = m.reverse ? 2 : 4; });
+      document.getElementById('pcQuestionsArea').innerHTML = metricsList.map(m => {
+        const defV = m.reverse ? 2 : 4;
+        return `<div class="field">
+          <label>${esc(m.label)} ${m.reverse ? '<small style="color:#fde68a;">(عكسي)</small>' : ''}</label>
+          <div class="rate-row" id="rr_${esc(m.key)}">${[1,2,3,4,5].map(v => `<button type="button" class="rate-btn ${v===defV?'active':''}" onclick="setPcScore('${esc(m.key)}',${v},this)">${v}</button>`).join('')}</div>
+        </div>`;
+      }).join('');
+    }
 
     if (JOIN_M_ROOM) {
       document.getElementById('appUI').style.display = 'none';
       document.getElementById('playerCheckinUI').style.display = 'block';
-      document.getElementById('pcQuestionsArea').innerHTML = CHECKIN_METRICS.map(m => `
-        <div class="field"><label>${m.label}</label><div class="rate-row" id="rr_${m.key}">${[1,2,3,4,5].map(v => `<button type="button" class="rate-btn ${v===4?'active':''}" onclick="setPcScore('${m.key}',${v},this)">${v}</button>`).join('')}</div></div>`).join('');
+      buildPlayerCheckinQuestions(checkinMetrics);
+      db.collection('reaction_rooms').doc(JOIN_M_ROOM).get().then(doc => {
+        if (!doc.exists) return;
+        const d = doc.data();
+        if (d.title) document.getElementById('pcRoomTitle').textContent = d.title;
+        if (Array.isArray(d.questions) && d.questions.length) {
+          checkinMetrics = d.questions;
+          buildPlayerCheckinQuestions(checkinMetrics);
+        }
+      }).catch(() => {});
     }
-    function setPcScore(k, v, btn) { pcScores[k] = v; document.querySelectorAll(`#rr_${k} .rate-btn`).forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+
+    function setPcScore(k, v, btn) {
+      pcScores[k] = v;
+      document.querySelectorAll(`#rr_${k} .rate-btn`).forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
     async function submitPlayerCheckin() {
-      const name = document.getElementById('pcName').value.trim(); if (!name) return alert('اكتب اسمك أو رقمك أولاً.');
+      const name = document.getElementById('pcName').value.trim();
+      if (!name) return alert('اكتب اسمك أو رقمك أولاً.');
       const pid = 'p_' + Date.now() + '_' + Math.floor(Math.random()*999);
       try {
-        await db.collection('reaction_rooms').doc(JOIN_M_ROOM).set({ responses: { [pid]: { name, ...pcScores, note: document.getElementById('pcNote').value.trim(), ts: Date.now() } } }, { merge: true });
-        document.getElementById('playerCheckinForm').style.display = 'none'; document.getElementById('playerCheckinDone').style.display = 'flex';
+        await db.collection('reaction_rooms').doc(JOIN_M_ROOM).set({
+          responses: { [pid]: { name, ...pcScores, note: document.getElementById('pcNote').value.trim(), ts: Date.now() } }
+        }, { merge: true });
+        document.getElementById('playerCheckinForm').style.display = 'none';
+        document.getElementById('playerCheckinDone').style.display = 'flex';
       } catch (err) { alert('تعذر الإرسال: ' + err.message); }
     }
 
-    // التاب 1: التحليل النفسي للفيديو وتقطيع الحالات (MP4 H.264)
+    // =========================================================================
+    // التاب 1: التحليل النفسي للفيديو + منحنى الزخم النفسي (Mental Momentum)
+    // =========================================================================
     const pVideo = document.getElementById('psychVideo');
     let psychLogs = [];
     let psychAutoBusy = false, psychManRec = null, psychManChunks = [], psychManTag = null, psychManBtn = null, psychManSent = 'neg', psychManStart = 0;
@@ -709,13 +902,113 @@
       psychManRec.stop();
     }
 
+    function drawMomentumChart(targetCanvas = null, light = false) {
+      const c = targetCanvas || document.getElementById('momentumCanvas');
+      if (!c) return;
+      const ctx = c.getContext('2d'), W = c.width, H = c.height;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = light ? '#f8fafc' : '#020617';
+      ctx.fillRect(0, 0, W, H);
+
+      const midY = H / 2;
+      ctx.strokeStyle = light ? '#cbd5e1' : '#1e293b';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(30, midY); ctx.lineTo(W - 20, midY); ctx.stroke();
+      ctx.setLineDash([]);
+
+      const sorted = [...psychLogs].sort((a, b) => (a.timeSec || 0) - (b.timeSec || 0));
+      const tiltBox = document.getElementById('tiltAlertBox');
+      if (!sorted.length) {
+        ctx.fillStyle = light ? '#64748b' : '#64748b';
+        ctx.font = '700 13px Cairo, Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('سجّل الحالات النفسية أثناء المباراة ليُرسَم منحنى الزخم ونقاط الانكسار تلقائياً', W / 2, midY - 6);
+        if (!targetCanvas && tiltBox) tiltBox.style.display = 'none';
+        return;
+      }
+
+      let score = 0;
+      const pts = [{ x: 35, yVal: 0, lbl: '00:00', sent: 'neu' }];
+      let maxAbs = 2;
+      sorted.forEach((ev, idx) => {
+        score += (ev.sentiment === 'pos' ? 1 : -1);
+        maxAbs = Math.max(maxAbs, Math.abs(score));
+        const x = 35 + ((idx + 1) / sorted.length) * (W - 65);
+        pts.push({ x, yVal: score, lbl: ev.time, sent: ev.sentiment, ev });
+      });
+
+      const toY = v => midY - (v / maxAbs) * (H * 0.36);
+
+      // كشف مناطق الانكسار الذهني (Tilt Zones): حالتين سلبيتين متتاليتين
+      const tiltEvents = [];
+      for (let i = 1; i < sorted.length; i++) {
+        if (sorted[i].sentiment === 'neg' && sorted[i - 1].sentiment === 'neg') {
+          tiltEvents.push(`${sorted[i - 1].time} ← ${sorted[i].time} (${sorted[i].player})`);
+          const x1 = pts[i].x, x2 = pts[i + 1].x;
+          ctx.fillStyle = 'rgba(239,68,68,0.16)';
+          ctx.fillRect(x1 - 8, 12, (x2 - x1) + 16, H - 24);
+        }
+      }
+
+      // تظليل المنطقة تحت المنحنى
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, midY);
+      pts.forEach(p => ctx.lineTo(p.x, toY(p.yVal)));
+      ctx.lineTo(pts[pts.length - 1].x, midY);
+      ctx.closePath();
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, 'rgba(16,185,129,0.28)');
+      grad.addColorStop(0.5, 'rgba(56,189,248,0.06)');
+      grad.addColorStop(1, 'rgba(239,68,68,0.28)');
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // خط المنحنى
+      ctx.beginPath();
+      pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, toY(p.yVal)) : ctx.lineTo(p.x, toY(p.yVal)));
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // النقاط والتوقيتات
+      ctx.font = '700 10.5px Cairo, Arial';
+      ctx.textAlign = 'center';
+      pts.slice(1).forEach(p => {
+        const py = toY(p.yVal);
+        ctx.beginPath();
+        ctx.arc(p.x, py, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = p.sent === 'pos' ? '#10b981' : '#ef4444';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = light ? '#0f172a' : '#fff';
+        ctx.stroke();
+        ctx.fillStyle = light ? '#334155' : '#cbd5e1';
+        ctx.fillText(p.lbl, p.x, H - 6);
+      });
+
+      if (!targetCanvas && tiltBox) {
+        if (tiltEvents.length) {
+          tiltBox.style.display = 'block';
+          tiltBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> تم رصد <b>${tiltEvents.length}</b> لحظة انكسار/تراكم سلبي (Tilt Zone): ${esc(tiltEvents.slice(0, 2).join(' ، '))}`;
+        } else {
+          tiltBox.style.display = 'none';
+        }
+      }
+    }
+
     function renderPsychLogs() {
       const tb = document.getElementById('psychLogBody');
       const negCount = psychLogs.filter(x => x.sentiment === 'neg').length, posCount = psychLogs.filter(x => x.sentiment === 'pos').length;
-      document.getElementById('vpTotal').textContent = psychLogs.length; document.getElementById('vpNeg').textContent = negCount; document.getElementById('vpPos').textContent = posCount;
+      document.getElementById('vpTotal').textContent = psychLogs.length;
+      document.getElementById('vpNeg').textContent = negCount;
+      document.getElementById('vpPos').textContent = posCount;
+      document.getElementById('vpResilience').textContent = psychLogs.length ? Math.round((posCount / psychLogs.length) * 100) + '%' : '-';
       const freq = {}; psychLogs.forEach(x => freq[x.tag] = (freq[x.tag]||0)+1);
       const top = Object.entries(freq).sort((a,b)=>b[1]-a[1])[0];
       document.getElementById('vpTop').textContent = top ? `${top[0]} (${top[1]})` : '-';
+
+      drawMomentumChart();
 
       if (!psychLogs.length) { tb.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--muted); padding:16px;">لم يتم رصد حالات نفسية بعد.</td></tr>'; return; }
       tb.innerHTML = psychLogs.slice().reverse().map((item, idx) => {
@@ -752,11 +1045,29 @@
       if (window.ZiadaPlan && !ZiadaPlan.checkExport('pdf', 'تقرير التحليل النفسي للمباراة PDF')) return;
       if (!psychLogs.length) return alert('لا توجد حالات مرصودة لطباعتها.');
       const title = document.getElementById('vpMatchTitle').value.trim() || 'مباراة كرة قدم';
+      const mc = document.createElement('canvas'); mc.width = 840; mc.height = 155; drawMomentumChart(mc, true);
       const rows = psychLogs.map(x => `<tr><td>${esc(x.time)}</td><td><b>${esc(x.player)}</b></td><td>${esc(x.tag)}</td><td>${esc(x.note)}</td></tr>`).join('');
-      printHtmlReport(`تقرير التحليل النفسي للمباراة — ${title}`, `<p><b>إجمالي الحالات:</b> ${psychLogs.length} | <b>سلبي:</b> ${document.getElementById('vpNeg').textContent} | <b>إيجابي:</b> ${document.getElementById('vpPos').textContent}</p><table class="print-table"><thead><tr><th>التوقيت</th><th>اللاعب</th><th>الحالة النفسية</th><th>الملاحظة</th></tr></thead><tbody>${rows}</tbody></table>`);
+      printHtmlReport(`تقرير التحليل النفسي للمباراة — ${title}`, `
+        <p><b>إجمالي الحالات:</b> ${psychLogs.length} | <b>سلبي:</b> ${document.getElementById('vpNeg').textContent} | <b>إيجابي:</b> ${document.getElementById('vpPos').textContent} | <b>مؤشر الاتزان:</b> ${document.getElementById('vpResilience').textContent}</p>
+        <img src="${mc.toDataURL()}" style="width:100%; border:1px solid #334155; margin:8px 0;">
+        <table class="print-table"><thead><tr><th>التوقيت</th><th>اللاعب</th><th>الحالة النفسية</th><th>الملاحظة</th></tr></thead><tbody>${rows}</tbody></table>`);
     }
 
-    // التاب 2: Neuro-Track 3D MOT + التنفس + البرامج
+    // =========================================================================
+    // التاب 2: التتبع البصري 3D + مختبر كبح الاندفاع تحت الضغط + التنفس + البرامج
+    // =========================================================================
+    function switchCogSubMode(mode) {
+      document.getElementById('subPill-mot').classList.toggle('active', mode === 'mot');
+      document.getElementById('subPill-pressure').classList.toggle('active', mode === 'pressure');
+      document.getElementById('cogPane-mot').style.display = mode === 'mot' ? 'flex' : 'none';
+      document.getElementById('cogPane-pressure').style.display = mode === 'pressure' ? 'flex' : 'none';
+      document.getElementById('cogSubHint').textContent = mode === 'mot'
+        ? 'تدريب الوعي المحيطي وسرعة المعالجة'
+        : 'اختبار القرار وكبح التهور تحت تشويش الجماهير';
+      if (mode !== 'pressure' && plRunning) stopPressureLab();
+    }
+
+    // 2A: التتبع البصري 3D
     const motCanvas = document.getElementById('motCanvas'), motCtx = motCanvas.getContext('2d');
     let motPhase = 'idle', motBalls = [], motRaf = null, motSpeed = 1.0, motBest = 1.0, motTrials = 0, motCorrectTrials = 0, motLastFrame = 0;
 
@@ -788,7 +1099,7 @@
     }
 
     function startMotTrial() {
-      if (window.ZiadaPlan && !ZiadaPlan.checkFeature('freeBlockNeuroTrack', 'تدريب التتبع البصري Neuro-Track 3D')) return;
+      if (window.ZiadaPlan && !ZiadaPlan.checkFeature('freeBlockNeuroTrack', 'تدريب التتبع البصري متعدد الأهداف')) return;
       cancelAnimationFrame(motRaf);
       const total = parseInt(document.getElementById('motTotalBalls').value)||8, targets = Math.min(total - 1, parseInt(document.getElementById('motTargetBalls').value)||3), moveSec = parseInt(document.getElementById('motDurationSec').value)||8;
       motBalls = [];
@@ -844,6 +1155,183 @@
     function resetMotStats() { cancelAnimationFrame(motRaf); motPhase = 'idle'; motSpeed = 1.0; motBest = 1.0; motTrials = 0; motCorrectTrials = 0; motBalls = []; document.getElementById('motSpeedScore').textContent = '1.00x'; document.getElementById('motBestSpeed').textContent = '1.00x'; document.getElementById('motTrials').textContent = '0'; document.getElementById('motAccuracy').textContent = '-'; document.getElementById('motStatusMsg').textContent = 'اضغط "ابدأ الجولة" للبدء'; drawMotRoom(); }
     drawMotRoom();
 
+    // 2B: مختبر كبح الاندفاع والقرار تحت ضغط الجماهير (Stroop + Go/No-Go)
+    const PL_COLORS = [
+      { id:'blue', name:'أزرق', hex:'#38bdf8' },
+      { id:'green', name:'أخضر', hex:'#4ade80' },
+      { id:'yellow', name:'أصفر', hex:'#facc15' }
+    ];
+    let plRunning = false, plClockInt = null, plStimTimer = null, plDistractTimer = null, plNoiseNode = null;
+    let plLeftSec = 45, plCurrentStim = null, plStimShownAt = 0;
+    let plStats = { rts: [], goCorrect: 0, goTotal: 0, noGoTotal: 0, noGoSuccess: 0, impulsiveErr: 0 };
+
+    function startCrowdNoise() {
+      stopCrowdNoise();
+      if (!document.getElementById('plCrowdNoise').checked) return;
+      try {
+        const ctx = ensureAudio();
+        const bufSize = ctx.sampleRate * 2, buf = ctx.createBuffer(1, bufSize, ctx.sampleRate), data = buf.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < bufSize; i++) {
+          const white = Math.random() * 2 - 1;
+          data[i] = (lastOut + (0.04 * white)) / 1.04;
+          lastOut = data[i];
+          data[i] *= 1.8;
+        }
+        const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+        const filter = ctx.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.value = 650; filter.Q.value = 0.7;
+        const gain = ctx.createGain(); gain.gain.value = 0.16;
+        src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+        src.start();
+        plNoiseNode = { src, gain };
+        plDistractTimer = setInterval(() => {
+          if (!plRunning) return;
+          if (Math.random() < 0.45) playTone(2650 + Math.random() * 350, 140, 0.14); // صافرة تشويش مفاجئة
+        }, 3200);
+      } catch (e) {}
+    }
+
+    function stopCrowdNoise() {
+      clearInterval(plDistractTimer); plDistractTimer = null;
+      if (plNoiseNode) { try { plNoiseNode.src.stop(); } catch (e) {} plNoiseNode = null; }
+    }
+
+    function flashPressureStage(ok) {
+      const st = document.getElementById('pressureStage');
+      st.classList.remove('pressure-flash-ok', 'pressure-flash-err');
+      void st.offsetWidth;
+      st.classList.add(ok ? 'pressure-flash-ok' : 'pressure-flash-err');
+      setTimeout(() => st.classList.remove('pressure-flash-ok', 'pressure-flash-err'), 260);
+    }
+
+    function updatePressureKPIs() {
+      const avgRt = plStats.rts.length ? Math.round(plStats.rts.reduce((a,b)=>a+b,0) / plStats.rts.length) + ' ms' : '-';
+      const inhibPct = plStats.noGoTotal ? Math.round((plStats.noGoSuccess / plStats.noGoTotal) * 100) + '%' : '-';
+      document.getElementById('plAvgRt').textContent = avgRt;
+      document.getElementById('plInhib').textContent = inhibPct;
+      document.getElementById('plImpulsive').textContent = plStats.impulsiveErr;
+    }
+
+    function nextPressureStimulus() {
+      if (!plRunning) return;
+      clearTimeout(plStimTimer);
+      const isNoGo = Math.random() < 0.28;
+      const cueEl = document.getElementById('plCueWord');
+      if (isNoGo) {
+        plStats.noGoTotal++;
+        plCurrentStim = { type: 'nogo', answered: false };
+        cueEl.textContent = '🟥 توقف / طرد!';
+        cueEl.style.color = '#ef4444';
+        plStimShownAt = performance.now();
+        plStimTimer = setTimeout(() => {
+          if (plRunning && plCurrentStim && plCurrentStim.type === 'nogo' && !plCurrentStim.answered) {
+            plStats.noGoSuccess++;
+            flashPressureStage(true);
+            document.getElementById('plFeedback').textContent = '✅ ممتاز! تحكمت في اندفاعك ولم تضغط في الفخ.';
+            updatePressureKPIs();
+          }
+          nextPressureStimulus();
+        }, 1250);
+      } else {
+        plStats.goTotal++;
+        const wordCol = PL_COLORS[Math.floor(Math.random() * PL_COLORS.length)];
+        const inkCol = PL_COLORS[Math.floor(Math.random() * PL_COLORS.length)];
+        plCurrentStim = { type: 'go', expected: inkCol.id, answered: false };
+        cueEl.textContent = wordCol.name;
+        cueEl.style.color = inkCol.hex;
+        plStimShownAt = performance.now();
+        plStimTimer = setTimeout(() => {
+          if (plRunning && plCurrentStim && !plCurrentStim.answered) {
+            document.getElementById('plFeedback').textContent = '⏱️ بطء في القرار — أسرع قليلاً!';
+            flashPressureStage(false);
+          }
+          nextPressureStimulus();
+        }, 2100);
+      }
+    }
+
+    function answerPressure(choiceId) {
+      if (!plRunning || !plCurrentStim || plCurrentStim.answered) return;
+      plCurrentStim.answered = true;
+      clearTimeout(plStimTimer);
+      const rt = Math.round(performance.now() - plStimShownAt);
+
+      if (plCurrentStim.type === 'nogo') {
+        plStats.impulsiveErr++;
+        playTone(220, 220, 0.22);
+        flashPressureStage(false);
+        document.getElementById('plFeedback').textContent = '❌ خطأ اندفاع! استجبت لإشارة التوقف — خذ نفساً وركز.';
+      } else if (choiceId === plCurrentStim.expected) {
+        plStats.goCorrect++;
+        plStats.rts.push(rt);
+        playTone(880, 75, 0.14);
+        flashPressureStage(true);
+        document.getElementById('plFeedback').textContent = `✅ قرار سليم في ${rt} ms`;
+      } else {
+        plStats.impulsiveErr++;
+        playTone(300, 160, 0.18);
+        flashPressureStage(false);
+        document.getElementById('plFeedback').textContent = '❌ خطأ تشتت — ركز على لون الحبر وليس الكلمة!';
+      }
+      updatePressureKPIs();
+      setTimeout(nextPressureStimulus, 240);
+    }
+
+    function togglePressureLab() {
+      if (plRunning) { stopPressureLab(); return; }
+      if (window.ZiadaPlan && !ZiadaPlan.checkFeature('freeBlockNeuroTrack', 'مختبر كبح الاندفاع تحت الضغط')) return;
+      plRunning = true;
+      plLeftSec = parseInt(document.getElementById('plDurationSel').value, 10) || 45;
+      plStats = { rts: [], goCorrect: 0, goTotal: 0, noGoTotal: 0, noGoSuccess: 0, impulsiveErr: 0 };
+      updatePressureKPIs();
+      document.getElementById('plTimer').textContent = plLeftSec + 'ث';
+      document.getElementById('btnStartPressure').innerHTML = '<i class="fa-solid fa-stop"></i> إيقاف';
+      document.getElementById('btnStartPressure').className = 'btn btn-red';
+      startCrowdNoise();
+      nextPressureStimulus();
+      plClockInt = setInterval(() => {
+        plLeftSec--;
+        document.getElementById('plTimer').textContent = plLeftSec + 'ث';
+        if (plLeftSec <= 0) stopPressureLab(true);
+      }, 1000);
+    }
+
+    function stopPressureLab(finished = false) {
+      plRunning = false;
+      clearInterval(plClockInt); clearTimeout(plStimTimer);
+      stopCrowdNoise();
+      document.getElementById('btnStartPressure').innerHTML = '<i class="fa-solid fa-play"></i> بدء الاختبار';
+      document.getElementById('btnStartPressure').className = 'btn btn-green';
+      if (finished) {
+        const avgRt = plStats.rts.length ? Math.round(plStats.rts.reduce((a,b)=>a+b,0) / plStats.rts.length) : 0;
+        const inhib = plStats.noGoTotal ? Math.round((plStats.noGoSuccess / plStats.noGoTotal) * 100) : 100;
+        const acc = plStats.goTotal ? Math.round((plStats.goCorrect / plStats.goTotal) * 100) : 0;
+        document.getElementById('plCueWord').style.color = '#4ade80';
+        document.getElementById('plCueWord').textContent = 'انتهى الاختبار ✓';
+        document.getElementById('plFeedback').textContent = `دقة القرار: ${acc}% | كبح الاندفاع: ${inhib}% | متوسط السرعة: ${avgRt || '-'} ms`;
+        playTone(1040, 220);
+      }
+    }
+
+    function printPressureLabPDF() {
+      if (window.ZiadaPlan && !ZiadaPlan.checkExport('pdf', 'تقرير مختبر كبح الاندفاع PDF')) return;
+      if (!plStats.goTotal && !plStats.noGoTotal) return alert('قم بإجراء جولة في مختبر الضغط أولاً.');
+      const avgRt = plStats.rts.length ? Math.round(plStats.rts.reduce((a,b)=>a+b,0) / plStats.rts.length) + ' ms' : '-';
+      const inhib = plStats.noGoTotal ? Math.round((plStats.noGoSuccess / plStats.noGoTotal) * 100) + '%' : '-';
+      const acc = plStats.goTotal ? Math.round((plStats.goCorrect / plStats.goTotal) * 100) + '%' : '-';
+      printHtmlReport('تقرير مختبر كبح الاندفاع والقرار تحت الضغط', `
+        <table class="print-table">
+          <thead><tr><th>المؤشر الذهني</th><th>النتيجة</th><th>التفسير الميداني</th></tr></thead>
+          <tbody>
+            <tr><td>متوسط سرعة القرار</td><td><b>${avgRt}</b></td><td>سرعة معالجة المعلومة واختيار القرار الصحيح تحت التشويش</td></tr>
+            <tr><td>دقة القرار الانتقائي</td><td><b>${acc}</b></td><td>القدرة على عزل المشتتات أثناء اللعب</td></tr>
+            <tr><td>مؤشر كبح الاندفاع (Go/No-Go)</td><td><b>${inhib}</b></td><td>القدرة على إيقاف رد الفعل المتهور وتجنب الأخطاء والبطاقات</td></tr>
+            <tr><td>إجمالي أخطاء التهور</td><td><b>${plStats.impulsiveErr}</b></td><td>عدد الاستجابات الخاطئة أو المتسرعة خلال الاختبار</td></tr>
+          </tbody>
+        </table>`);
+    }
+
+    // غرفة التنفس وبرامج التدريب العقلي
     let breathRunning = false, breathTimer = null;
     const BREATH_PROTOS = {
       box: [{t:'شهيق عميق',s:4,sc:1.38,c:'#38bdf8'},{t:'احبس النفس',s:4,sc:1.38,c:'#facc15'},{t:'زفير هادئ',s:4,sc:0.88,c:'#10b981'},{t:'ثبات',s:4,sc:0.88,c:'#a855f7'}],
@@ -861,10 +1349,10 @@
     }
 
     const MENTAL_PROGRAMS = {
-      anger: `<b>الهدف:</b> خفض الانفعال السريع والاستجابة لاستفزاز الخصوم والحكام.<br><b>• الأسبوع 1:</b> رصد محفزات العصبية عبر فيديو المباراة + تدريب التنفس (4-7-8) يومياً 5 دقائق.<br><b>• الأسبوع 2:</b> تطبيق قاعدة <b>"إشارة الإيقاف 3 ثوانٍ"</b> (لمس الشراب أو مسح الوجه = فصل انفعالي فوري).<br><b>• الأسبوع 3:</b> محاكاة قرارات تحكيمية ظالمة في التقسيمة وتقييم الهدوء بدرجة من 10.<br><b>• الأسبوع 4:</b> تثبيت جملة العودة للتركيز: <i>"الحكم لا يغير قراره.. الكرة القادمة ملكي"</i>.`,
+      anger: `<b>الهدف:</b> خفض الانفعال السريع والاستجابة لاستفزاز الخصوم والحكام.<br><b>• الأسبوع 1:</b> رصد محفزات العصبية عبر فيديو المباراة + تدريب التنفس (4-7-8) يومياً 5 دقائق.<br><b>• الأسبوع 2:</b> تطبيق قاعدة <b>"إشارة الإيقاف 3 ثوانٍ"</b> + جولتين في <b>مختبر كبح الاندفاع تحت الضغط</b>.<br><b>• الأسبوع 3:</b> محاكاة قرارات تحكيمية ظالمة في التقسيمة وتقييم الهدوء بدرجة من 10.<br><b>• الأسبوع 4:</b> تثبيت جملة العودة للتركيز: <i>"الحكم لا يغير قراره.. الكرة القادمة ملكي"</i>.`,
       confidence: `<b>الهدف:</b> استعادة الثقة وتقليل زمن الارتداد بعد الخطأ.<br><b>• الأسبوع 1:</b> تجميع فيديو 3 دقائق لأفضل لمسات وقرارات اللاعب ومشاهدته يومياً.<br><b>• الأسبوع 2:</b> استبدال الحديث الذاتي السلبي بجمل إجرائية محددة (Process Self-Talk).<br><b>• الأسبوع 3:</b> قاعدة <b>"الذاكرة الذهبية 5 ثوانٍ"</b>: بعد أي خطأ، خطوتين للأمام وتوجيه زميل بصوت عالٍ.`,
       imagery: `<b>بروتوكول التصور الذهني قبل المباراة (10 دقائق):</b><br>1. دقيقتان تنفس مربع (4-4-4-4) مع إغماض العينين.<br>2. 3 دقائق تصور أول 3 لمسات ناجحة وهادئة في المباراة.<br>3. 3 دقائق تصور موقف صعب (ضغط خصم / فرصة ضائعة) والتعامل معه بثبات كامل.<br>4. دقيقتان استحضار إحساس الفوز والثقة ولغة الجسد القوية عند الدخول للملعب.`,
-      focus: `<b>الهدف:</b> منع الشرود في آخر 15 دقيقة من المباراة.<br><b>• يومياً:</b> 3 جولات على أداة <b>Neuro-Track 3D</b> بسرعة تكيّفية.<br><b>• في المران:</b> المسح البصري (Scanning) مرتين قبل استلام الكرة مع نداء لون القمع.<br><b>• في المباراة:</b> تقسيم الشوط إلى 3 بلوكات (كل 15 دقيقة = بداية مباراة جديدة 0-0).`
+      focus: `<b>الهدف:</b> منع الشرود في آخر 15 دقيقة من المباراة.<br><b>• يومياً:</b> 3 جولات على أداة <b>التتبع البصري متعدد الأهداف (3D)</b> بسرعة تكيّفية.<br><b>• في المران:</b> المسح البصري (Scanning) مرتين قبل استلام الكرة مع نداء لون القمع.<br><b>• في المباراة:</b> تقسيم الشوط إلى 3 بلوكات (كل 15 دقيقة = بداية مباراة جديدة 0-0).`
     };
     function renderMentalProgram() { document.getElementById('mentalProgramContent').innerHTML = MENTAL_PROGRAMS[document.getElementById('mentalProgramSelect').value] || ''; }
     renderMentalProgram();
@@ -874,13 +1362,78 @@
       printHtmlReport(sel.options[sel.selectedIndex].text, `<div style="font-size:14.5px; line-height:2; padding:12px; border:1px solid #334155;">${MENTAL_PROGRAMS[sel.value]}</div>`);
     }
 
-    // التاب 3: فحص الجاهزية بالـ QR
+    // =========================================================================
+    // التاب 3: فحص الجاهزية بالـ QR + إدارة الأسئلة + توصيات التدخل الفوري
+    // =========================================================================
     let mRoomId = null, mRoomUnsub = null, qrResponsesList = [];
+
+    function renderCheckinQuestionsManager() {
+      document.getElementById('checkinQCount').textContent = checkinMetrics.length;
+      document.getElementById('checkinQuestionsEditor').innerHTML = checkinMetrics.map((m, idx) => `
+        <div class="q-manage-row">
+          <span style="flex:1; font-weight:700;">${idx+1}. ${esc(m.label)} ${m.reverse ? '<span class="badge b-warn">عكسي</span>' : ''}</span>
+          <button class="btn btn-sm btn-dark" title="تعديل" onclick="editCheckinQuestion(${idx})"><i class="fa-solid fa-pen"></i></button>
+          <button class="btn btn-sm btn-red" title="حذف" onclick="deleteCheckinQuestion(${idx})"><i class="fa-solid fa-trash"></i></button>
+        </div>`).join('');
+      renderQRResponses();
+    }
+
+    function applyCheckinPreset(val) {
+      if (!val || !CHECKIN_PRESETS[val]) return;
+      checkinMetrics = CHECKIN_PRESETS[val].map(x => ({ ...x }));
+      document.getElementById('checkinPresetSel').value = '';
+      renderCheckinQuestionsManager();
+      syncCheckinQuestionsToRoom();
+      scheduleAutoSave();
+      showToast('تم تحميل قالب أسئلة الجاهزية ✓');
+    }
+
+    function addCheckinQuestion() {
+      const inp = document.getElementById('newCheckinQText'), rev = document.getElementById('newCheckinQReverse').checked;
+      const txt = inp.value.trim(); if (!txt) return alert('اكتب نص سؤال الجاهزية أولاً.');
+      checkinMetrics.push({ key: 'q_' + Date.now() + '_' + Math.floor(Math.random()*99), label: txt, reverse: rev });
+      inp.value = ''; document.getElementById('newCheckinQReverse').checked = false;
+      renderCheckinQuestionsManager(); syncCheckinQuestionsToRoom(); scheduleAutoSave();
+      showToast('تمت إضافة السؤال ومزامنته ✓');
+    }
+
+    function editCheckinQuestion(idx) {
+      const cur = checkinMetrics[idx]; if (!cur) return;
+      const next = prompt('عدّل نص السؤال:', cur.label);
+      if (next && next.trim()) {
+        cur.label = next.trim();
+        renderCheckinQuestionsManager(); syncCheckinQuestionsToRoom(); scheduleAutoSave();
+        showToast('تم تعديل السؤال ✓');
+      }
+    }
+
+    function deleteCheckinQuestion(idx) {
+      if (checkinMetrics.length <= 1) return alert('يجب الإبقاء على سؤال واحد على الأقل.');
+      checkinMetrics.splice(idx, 1);
+      renderCheckinQuestionsManager(); syncCheckinQuestionsToRoom(); scheduleAutoSave();
+    }
+
+    async function syncCheckinQuestionsToRoom() {
+      if (!mRoomId) return;
+      try {
+        await db.collection('reaction_rooms').doc(mRoomId).set({
+          title: document.getElementById('qrSessionTitle').value.trim() || 'فحص الجاهزية النفسية',
+          questions: checkinMetrics
+        }, { merge: true });
+      } catch (e) {}
+    }
+
     async function createMentalQRRoom() {
       if (window.ZiadaPlan && !ZiadaPlan.checkFeature('freeBlockQrRooms', 'إنشاء غرفة فحص الجاهزية بالـ QR')) return;
       mRoomId = 'MNT-' + Math.floor(1000 + Math.random()*9000);
       try {
-        await db.collection('reaction_rooms').doc(mRoomId).set({ type:'mental_checkin', createdAt: Date.now(), responses: {} });
+        await db.collection('reaction_rooms').doc(mRoomId).set({
+          type:'mental_checkin',
+          title: document.getElementById('qrSessionTitle').value.trim() || 'فحص الجاهزية النفسية',
+          questions: checkinMetrics,
+          createdAt: Date.now(),
+          responses: {}
+        });
         const box = document.getElementById('mentalQrBox'); box.innerHTML = '';
         new QRCode(box, { text: `${window.location.href.split('?')[0]}?mRoom=${mRoomId}`, width: 165, height: 165, colorDark:'#020617', colorLight:'#ffffff' });
         document.getElementById('mentalRoomCodeTxt').textContent = mRoomId; document.getElementById('mentalQrWrap').style.display = 'flex';
@@ -893,66 +1446,329 @@
         showToast(`تم إنشاء غرفة الفحص ${mRoomId} ✓`);
       } catch (err) { alert('تعذر إنشاء الغرفة: ' + err.message); }
     }
+
     function renderQRResponses() {
-      const tb = document.getElementById('qrRespBody'); document.getElementById('qrRespCount').textContent = qrResponsesList.length;
-      if (!qrResponsesList.length) { tb.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:18px;">في انتظار إرسال تقييمات اللاعبين...</td></tr>'; return; }
+      const tb = document.getElementById('qrRespBody');
+      const cols = checkinMetrics.map(m => ({ ...m, short: m.label.split('(')[0].trim() }));
+      document.getElementById('qrRespHead').innerHTML = `<tr><th>الحالة والتدخل</th><th>اللاعب</th>${cols.map(c => `<th>${esc(c.short)}</th>`).join('')}<th>ملاحظة خاصة</th></tr>`;
+      document.getElementById('qrRespCount').textContent = qrResponsesList.length;
+
+      if (!qrResponsesList.length) {
+        tb.innerHTML = `<tr><td colspan="${cols.length + 3}" style="text-align:center; color:var(--muted); padding:18px;">أنشئ غرفة QR وسيظهر تقييم اللاعبين هنا لحظياً.</td></tr>`;
+        document.getElementById('qrGreen').textContent = 0; document.getElementById('qrYellow').textContent = 0; document.getElementById('qrRed').textContent = 0; document.getElementById('qrAvg').textContent = '-';
+        return;
+      }
+
       let g = 0, y = 0, r = 0, sumAll = 0;
       tb.innerHTML = qrResponsesList.map(it => {
-        const avg = (it.sleep + it.calm + it.confidence + it.focus + it.energy)/5; sumAll += avg;
-        let col = '#10b981', lbl = 'جاهز';
-        if (avg < 2.8 || it.calm <= 2) { col = '#ef4444'; lbl = 'تدخل فوري'; r++; } else if (avg < 3.8) { col = '#facc15'; lbl = 'متابعة'; y++; } else g++;
-        return `<tr><td><span class="traffic-dot" style="background:${col};"></span><b>${lbl}</b></td><td><b>${esc(it.name)}</b></td><td>${it.sleep}/5</td><td>${it.calm}/5</td><td>${it.confidence}/5</td><td>${it.focus}/5</td><td>${it.energy}/5</td><td>${esc(it.note||'-')}</td></tr>`;
+        let lowestScore = 6, lowestLabel = '';
+        const effScores = cols.map(c => {
+          const raw = Number(it[c.key] ?? 3);
+          const eff = c.reverse ? (6 - raw) : raw;
+          if (eff < lowestScore) { lowestScore = eff; lowestLabel = c.short; }
+          return { raw, eff };
+        });
+        const avg = effScores.reduce((a, b) => a + b.eff, 0) / Math.max(1, effScores.length);
+        sumAll += avg;
+
+        let col = '#10b981', lbl = 'جاهز', tipHtml = '';
+        if (avg < 2.8 || lowestScore <= 2) {
+          col = '#ef4444'; lbl = 'تدخل فوري'; r++;
+          tipHtml = `<div class="micro-tip">💬 جلسة 60ث قبل الإحماء: ركز على «${esc(lowestLabel)}» + 3 دورات تنفس هادئ</div>`;
+        } else if (avg < 3.8) {
+          col = '#facc15'; lbl = 'متابعة'; y++;
+          tipHtml = `<div class="micro-tip">👀 طمأنة سريعة على «${esc(lowestLabel)}»</div>`;
+        } else g++;
+
+        return `<tr>
+          <td><span class="traffic-dot" style="background:${col};"></span><b>${lbl}</b>${tipHtml}</td>
+          <td><b>${esc(it.name)}</b></td>
+          ${effScores.map(s => `<td>${s.raw}/5</td>`).join('')}
+          <td>${esc(it.note||'-')}</td>
+        </tr>`;
       }).join('');
-      document.getElementById('qrGreen').textContent = g; document.getElementById('qrYellow').textContent = y; document.getElementById('qrRed').textContent = r; document.getElementById('qrAvg').textContent = (sumAll/qrResponsesList.length).toFixed(1) + '/5';
+      document.getElementById('qrGreen').textContent = g;
+      document.getElementById('qrYellow').textContent = y;
+      document.getElementById('qrRed').textContent = r;
+      document.getElementById('qrAvg').textContent = (sumAll/qrResponsesList.length).toFixed(1) + '/5';
     }
+
     function copyMentalQRLink() { if (!mRoomId) return; navigator.clipboard.writeText(`${window.location.href.split('?')[0]}?mRoom=${mRoomId}`).then(() => showToast('تم نسخ رابط الفحص السريع ✓')); }
     async function closeMentalQRRoom() { if (mRoomUnsub) { mRoomUnsub(); mRoomUnsub = null; } if (mRoomId) { try { await db.collection('reaction_rooms').doc(mRoomId).delete(); } catch(e){} } mRoomId = null; document.getElementById('mentalQrWrap').style.display = 'none'; showToast('تم إغلاق الغرفة'); }
     function exportCheckinPDF() {
       if (window.ZiadaPlan && !ZiadaPlan.checkExport('pdf', 'تقرير الجاهزية النفسية للفريق PDF')) return;
       if (!qrResponsesList.length) return alert('لا توجد تقييمات لطباعتها.');
-      const rows = qrResponsesList.map(it => `<tr><td><b>${esc(it.name)}</b></td><td>${it.sleep}/5</td><td>${it.calm}/5</td><td>${it.confidence}/5</td><td>${it.focus}/5</td><td>${it.energy}/5</td><td>${esc(it.note||'-')}</td></tr>`).join('');
-      printHtmlReport('تقرير الجاهزية النفسية للفريق (Check-in)', `<table class="print-table"><thead><tr><th>اللاعب</th><th>النوم</th><th>الهدوء</th><th>الثقة</th><th>التركيز</th><th>الطاقة</th><th>ملاحظة</th></tr></thead><tbody>${rows}</tbody></table>`);
+      const cols = checkinMetrics.map(m => ({ ...m, short: m.label.split('(')[0].trim() }));
+      const rows = qrResponsesList.map(it => `<tr><td><b>${esc(it.name)}</b></td>${cols.map(c => `<td>${Number(it[c.key] ?? 3)}/5</td>`).join('')}<td>${esc(it.note||'-')}</td></tr>`).join('');
+      printHtmlReport(document.getElementById('qrSessionTitle').value.trim() || 'تقرير الجاهزية النفسية للفريق', `<table class="print-table"><thead><tr><th>اللاعب</th>${cols.map(c => `<th>${esc(c.short)}</th>`).join('')}<th>ملاحظة</th></tr></thead><tbody>${rows}</tbody></table>`);
     }
 
-    // التاب 4: القياسات النفسية
-    const SCALES = {
-      csai: { title:'مقياس قلق المنافسة والثقة (CSAI-2 المختصر)', items:[{t:'أشعر بالقلق من ارتكاب أخطاء مؤثرة أثناء المباراة',cat:'قلق معرفي'},{t:'تراودني أفكار سلبية حول الخسارة قبل البداية',cat:'قلق معرفي'},{t:'أخشى ألا أقدم المستوى المتوقع مني',cat:'قلق معرفي'},{t:'أشعر بتسارع نبضات القلب وتوتر عضلي قبل النزول',cat:'قلق بدني'},{t:'أشعر بتقلص في المعدة أو برودة في الأطراف قبل الماتش',cat:'قلق بدني'},{t:'أجد صعوبة في إرخاء جسدي أثناء الإحماء',cat:'قلق بدني'},{t:'أثق تماماً في قدرتي على التعامل مع ضغط المباراة',cat:'ثقة بالنفس'},{t:'أشعر بالجاهزية الذهنية لمواجهة أي منافس',cat:'ثقة بالنفس'},{t:'أستطيع تنفيذ مهاراتي بهدوء حتى في اللحظات الحرجة',cat:'ثقة بالنفس'}] },
-      mtq: { title:'مقياس الصلابة الذهنية (Mental Toughness)', items:[{t:'أتحكم في انفعالاتي حتى لو تعرضت لقرار تحكيمي غير منصف',cat:'التحكم الانفعالي'},{t:'أتجاوز أي خطأ أرتكبه في الملعب خلال ثوانٍ معدودة',cat:'التحكم الانفعالي'},{t:'ألتزم بتعليمات الجهاز الفني وتدريباتي الإضافية باستمرار',cat:'الالتزام'},{t:'أحافظ على نفس القتال والتركيز حتى لو تأخرنا في النتيجة',cat:'الالتزام'},{t:'أستمتع بالمباريات الكبيرة والجماهيرية وأراها فرصة للتألق',cat:'روح التحدي'},{t:'المنافسة القوية على مركزي تدفعني للتطور وليس للإحباط',cat:'روح التحدي'}] },
-      focus: { title:'مقياس التركيز والتحكم في الانفعال', items:[{t:'أحافظ على تركيزي الكامل طوال الـ 90 دقيقة دون شرود',cat:'استمرارية التركيز'},{t:'أفصل نفسي تماماً عن صيحات الجماهير واستفزاز المنافسين',cat:'العزل الذهني'},{t:'أقرأ تحركات زملائي والمنافسين قبل وصول الكرة إليّ',cat:'الوعي البصري'},{t:'أتخذ قرارات هادئة وسليمة في آخر 10 دقائق من المباراة',cat:'الهدوء الحاسم'},{t:'لا أسمح لضياع فرصة سهلة بالتأثير على باقي أدائي',cat:'الارتداد الذهني'}] }
+    // =========================================================================
+    // التاب 4: القياسات النفسية (تحكم كامل + مقارنة تطور نفس اللاعب)
+    // =========================================================================
+    const DEFAULT_SCALES = {
+      csai: { title:'مقياس قلق المنافسة والثقة (CSAI-2)', maxPts:4, builtin:true, items:[
+        {t:'أشعر بالقلق من ارتكاب أخطاء مؤثرة أثناء المباراة',cat:'قلق معرفي',reverse:true},
+        {t:'تراودني أفكار سلبية حول الخسارة قبل البداية',cat:'قلق معرفي',reverse:true},
+        {t:'أخشى ألا أقدم المستوى المتوقع مني',cat:'قلق معرفي',reverse:true},
+        {t:'أشعر بتسارع نبضات القلب وتوتر عضلي قبل النزول',cat:'قلق بدني',reverse:true},
+        {t:'أشعر بتقلص في المعدة أو برودة في الأطراف قبل الماتش',cat:'قلق بدني',reverse:true},
+        {t:'أجد صعوبة في إرخاء جسدي أثناء الإحماء',cat:'قلق بدني',reverse:true},
+        {t:'أثق تماماً في قدرتي على التعامل مع ضغط المباراة',cat:'ثقة بالنفس',reverse:false},
+        {t:'أشعر بالجاهزية الذهنية لمواجهة أي منافس',cat:'ثقة بالنفس',reverse:false},
+        {t:'أستطيع تنفيذ مهاراتي بهدوء حتى في اللحظات الحرجة',cat:'ثقة بالنفس',reverse:false}
+      ]},
+      mtq: { title:'مقياس الصلابة الذهنية (Mental Toughness)', maxPts:4, builtin:true, items:[
+        {t:'أتحكم في انفعالاتي حتى لو تعرضت لقرار تحكيمي غير منصف',cat:'التحكم الانفعالي',reverse:false},
+        {t:'أتجاوز أي خطأ أرتكبه في الملعب خلال ثوانٍ معدودة',cat:'التحكم الانفعالي',reverse:false},
+        {t:'ألتزم بتعليمات الجهاز الفني وتدريباتي الإضافية باستمرار',cat:'الالتزام',reverse:false},
+        {t:'أحافظ على نفس القتال والتركيز حتى لو تأخرنا في النتيجة',cat:'الالتزام',reverse:false},
+        {t:'أستمتع بالمباريات الكبيرة والجماهيرية وأراها فرصة للتألق',cat:'روح التحدي',reverse:false},
+        {t:'المنافسة القوية على مركزي تدفعني للتطور وليس للإحباط',cat:'روح التحدي',reverse:false}
+      ]},
+      focus: { title:'مقياس التركيز والتحكم في الانفعال', maxPts:4, builtin:true, items:[
+        {t:'أحافظ على تركيزي الكامل طوال الـ 90 دقيقة دون شرود',cat:'استمرارية التركيز',reverse:false},
+        {t:'أفصل نفسي تماماً عن صيحات الجماهير واستفزاز المنافسين',cat:'العزل الذهني',reverse:false},
+        {t:'أقرأ تحركات زملائي والمنافسين قبل وصول الكرة إليّ',cat:'الوعي البصري',reverse:false},
+        {t:'أتخذ قرارات هادئة وسليمة في آخر 10 دقائق من المباراة',cat:'الهدوء الحاسم',reverse:false},
+        {t:'لا أسمح لضياع فرصة سهلة بالتأثير على باقي أدائي',cat:'الارتداد الذهني',reverse:false}
+      ]}
     };
-    const SCALE_OPTS = ['أبداً (1)','نادراً (2)','أحياناً (3)','دائماً (4)'];
-    let assessAnswers = {}, assessHistory = [], lastAssessReportHtml = '';
-    function renderAssessmentForm() {
-      const sc = SCALES[document.getElementById('assessScaleSelect').value]; assessAnswers = {};
-      document.getElementById('assessQuestionsBox').innerHTML = sc.items.map((it, i) => `<div class="q-item"><div style="font-size:12.5px; font-weight:700;">${i+1}. ${it.t} <small style="color:var(--primary);">(${it.cat})</small></div><div class="q-scale" id="qs_${i}">${SCALE_OPTS.map((o, idx) => `<button type="button" class="q-opt" onclick="pickAssess(${i},${idx+1},this)">${o}</button>`).join('')}</div></div>`).join('');
-    }
-    function pickAssess(i, val, btn) { assessAnswers[i] = val; document.querySelectorAll(`#qs_${i} .q-opt`).forEach(b => b.classList.remove('selected')); btn.classList.add('selected'); }
-    function calculateAssessment() {
-      const sc = SCALES[document.getElementById('assessScaleSelect').value]; if (Object.keys(assessAnswers).length < sc.items.length) return alert('يرجى الإجابة على جميع العبارات أولاً.');
-      const player = document.getElementById('assessPlayerName').value.trim() || 'لاعب غير محدد', buckets = {};
-      sc.items.forEach((it, i) => { if (!buckets[it.cat]) buckets[it.cat] = { sum:0, max:0 }; buckets[it.cat].sum += assessAnswers[i]; buckets[it.cat].max += 4; });
-      let html = `<div style="color:#fff; font-weight:800; font-size:14px;">اللاعب: ${esc(player)} — ${sc.title}</div>`, tableRows = '';
-      for (const [cat, obj] of Object.entries(buckets)) {
-        const pct = Math.round((obj.sum/obj.max)*100), isAnx = cat.includes('قلق');
-        const col = isAnx ? (pct > 65 ? '#ef4444' : pct > 45 ? '#facc15' : '#10b981') : (pct >= 75 ? '#10b981' : pct >= 55 ? '#facc15' : '#ef4444');
-        const status = isAnx ? (pct > 65 ? 'مرتفع (يحتاج تدخل وتنفس)' : pct > 45 ? 'متوسط' : 'منخفض وممتاز') : (pct >= 75 ? 'ممتاز وقوي' : pct >= 55 ? 'متوسط (يحتاج تطوير)' : 'ضعيف (أولوية تدريبية)');
-        html += `<div style="background:#0b1220; padding:10px; border-radius:8px; border:1px solid #1e293b;"><div style="display:flex; justify-content:space-between; font-weight:800; color:#fff;"><span>${cat}</span><span style="color:${col};">${pct}% — ${status}</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${col};"></div></div></div>`;
-        tableRows += `<tr><td>${cat}</td><td>${pct}%</td><td>${status}</td></tr>`;
+
+    let scalesDict = JSON.parse(JSON.stringify(DEFAULT_SCALES));
+    const SCALE_OPTS_4 = ['أبداً (1)','نادراً (2)','أحياناً (3)','دائماً (4)'];
+    const SCALE_OPTS_5 = ['لا أوافق بشدة (1)','لا أوافق (2)','محايد (3)','أوافق (4)','أوافق بشدة (5)'];
+    let assessAnswers = {}, assessHistory = [], lastAssessReportHtml = '', lastAssessSummary = null;
+
+    function populateScaleDropdown(keepId = null) {
+      const sel = document.getElementById('assessScaleSelect');
+      const prev = keepId || sel.value || 'csai';
+      sel.innerHTML = Object.entries(scalesDict).map(([k, v]) => `<option value="${esc(k)}">${esc(v.title)}</option>`).join('');
+      sel.value = scalesDict[prev] ? prev : Object.keys(scalesDict)[0];
+      const cur = scalesDict[sel.value];
+      if (cur) {
+        document.getElementById('scaleMaxSelect').value = String(cur.maxPts || 4);
+        document.getElementById('btnDelScale').style.display = cur.builtin ? 'none' : 'inline-flex';
       }
+    }
+
+    function onAssessScaleChanged() {
+      const cur = scalesDict[document.getElementById('assessScaleSelect').value];
+      if (cur) {
+        document.getElementById('scaleMaxSelect').value = String(cur.maxPts || 4);
+        document.getElementById('btnDelScale').style.display = cur.builtin ? 'none' : 'inline-flex';
+      }
+      renderAssessmentForm();
+      renderAssessQuestionsManager();
+    }
+
+    function toggleScaleBuilder() {
+      const box = document.getElementById('scaleBuilderBox');
+      const show = box.style.display === 'none';
+      box.style.display = show ? 'flex' : 'none';
+      if (show) renderAssessQuestionsManager();
+    }
+
+    function changeCurrentScalePoints(val) {
+      const cur = scalesDict[document.getElementById('assessScaleSelect').value];
+      if (!cur) return;
+      cur.maxPts = parseInt(val, 10) || 4;
+      renderAssessmentForm();
+      scheduleAutoSave();
+      showToast(`تم تغيير التدرج إلى ${cur.maxPts} مستويات ✓`);
+    }
+
+    function createNewCustomScale() {
+      const name = prompt('اكتب اسم المقياس النفسي الجديد:');
+      if (!name || !name.trim()) return;
+      const key = 'custom_' + Date.now();
+      scalesDict[key] = {
+        title: name.trim(),
+        maxPts: parseInt(document.getElementById('scaleMaxSelect').value, 10) || 4,
+        builtin: false,
+        items: [{ t: 'أحافظ على هدوئي وتركيزي في المواقف الحاسمة', cat: 'ثبات ذهني', reverse: false }]
+      };
+      populateScaleDropdown(key);
+      renderAssessmentForm();
+      renderAssessQuestionsManager();
+      scheduleAutoSave();
+      showToast('تم إنشاء المقياس الجديد بنجاح ✓');
+    }
+
+    function deleteCurrentScale() {
+      const key = document.getElementById('assessScaleSelect').value;
+      if (!scalesDict[key] || scalesDict[key].builtin) return alert('لا يمكن حذف المقاييس الأساسية (يمكنك تعديل أسئلتها فقط).');
+      if (!confirm('حذف هذا المقياس المخصص؟')) return;
+      delete scalesDict[key];
+      populateScaleDropdown('csai');
+      renderAssessmentForm();
+      renderAssessQuestionsManager();
+      scheduleAutoSave();
+    }
+
+    function addAssessmentQuestion() {
+      const sc = scalesDict[document.getElementById('assessScaleSelect').value]; if (!sc) return;
+      const tInp = document.getElementById('newAssessQText'), cInp = document.getElementById('newAssessQCat'), rev = document.getElementById('newAssessQReverse').checked;
+      const t = tInp.value.trim(), cat = cInp.value.trim() || 'عام';
+      if (!t) return alert('اكتب نص العبارة أولاً.');
+      sc.items.push({ t, cat, reverse: rev });
+      tInp.value = ''; document.getElementById('newAssessQReverse').checked = false;
+      renderAssessmentForm(); renderAssessQuestionsManager(); scheduleAutoSave();
+      showToast('تمت إضافة السؤال للمقياس ✓');
+    }
+
+    function editAssessmentQuestion(idx) {
+      const sc = scalesDict[document.getElementById('assessScaleSelect').value];
+      const item = sc?.items?.[idx]; if (!item) return;
+      const nextText = prompt('عدّل نص العبارة:', item.t);
+      if (nextText && nextText.trim()) {
+        const nextCat = prompt('عدّل اسم البُعد النفسي:', item.cat);
+        item.t = nextText.trim();
+        if (nextCat && nextCat.trim()) item.cat = nextCat.trim();
+        renderAssessmentForm(); renderAssessQuestionsManager(); scheduleAutoSave();
+        showToast('تم تحديث العبارة ✓');
+      }
+    }
+
+    function deleteAssessmentQuestion(idx) {
+      const sc = scalesDict[document.getElementById('assessScaleSelect').value];
+      if (!sc || sc.items.length <= 1) return alert('يجب الإبقاء على عبارة واحدة على الأقل.');
+      sc.items.splice(idx, 1);
+      renderAssessmentForm(); renderAssessQuestionsManager(); scheduleAutoSave();
+    }
+
+    function renderAssessQuestionsManager() {
+      const sc = scalesDict[document.getElementById('assessScaleSelect').value];
+      const mgr = document.getElementById('assessQuestionsManager');
+      if (!sc || !mgr) return;
+      mgr.innerHTML = sc.items.map((it, i) => `
+        <div class="q-manage-row">
+          <span style="flex:1;"><b>${i+1}.</b> ${esc(it.t)} <small style="color:var(--cyan);">[${esc(it.cat)}]</small> ${it.reverse ? '<span class="badge b-warn">عكسي</span>' : ''}</span>
+          <button class="btn btn-sm btn-dark" onclick="editAssessmentQuestion(${i})"><i class="fa-solid fa-pen"></i></button>
+          <button class="btn btn-sm btn-red" onclick="deleteAssessmentQuestion(${i})"><i class="fa-solid fa-trash"></i></button>
+        </div>`).join('');
+    }
+
+    function renderAssessmentForm() {
+      const sc = scalesDict[document.getElementById('assessScaleSelect').value]; if (!sc) return;
+      const opts = (sc.maxPts === 5) ? SCALE_OPTS_5 : SCALE_OPTS_4;
+      assessAnswers = {};
+      document.getElementById('assessQuestionsBox').innerHTML = sc.items.map((it, i) => `
+        <div class="q-item">
+          <div style="font-size:12.5px; font-weight:700;">${i+1}. ${esc(it.t)} <small style="color:var(--primary);">(${esc(it.cat)})</small></div>
+          <div class="q-scale" id="qs_${i}">${opts.map((o, idx) => `<button type="button" class="q-opt" onclick="pickAssess(${i},${idx+1},this)">${o}</button>`).join('')}</div>
+        </div>`).join('');
+    }
+
+    function pickAssess(i, val, btn) {
+      assessAnswers[i] = val;
+      document.querySelectorAll(`#qs_${i} .q-opt`).forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    }
+
+    function getDimensionRecommendation(cat, pct, isNeg) {
+      if (isNeg) {
+        if (pct > 65) return 'مرتفع: يُنصح بتطبيق بروتوكول التنفس (4-7-8) يومياً وتقليل المشتتات قبل المباراة.';
+        if (pct > 45) return 'متوسط: تدريب على تحويل الأفكار الضاغطة لجمل تنفيذية بسيطة داخل الملعب.';
+        return 'منخفض وممتاز: استقرار انفعالي جيد؛ حافظ على روتين الإحماء الذهني الحالي.';
+      }
+      if (pct < 55) return 'أولوية تدريبية: تقسيم المهام لأهداف قصيرة وجلسات متابعة أسبوعية فردية.';
+      if (pct < 75) return 'متوسط: تعزيز الثبات عبر تدريبات مختبر الضغط والتتبع البصري.';
+      return 'نقطة قوة بارزة: يمكن توظيفها لدعم وقيادة الزملاء في اللحظات الحرجة.';
+    }
+
+    function calculateAssessment() {
+      const scaleKey = document.getElementById('assessScaleSelect').value;
+      const sc = scalesDict[scaleKey]; if (!sc) return;
+      if (Object.keys(assessAnswers).length < sc.items.length) return alert('يرجى الإجابة على جميع العبارات أولاً.');
+
+      const maxPts = sc.maxPts || 4;
+      const player = document.getElementById('assessPlayerName').value.trim() || 'لاعب غير محدد';
+      const stage = document.getElementById('assessStageSelect').value || 'متابعة دورية';
+      const buckets = {};
+      let totalPos = 0, totalMax = 0;
+
+      sc.items.forEach((it, i) => {
+        const val = assessAnswers[i];
+        const isNeg = !!(it.reverse || it.cat.includes('قلق'));
+        if (!buckets[it.cat]) buckets[it.cat] = { sum:0, max:0, isNeg };
+        buckets[it.cat].sum += val;
+        buckets[it.cat].max += maxPts;
+        totalPos += isNeg ? ((maxPts + 1) - val) : val;
+        totalMax += maxPts;
+      });
+
+      const overallIndex = Math.round((totalPos / Math.max(1, totalMax)) * 100);
+      const overallLabel = overallIndex >= 75 ? 'جاهزية ذهنية عالية' : (overallIndex >= 55 ? 'جاهزية متوسطة' : 'تحتاج دعماً نفسياً مكثفاً');
+      const overallCol = overallIndex >= 75 ? '#4ade80' : (overallIndex >= 55 ? '#facc15' : '#f87171');
+
+      // مقارنة تلقائية مع آخر قياس سابق لنفس اللاعب في نفس المقياس
+      const prevSame = assessHistory.find(h => h.player.trim().toLowerCase() === player.toLowerCase() && h.scaleKey === scaleKey && typeof h.overallIndex === 'number');
+      let compareHtml = '';
+      if (prevSame) {
+        const diff = overallIndex - prevSame.overallIndex;
+        const dCol = diff > 0 ? '#4ade80' : (diff < 0 ? '#f87171' : '#facc15');
+        const dSign = diff > 0 ? `+${diff}% تحسّن 📈` : (diff < 0 ? `${diff}% تراجع 📉` : 'ثبات في المستوى ➖');
+        compareHtml = `<div style="background:#070b12; border:1px solid #334155; border-radius:8px; padding:8px 10px; font-size:12px; display:flex; justify-content:space-between; align-items:center;">
+          <span>مقارنة بقياس (${esc(prevSame.date)}): <b>${prevSame.overallIndex}%</b></span>
+          <span class="delta-pill" style="background:rgba(15,23,42,0.9); color:${dCol}; border:1px solid ${dCol};">${dSign}</span>
+        </div>`;
+      }
+
+      let html = `
+        <div class="kpi-grid" style="grid-template-columns:1fr 1fr;">
+          <div class="kpi-box"><small>مؤشر الجاهزية الذهنية العام</small><b style="color:${overallCol};">${overallIndex}%</b></div>
+          <div class="kpi-box"><small>التصنيف العام</small><b style="font-size:14.5px; color:${overallCol};">${overallLabel}</b></div>
+        </div>
+        ${compareHtml}
+        <div style="color:#fff; font-weight:800; font-size:13.5px;">اللاعب: ${esc(player)} (${esc(stage)}) — ${esc(sc.title)}</div>`;
+
+      let tableRows = '', recsHtml = '';
+      for (const [cat, obj] of Object.entries(buckets)) {
+        const pct = Math.round((obj.sum / obj.max) * 100);
+        const col = obj.isNeg ? (pct > 65 ? '#ef4444' : pct > 45 ? '#facc15' : '#10b981') : (pct >= 75 ? '#10b981' : pct >= 55 ? '#facc15' : '#ef4444');
+        const status = obj.isNeg ? (pct > 65 ? 'مرتفع (يحتاج تدخل وتنفس)' : pct > 45 ? 'متوسط' : 'منخفض وممتاز') : (pct >= 75 ? 'ممتاز وقوي' : pct >= 55 ? 'متوسط (يحتاج تطوير)' : 'ضعيف (أولوية تدريبية)');
+        const tip = getDimensionRecommendation(cat, pct, obj.isNeg);
+        html += `<div style="background:#0b1220; padding:9px; border-radius:8px; border:1px solid #1e293b;"><div style="display:flex; justify-content:space-between; font-weight:800; color:#fff;"><span>${esc(cat)}</span><span style="color:${col};">${pct}% — ${status}</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${col};"></div></div></div>`;
+        recsHtml += `<div class="rec-tip-card"><b style="color:var(--cyan);">${esc(cat)}:</b> ${esc(tip)}</div>`;
+        tableRows += `<tr><td>${esc(cat)}</td><td>${pct}%</td><td>${status}</td><td>${esc(tip)}</td></tr>`;
+      }
+
+      html += `<div style="font-weight:800; color:var(--accent); margin-top:2px;"><i class="fa-solid fa-lightbulb"></i> خطة التدخل المقترحة:</div>${recsHtml}`;
       document.getElementById('assessResultBox').innerHTML = html;
-      lastAssessReportHtml = `<p><b>اللاعب:</b> ${esc(player)} | <b>المقياس:</b> ${sc.title}</p><table class="print-table"><thead><tr><th>البُعد النفسي</th><th>النسبة</th><th>التشخيص والتوصية</th></tr></thead><tbody>${tableRows}</tbody></table>`;
-      assessHistory.unshift({ player, scale: sc.title, date: new Date().toLocaleDateString('ar-EG'), html: lastAssessReportHtml });
+
+      lastAssessReportHtml = `<p><b>اللاعب:</b> ${esc(player)} | <b>المرحلة:</b> ${esc(stage)} | <b>المقياس:</b> ${esc(sc.title)} | <b>المؤشر العام:</b> ${overallIndex}% (${overallLabel})</p><table class="print-table"><thead><tr><th>البُعد النفسي</th><th>النسبة</th><th>التشخيص</th><th>التوصية العملية</th></tr></thead><tbody>${tableRows}</tbody></table>`;
+      lastAssessSummary = { player, stage, overallIndex, scale: sc.title };
+
+      assessHistory.unshift({ player, stage, scaleKey, overallIndex, scale: sc.title, date: new Date().toLocaleDateString('ar-EG'), html: lastAssessReportHtml });
       renderAssessHistory(); scheduleAutoSave(); showToast('تم حساب وحفظ نتيجة القياس ✓');
     }
-    function renderAssessHistory() {
-      const box = document.getElementById('assessHistoryBox');
-      box.innerHTML = assessHistory.length ? assessHistory.map((h, i) => `<div style="display:flex; justify-content:space-between; align-items:center; background:#0b1220; padding:7px 10px; border-radius:7px;"><span><b>${esc(h.player)}</b> — ${esc(h.scale)} (${h.date})</span><button class="btn btn-sm btn-gold" onclick="printSavedAssess(${i})"><i class="fa-solid fa-print"></i></button></div>`).join('') : '<div style="color:var(--muted);">لا توجد قياسات محفوظة بعد.</div>';
+
+    function pushAssessToProfile() {
+      if (!lastAssessSummary) return alert('احسب نتيجة قياس أولاً ليتم ترحيلها.');
+      const p = getMp();
+      p.sessions.unshift({
+        date: new Date().toLocaleDateString('ar-EG'),
+        txt: `[قياس نفسي: ${lastAssessSummary.scale}] (${lastAssessSummary.stage}) — المؤشر العام: ${lastAssessSummary.overallIndex}%`
+      });
+      renderMpSessions(); scheduleAutoSave();
+      showToast(`تم ترحيل القياس إلى ملف (${p.name}) ✓`);
     }
+
+    function renderAssessHistory() {
+      document.getElementById('assessHistCount').textContent = assessHistory.length;
+      const box = document.getElementById('assessHistoryBox');
+      box.innerHTML = assessHistory.length
+        ? assessHistory.map((h, i) => `<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; background:#0b1220; padding:7px 10px; border-radius:7px;"><span><b>${esc(h.player)}</b> — ${esc(h.scale)} ${typeof h.overallIndex === 'number' ? `<b style="color:var(--cyan);">(${h.overallIndex}%)</b>` : ''} (${esc(h.date)})</span><div style="display:flex; gap:4px;"><button class="btn btn-sm btn-gold" onclick="printSavedAssess(${i})"><i class="fa-solid fa-print"></i></button><button class="btn btn-sm btn-red" onclick="deleteSavedAssess(${i})">×</button></div></div>`).join('')
+        : '<div style="color:var(--muted);">لا توجد قياسات محفوظة بعد.</div>';
+    }
+    function deleteSavedAssess(i) { assessHistory.splice(i, 1); renderAssessHistory(); scheduleAutoSave(); }
     function printAssessmentPDF() { if (window.ZiadaPlan && !ZiadaPlan.checkExport('pdf', 'تقرير القياس النفسي PDF')) return; if (!lastAssessReportHtml) return alert('احسب نتيجة قياس أولاً.'); printHtmlReport('تقرير القياس النفسي الرياضي', lastAssessReportHtml); }
     function printSavedAssess(i) { if (window.ZiadaPlan && !ZiadaPlan.checkExport('pdf', 'تقرير القياس النفسي PDF')) return; printHtmlReport('تقرير القياس النفسي الرياضي', assessHistory[i].html); }
-    renderAssessmentForm();
 
+    // =========================================================================
     // التاب 5: البروفايل النفسي
+    // =========================================================================
     const MP_SKILLS = ['الهدوء تحت الضغط','الارتداد بعد الخطأ','الثقة بالنفس','استمرارية التركيز','التحكم في الانفعال','القيادة والتواصل','الدافعية والشغف','المرونة الذهنية'];
     function makeDefaultMP(name = 'لاعب #10') { return { id:'mp_'+Date.now()+'_'+Math.floor(Math.random()*999), name, pos:'وسط #10', trigger:'التشجيع الهادئ وتحديد مهمة واحدة واضحة', stressor:'الاستعجال بعد تمريرة خاطئة', base:[5,5,6,6,5,5,7,5], cur:[7,8,8,7,7,7,8,7], sessions:[] }; }
     let mpList = [makeDefaultMP()], activeMpId = mpList[0].id;
@@ -990,7 +1806,9 @@
       printHtmlReport(`الملف النفسي السري — ${p.name}`, `<table class="print-table"><tr><th>اللاعب</th><th>المركز</th><th>مفتاح التحفيز</th><th>محفز التوتر</th></tr><tr><td><b>${esc(p.name)}</b></td><td>${esc(p.pos)}</td><td>${esc(p.trigger)}</td><td>${esc(p.stressor)}</td></tr></table><img src="${pc.toDataURL()}" style="display:block;margin:10px auto;max-width:440px;border:1px solid #334155;"><table class="print-table"><thead><tr><th style="width:120px;">التاريخ</th><th>ملاحظات الجلسة والتوصية</th></tr></thead><tbody>${sessHtml}</tbody></table>`);
     }
 
+    // =========================================================================
     // التاب 6: سيناريوهات "ماذا لو؟" وكارت التركيز HD
+    // =========================================================================
     let scenarios = [
       { sit:'استقبال هدف مبكر في أول 10 دقائق', act:'هدوء تام، تجميع سريع، نفس عميق 3 ثوانٍ، ولعب أول 3 تمريرات آمنة لاستعادة الثقة.', cue:'الكرة القادمة فقط!' },
       { sit:'استفزاز متعمد من لاعب منافس أو قرار تحكيمي مثير للجدل', act:'عدم الرد اللفظي نهائياً، الابتعاد خطوتين، والرد يكون بالالتزام التكتيكي والفوز بالالتحام النظيف.', cue:'هدوئي هو سلاحي 🧊' },
@@ -1039,13 +1857,42 @@
       setTimeout(() => { window.print(); document.getElementById('printArea').style.display = 'none'; document.getElementById('appUI').style.display = 'block'; }, 300);
     }
 
-    // الحفظ التلقائي
+    // =========================================================================
+    // الحفظ التلقائي واسترجاع الجلسة
+    // =========================================================================
     const AUTOSAVE_KEY = 'ziada_autosave_mental_v1';
     let autosaveTimer = null, pendingRecovery = null;
+
+    function initStudioUI() {
+      populateScaleDropdown();
+      renderAssessmentForm();
+      renderAssessQuestionsManager();
+      renderCheckinQuestionsManager();
+      renderMpDropdown();
+      loadMpToUI();
+      renderScenarios();
+      renderFocusCard();
+      renderAssessHistory();
+      drawMomentumChart();
+    }
+
     function saveProjectNow() {
       if (JOIN_M_ROOM) return;
       const badge = document.getElementById('autosaveBadge');
-      try { localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({ savedAt: new Date().toISOString(), vpMatchTitle: document.getElementById('vpMatchTitle').value, psychLogs: psychLogs.map(x => ({ ...x, videoUrl: '' })), assessHistory, mpList, activeMpId, scenarios })); } catch (e) {}
+      try {
+        localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({
+          savedAt: new Date().toISOString(),
+          vpMatchTitle: document.getElementById('vpMatchTitle').value,
+          qrSessionTitle: document.getElementById('qrSessionTitle').value,
+          psychLogs: psychLogs.map(x => ({ ...x, videoUrl: '' })),
+          checkinMetrics,
+          scalesDict,
+          assessHistory,
+          mpList,
+          activeMpId,
+          scenarios
+        }));
+      } catch (e) {}
       badge.classList.remove('saving'); badge.innerHTML = '<i class="fa-solid fa-cloud-check"></i> محفوظ تلقائياً';
     }
     function scheduleAutoSave() {
@@ -1056,29 +1903,37 @@
     window.addEventListener('beforeunload', saveProjectNow);
 
     if (!JOIN_M_ROOM) {
+      initStudioUI();
       try {
         const raw = localStorage.getItem(AUTOSAVE_KEY);
         if (raw) {
           const s = JSON.parse(raw);
-          if (s.psychLogs?.length || s.assessHistory?.length || s.mpList?.length > 1) {
+          const hasCustomScales = s.scalesDict && Object.keys(s.scalesDict).some(k => !DEFAULT_SCALES[k] || JSON.stringify(s.scalesDict[k]) !== JSON.stringify(DEFAULT_SCALES[k]));
+          const hasCustomCheckin = Array.isArray(s.checkinMetrics) && JSON.stringify(s.checkinMetrics) !== JSON.stringify(CHECKIN_PRESETS.prematch);
+          if (s.psychLogs?.length || s.assessHistory?.length || s.mpList?.length > 1 || hasCustomScales || hasCustomCheckin) {
             pendingRecovery = s;
             document.getElementById('recoveryMeta').innerHTML = `<div><b>آخر حفظ:</b> ${new Date(s.savedAt).toLocaleString('ar-EG')}</div><div><b>حالات المباراة:</b> ${s.psychLogs?.length||0} | <b>قياسات:</b> ${s.assessHistory?.length||0} | <b>ملفات لاعبين:</b> ${s.mpList?.length||1}</div>`;
             document.getElementById('recoveryModal').style.display = 'flex';
           }
         }
       } catch (e) {}
-      renderMpDropdown(); loadMpToUI(); renderScenarios(); renderFocusCard(); renderAssessHistory();
     }
 
     function restoreSavedProject() {
       if (window.ZiadaPlan && !ZiadaPlan.canAutoSave()) { ZiadaPlan.requireGold('استرجاع جلسة المعد النفسي المحفوظة تلقائياً'); return; }
       if (!pendingRecovery) return;
       const s = pendingRecovery;
-      document.getElementById('vpMatchTitle').value = s.vpMatchTitle || ''; psychLogs = s.psychLogs || []; renderPsychLogs();
-      assessHistory = s.assessHistory || []; renderAssessHistory();
-      if (s.mpList?.length) { mpList = s.mpList; activeMpId = s.activeMpId || mpList[0].id; renderMpDropdown(); loadMpToUI(); }
-      if (s.scenarios?.length) { scenarios = s.scenarios; renderScenarios(); }
-      document.getElementById('recoveryModal').style.display = 'none'; showToast('تم استرجاع جلسة المعد النفسي بالكامل ✓');
+      document.getElementById('vpMatchTitle').value = s.vpMatchTitle || '';
+      if (s.qrSessionTitle) document.getElementById('qrSessionTitle').value = s.qrSessionTitle;
+      psychLogs = s.psychLogs || []; renderPsychLogs();
+      if (Array.isArray(s.checkinMetrics) && s.checkinMetrics.length) checkinMetrics = s.checkinMetrics;
+      if (s.scalesDict && Object.keys(s.scalesDict).length) scalesDict = s.scalesDict;
+      assessHistory = s.assessHistory || [];
+      if (s.mpList?.length) { mpList = s.mpList; activeMpId = s.activeMpId || mpList[0].id; }
+      if (s.scenarios?.length) scenarios = s.scenarios;
+      initStudioUI();
+      document.getElementById('recoveryModal').style.display = 'none';
+      showToast('تم استرجاع جلسة المعد النفسي بالكامل ✓');
     }
     function startFreshProject() { localStorage.removeItem(AUTOSAVE_KEY); pendingRecovery = null; document.getElementById('recoveryModal').style.display = 'none'; }
   </script>
