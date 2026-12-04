@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/fix-webm-duration@1.0.6/fix-webm-duration.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
@@ -93,15 +94,17 @@
 
     .clips-library-section { background:var(--card-bg); border:1px solid var(--border-color); border-radius:12px; padding:15px; }
     .clips-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid var(--border-color); padding-bottom:10px; margin-bottom:12px; }
-    .clips-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:10px; max-height:280px; overflow-y:auto; }
+    .clips-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(295px,1fr)); gap:10px; max-height:300px; overflow-y:auto; }
     .clip-card { background:#070b12; border:1px solid var(--border-color); border-radius:9px; padding:10px; display:flex; flex-direction:column; gap:6px; }
     .clip-card-header { display:flex; justify-content:space-between; align-items:center; gap:6px; }
-    .clip-card-actions { display:flex; gap:5px; margin-top:4px; }
-    .btn-clip-mini { flex:1; padding:5px 7px; border-radius:5px; font-size:11px; font-weight:700; border:none; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:4px; }
+    .clip-card-actions { display:flex; gap:5px; margin-top:4px; flex-wrap:wrap; }
+    .btn-clip-mini { flex:1; min-width:54px; padding:5px 6px; border-radius:5px; font-size:11px; font-weight:700; border:none; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:4px; transition:0.15s; }
+    .btn-clip-mini:hover { filter:brightness(1.15); }
     .btn-clip-play { background:#1e293b; color:#38bdf8; border:1px solid #38bdf8; }
     .btn-clip-studio { background:#312e81; color:#f472b6; border:1px solid #6366f1; }
+    .btn-clip-download { background:#065f46; color:#a7f3d0; border:1px solid #10b981; }
     .btn-clip-edit { background:#854d0e; color:#fef08a; }
-    .btn-clip-del { background:#991b1b; color:#fee2e2; }
+    .btn-clip-del { background:#991b1b; color:#fee2e2; flex:0.55; min-width:34px; }
 
     .modal-clip-editor { display:none; position:fixed; inset:0; background:rgba(2,6,23,0.86); z-index:2500; align-items:center; justify-content:center; backdrop-filter:blur(5px); padding:16px; }
     .modal-clip-editor.active { display:flex; }
@@ -319,13 +322,22 @@
           <div class="export-step-label"><i class="fa-solid fa-layer-group"></i><span>2. نوع ملف التصدير:</span></div>
           <div class="export-radio-group">
             <label class="export-radio-item selected" id="lblTypeMerged"><input type="radio" name="exportTypeMode" value="merged_full" checked onchange="updateExportUI()"><span>فيديو كامل مجمّع (مع فواصل الحالات)</span></label>
-            <label class="export-radio-item" id="lblTypeCategory"><input type="radio" name="exportTypeMode" value="category_separate" onchange="updateExportUI()"><span>تصدير تصنيف محدد أو كل حالة منفصلة</span></label>
+            <label class="export-radio-item" id="lblTypeFolders"><input type="radio" name="exportTypeMode" value="category_folders" onchange="updateExportUI()"><span>كل حالة منفصلة داخل فولدرات حسب التصنيف (مثل Once)</span></label>
+            <label class="export-radio-item" id="lblTypeCatMerged"><input type="radio" name="exportTypeMode" value="category_merged" onchange="updateExportUI()"><span>تصنيف محدد في فيديو واحد مجمّع</span></label>
           </div>
         </div>
 
         <div class="export-step-box" id="categorySelectBox" style="display:none;">
-          <div class="export-step-label"><i class="fa-solid fa-filter"></i><span>اختر الإجراء المطلوب:</span></div>
+          <div class="export-step-label"><i class="fa-solid fa-filter"></i><span>اختر التصنيف المطلوب:</span></div>
           <select id="exportCategorySelect" class="input-field"></select>
+        </div>
+
+        <div class="export-step-box" id="folderDeliveryBox" style="display:none;">
+          <div class="export-step-label"><i class="fa-solid fa-folder-tree"></i><span>طريقة حفظ الفولدرات:</span></div>
+          <select id="exportFolderDelivery" class="input-field">
+            <option value="direct" selected>📁 فولدرات مباشرة على الجهاز (مثل Once)</option>
+            <option value="zip">🗜️ ملف مضغوط ZIP مقسّم فولدرات</option>
+          </select>
         </div>
 
         <div class="export-step-box">
@@ -340,7 +352,7 @@
               <option value="3">3 ثوانٍ</option><option value="4" selected>4 ثوانٍ (مثالي)</option><option value="5">5 ثوانٍ</option>
             </select>
           </div>
-          <label style="display:flex; align-items:center; gap:7px; font-size:11.5px; color:#cbd5e1; cursor:pointer;"><input type="checkbox" id="includeTitleCards" checked onchange="scheduleAutoSave()"> إضافة فواصل عناوين بين الحالات</label>
+          <label style="display:flex; align-items:center; gap:7px; font-size:11.5px; color:#cbd5e1; cursor:pointer;"><input type="checkbox" id="includeTitleCards" checked onchange="scheduleAutoSave()"> إضافة فواصل عناوين بين الحالات (للمجمّع)</label>
         </div>
 
         <button class="btn-export-action" id="startExportBtn" onclick="runExportEngine()"><i class="fa-solid fa-download"></i><span>تصدير وحفظ الفيديو الآن (MP4)</span></button>
@@ -468,6 +480,10 @@
     auth.onAuthStateChanged((user) => { if (user) currentUserUid = user.uid; loadUserCustomActions(); });
 
     function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    function sanitizeFileName(name, fallback = 'clip') {
+      const cleaned = String(name || fallback).replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, ' ').trim().replace(/\.+$/g, '');
+      return cleaned || fallback;
+    }
 
     async function addNewCustomAction() {
       const input = document.getElementById('customActionInput'), actionName = input.value.trim();
@@ -753,7 +769,7 @@
       studioPlayRafId = requestAnimationFrame(tick);
     }
 
-    function showToast(msg) { const t = document.getElementById('toastMsg'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 2400); }
+    function showToast(msg) { const t = document.getElementById('toastMsg'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 2600); }
     function formatTime(s) { if (isNaN(s) || !isFinite(s) || s < 0) return '00:00'; return `${Math.floor(s/60).toString().padStart(2,'0')}:${Math.floor(s%60).toString().padStart(2,'0')}`; }
 
     function loadMatchVideo(e) {
@@ -854,8 +870,9 @@
           <div class="clip-card-actions">
             <button class="btn-clip-mini btn-clip-play" onclick="previewClip(${idx})"><i class="fa-solid fa-play"></i> عرض</button>
             <button class="btn-clip-mini btn-clip-studio" onclick="openStudioAtClip('${c.id}')"><i class="fa-solid fa-palette"></i> رسم</button>
+            <button class="btn-clip-mini btn-clip-download" onclick="exportSingleClipById('${c.id}')" title="تنزيل هذه الحالة بمفردها"><i class="fa-solid fa-download"></i> تنزيل</button>
             <button class="btn-clip-mini btn-clip-edit" onclick="openClipEditor('${c.id}')"><i class="fa-solid fa-pen"></i> تعديل</button>
-            <button class="btn-clip-mini btn-clip-del" onclick="deleteClip('${c.id}')"><i class="fa-solid fa-trash"></i></button>
+            <button class="btn-clip-mini btn-clip-del" onclick="deleteClip('${c.id}')" title="حذف"><i class="fa-solid fa-trash"></i></button>
           </div>`;
         clipsGrid.appendChild(card);
       });
@@ -1563,7 +1580,7 @@
     });
 
     // ==========================================
-    // محرك تصدير MP4 القياسي (WebCodecs + mp4-muxer — قابل للتقديم على كل المشغلات)
+    // محرك تصدير MP4 القياسي (فولدرات مثل Once + تنزيل فردي + إصلاح التوقف)
     // ==========================================
     function updateExportUI() {
       const ovMode = document.querySelector('input[name="exportOverlayMode"]:checked').value;
@@ -1571,15 +1588,38 @@
       document.getElementById('lblOverlayYes').classList.toggle('selected', ovMode === 'with_overlay');
       document.getElementById('lblOverlayNo').classList.toggle('selected', ovMode === 'no_overlay');
       document.getElementById('lblTypeMerged').classList.toggle('selected', typeMode === 'merged_full');
-      document.getElementById('lblTypeCategory').classList.toggle('selected', typeMode === 'category_separate');
-      document.getElementById('categorySelectBox').style.display = (typeMode === 'category_separate') ? 'flex' : 'none';
+      document.getElementById('lblTypeFolders').classList.toggle('selected', typeMode === 'category_folders');
+      document.getElementById('lblTypeCatMerged').classList.toggle('selected', typeMode === 'category_merged');
+
+      document.getElementById('categorySelectBox').style.display = (typeMode === 'category_folders' || typeMode === 'category_merged') ? 'flex' : 'none';
+      document.getElementById('folderDeliveryBox').style.display = (typeMode === 'category_folders') ? 'flex' : 'none';
+
+      const delSel = document.getElementById('exportFolderDelivery');
+      if (!('showDirectoryPicker' in window) && delSel) {
+        delSel.value = 'zip';
+        if (delSel.options[0]) delSel.options[0].disabled = true;
+      }
+      populateExportCategories();
     }
 
     function populateExportCategories() {
-      const sel = document.getElementById('exportCategorySelect'), prev = sel.value, cats = [...new Set(clips.map(c => c.category))];
+      const sel = document.getElementById('exportCategorySelect');
+      const typeMode = document.querySelector('input[name="exportTypeMode"]:checked')?.value || 'merged_full';
+      const prev = sel.value, cats = [...new Set(clips.map(c => c.category))];
       sel.innerHTML = '';
-      const allOpt = document.createElement('option'); allOpt.value = 'ALL'; allOpt.innerText = '⭐ تصدير كل اللقطات (ملف منفصل لكل لقطة)'; sel.appendChild(allOpt);
-      cats.forEach(cat => { const opt = document.createElement('option'); opt.value = cat; opt.innerText = `تصدير تصنيف: ${cat}`; sel.appendChild(opt); });
+      if (typeMode === 'category_folders') {
+        const allOpt = document.createElement('option');
+        allOpt.value = 'ALL';
+        allOpt.innerText = '⭐ كل التصنيفات (فولدر مستقل لكل تصنيف)';
+        sel.appendChild(allOpt);
+      }
+      cats.forEach(cat => {
+        const cnt = clips.filter(c => c.category === cat).length;
+        const opt = document.createElement('option');
+        opt.value = cat;
+        opt.innerText = `${cat} (${cnt})`;
+        sel.appendChild(opt);
+      });
       if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
     }
 
@@ -1595,11 +1635,16 @@
           if (done) return;
           done = true;
           clearTimeout(tid);
-          vid.removeEventListener('seeked', finish);
+          vid.removeEventListener('seeked', onSeek);
+          vid.removeEventListener('canplay', finish);
           resolve();
         };
-        const tid = setTimeout(finish, 900);
-        vid.addEventListener('seeked', finish, { once: true });
+        const onSeek = () => {
+          if (vid.readyState >= 2) finish();
+          else vid.addEventListener('canplay', finish, { once: true });
+        };
+        const tid = setTimeout(finish, 1100);
+        vid.addEventListener('seeked', onSeek, { once: true });
         vid.currentTime = clamped;
       });
     }
@@ -1615,11 +1660,22 @@
       });
     }
 
-    async function findSupportedH264Config(width, height, bitrate, fps) {
+    async function ensureJSZipLoaded() {
+      if (window.JSZip) return true;
+      return new Promise(resolve => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+        s.onload = () => resolve(!!window.JSZip);
+        s.onerror = () => resolve(false);
+        document.head.appendChild(s);
+      });
+    }
+
+    async function findSupportedH264Config(width, height, bitrate, fps, accel = 'no-preference') {
       if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') return null;
-      const codecs = ['avc1.420028', 'avc1.4d002a', 'avc1.64002a', 'avc1.42E028', 'avc1.42001f'];
+      const codecs = ['avc1.4d002a', 'avc1.64002a', 'avc1.420028', 'avc1.42E028', 'avc1.42001f'];
       for (const codec of codecs) {
-        const cfg = { codec, width, height, bitrate, framerate: fps, avc: { format: 'avc' } };
+        const cfg = { codec, width, height, bitrate, framerate: fps, hardwareAcceleration: accel, avc: { format: 'avc' } };
         try {
           const res = await VideoEncoder.isConfigSupported(cfg);
           if (res && res.supported) return cfg;
@@ -1640,9 +1696,29 @@
 
     function cancelExportEngine() { exportCancelRequested = true; document.getElementById('exportStatusMsg').innerText = 'جاري الإلغاء...'; }
 
-    // تصدير MP4 قياسي عبر WebCodecs + mp4-muxer (يدعم التقديم والمدة الصحيحة على جميع المشغلات)
-    async function exportGroupWithStandardMP4(group, opts) {
-      const { eCanvas, eCtx, outW, outH, bitrate, h264Config, overlayMode, freezeSec, useTitleCards, typeMode, matchTitle, progressFill, percentTxt, statusMsg } = opts;
+    async function createSharedExportVideo() {
+      const rVideo = document.createElement('video');
+      rVideo.src = video.src;
+      rVideo.muted = true;
+      rVideo.playsInline = true;
+      rVideo.preload = 'auto';
+      rVideo.style.cssText = 'position:fixed;left:-9999px;top:0;width:16px;height:16px;opacity:0.01;pointer-events:none;';
+      document.body.appendChild(rVideo);
+      await new Promise((res, rej) => {
+        if (rVideo.readyState >= 1) res();
+        else { rVideo.addEventListener('loadedmetadata', res, { once: true }); rVideo.addEventListener('error', rej, { once: true }); }
+      });
+      return rVideo;
+    }
+
+    function destroySharedExportVideo(rVideo) {
+      if (!rVideo) return;
+      try { rVideo.pause(); rVideo.removeAttribute('src'); rVideo.load(); } catch (e) {}
+      if (rVideo.parentNode) rVideo.parentNode.removeChild(rVideo);
+    }
+
+    async function encodeClipsToStandardMP4(clipList, rVideo, opts) {
+      const { eCanvas, eCtx, outW, outH, h264Config, overlayMode, freezeSec, useTitleCards, matchTitle, progressFill, percentTxt, statusMsg, batchOffset = 0, batchTotal = clipList.length } = opts;
       const FPS = 30;
       const FRAME_US = Math.round(1000000 / FPS);
 
@@ -1659,35 +1735,26 @@
         output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
         error: (err) => { encoderErr = err; }
       });
-      encoder.configure(h264Config);
-
-      let frameIndex = 0;
-      async function encodeCanvasFrame(forceKey = false) {
-        if (encoderErr) throw encoderErr;
-        while (encoder.encodeQueueSize > 10 && !exportCancelRequested) await sleepMs(12);
-        if (exportCancelRequested) return;
-        const vf = new VideoFrame(eCanvas, { timestamp: frameIndex * FRAME_US, duration: FRAME_US });
-        encoder.encode(vf, { keyFrame: forceKey || (frameIndex % (FPS * 2) === 0) });
-        vf.close();
-        frameIndex++;
-      }
-
-      const rVideo = document.createElement('video');
-      rVideo.src = video.src;
-      rVideo.muted = true;
-      rVideo.playsInline = true;
-      rVideo.preload = 'auto';
-      // إلحاق الفيديو بالصفحة بشكل مخفي يمنع المتصفح من إيقاف فك التشفير في المنتصف
-      rVideo.style.cssText = 'position:fixed;left:-9999px;top:0;width:16px;height:16px;opacity:0.01;pointer-events:none;';
-      document.body.appendChild(rVideo);
 
       try {
-        await new Promise((res, rej) => {
-          if (rVideo.readyState >= 1) res();
-          else { rVideo.addEventListener('loadedmetadata', res, { once: true }); rVideo.addEventListener('error', rej, { once: true }); }
-        });
+        encoder.configure(h264Config);
 
-        async function recordVideoSegment(segStart, segEnd, trackedShapes, clipIdx, clipStart, clipDur) {
+        let frameIndex = 0;
+        async function encodeCanvasFrame(forceKey = false) {
+          if (encoderErr) throw encoderErr;
+          while (encoder.encodeQueueSize > 8 && !exportCancelRequested) await sleepMs(12);
+          if (exportCancelRequested) return;
+          if (encoder.state !== 'configured') throw encoderErr || new Error('Encoder closed unexpectedly');
+          const vf = new VideoFrame(eCanvas, { timestamp: frameIndex * FRAME_US, duration: FRAME_US });
+          try {
+            encoder.encode(vf, { keyFrame: forceKey || (frameIndex % (FPS * 2) === 0) });
+          } finally {
+            vf.close();
+          }
+          frameIndex++;
+        }
+
+        async function recordVideoSegment(segStart, segEnd, trackedShapes, globalIdx, clipStart, clipDur) {
           if (segEnd - segStart <= 0.04 || exportCancelRequested) return;
           await waitVideoSeeked(rVideo, segStart);
           if (exportCancelRequested) return;
@@ -1741,7 +1808,7 @@
             }
 
             const frac = Math.max(0, Math.min(1, (vt - clipStart) / Math.max(0.2, clipDur)));
-            const pct = Math.min(99, Math.round(((clipIdx + frac) / group.clips.length) * 100));
+            const pct = Math.min(99, Math.round(((globalIdx + frac) / Math.max(1, batchTotal)) * 100));
             progressFill.style.width = `${pct}%`;
             percentTxt.innerText = `${pct}%`;
             await new Promise(r => requestAnimationFrame(r));
@@ -1749,17 +1816,19 @@
           rVideo.pause();
         }
 
-        for (let i = 0; i < group.clips.length; i++) {
+        for (let i = 0; i < clipList.length; i++) {
           if (exportCancelRequested) break;
-          const c = group.clips[i];
-          const cStart = Math.max(0, c.start);
-          const cEnd = Math.min(rVideo.duration || c.end, c.end);
-          const cDur = Math.max(0.4, cEnd - cStart);
-          statusMsg.innerText = `جاري التصدير (${i+1}/${group.clips.length}): ${c.category}`;
+          const c = clipList[i];
+          const globalIdx = batchOffset + i;
+          const vDur = (rVideo.duration && isFinite(rVideo.duration)) ? rVideo.duration : c.end;
+          const cStart = Math.max(0, Math.min(vDur - 0.1, c.start));
+          const cEnd = Math.min(vDur, Math.max(cStart + 0.25, c.end));
+          const cDur = Math.max(0.25, cEnd - cStart);
 
-          // 1. فاصل العنوان بمدة دقيقة تماماً (1.3 ثانية = 39 فريم)
-          if (useTitleCards && (group.clips.length > 1 || typeMode === 'merged_full')) {
-            drawTitleSlate(eCtx, outW, outH, matchTitle, c.category, `لقطة ${i+1} من ${group.clips.length}  |  ${formatTime(cStart)}`);
+          statusMsg.innerText = `جاري التصدير (${globalIdx + 1}/${batchTotal}): ${c.category}`;
+
+          if (useTitleCards) {
+            drawTitleSlate(eCtx, outW, outH, matchTitle, c.category, `لقطة ${i + 1} من ${clipList.length}  |  ${formatTime(cStart)}`);
             const slateFrames = Math.round(1.3 * FPS);
             for (let f = 0; f < slateFrames; f++) {
               if (exportCancelRequested) break;
@@ -1768,7 +1837,6 @@
           }
           if (exportCancelRequested) break;
 
-          // 2. تقسيم اللقطة حول الوقفات التحليلية الثابتة
           const pauseGroups = (overlayMode === 'with_overlay')
             ? getPauseGroupsForClip(c).filter(pg => pg.time >= cStart && pg.time <= cEnd)
             : [];
@@ -1778,11 +1846,10 @@
           for (const pg of pauseGroups) {
             if (exportCancelRequested) break;
             if (pg.time > cursor + 0.05) {
-              await recordVideoSegment(cursor, pg.time, trackedShapes, i, cStart, cDur);
+              await recordVideoSegment(cursor, pg.time, trackedShapes, globalIdx, cStart, cDur);
             }
             if (exportCancelRequested) break;
 
-            // الوقفة التحليلية بالرسم بمدة مضبوطة تماماً (freezeSec ثانية)
             await waitVideoSeeked(rVideo, pg.time);
             eCtx.drawImage(rVideo, 0, 0, outW, outH);
             trackedShapes.forEach(sh => {
@@ -1800,190 +1867,389 @@
           }
 
           if (!exportCancelRequested && cursor < cEnd - 0.04) {
-            await recordVideoSegment(cursor, cEnd, trackedShapes, i, cStart, cDur);
+            await recordVideoSegment(cursor, cEnd, trackedShapes, globalIdx, cStart, cDur);
           }
         }
 
-        if (exportCancelRequested) {
-          try { encoder.close(); } catch (e) {}
-          return null;
+        if (exportCancelRequested) return null;
+
+        if (frameIndex === 0) {
+          await waitVideoSeeked(rVideo, clipList[0].start);
+          eCtx.drawImage(rVideo, 0, 0, outW, outH);
+          await encodeCanvasFrame(true);
         }
 
-        statusMsg.innerText = 'جاري تجميع فهرس MP4 النهائي...';
+        if (encoderErr) throw encoderErr;
         await encoder.flush();
+        if (encoderErr) throw encoderErr;
         encoder.close();
         muxer.finalize();
         return new Blob([target.buffer], { type: 'video/mp4' });
       } finally {
         rVideo.pause();
-        rVideo.src = '';
-        if (rVideo.parentNode) rVideo.parentNode.removeChild(rVideo);
+        try { if (encoder.state !== 'closed') encoder.close(); } catch (e) {}
       }
     }
 
-    // مسار احتياطي WebM في حال عدم دعم المتصفح لـ WebCodecs
-    async function exportGroupFallbackWebM(group, opts) {
-      const { eCanvas, eCtx, outW, outH, bitrate, overlayMode, freezeSec, useTitleCards, typeMode, matchTitle, progressFill, percentTxt, statusMsg } = opts;
-      const webmMime = ['video/webm;codecs=vp8', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+    async function encodeClipsFallbackWebM(clipList, rVideo, opts) {
+      const { eCanvas, eCtx, outW, outH, bitrate, overlayMode, freezeSec, useTitleCards, matchTitle, progressFill, percentTxt, statusMsg, batchOffset = 0, batchTotal = clipList.length } = opts;
+      const webmMime = ['video/webm;codecs=vp8', 'video/webm;codecs=vp9', 'video/webm'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
       const stream = eCanvas.captureStream(30);
       const recorder = webmMime ? new MediaRecorder(stream, { mimeType: webmMime, videoBitsPerSecond: bitrate }) : new MediaRecorder(stream);
       const chunks = [];
       recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
 
-      const rVideo = document.createElement('video');
-      rVideo.src = video.src; rVideo.muted = true; rVideo.playsInline = true;
-      rVideo.style.cssText = 'position:fixed;left:-9999px;top:0;width:16px;height:16px;opacity:0.01;pointer-events:none;';
-      document.body.appendChild(rVideo);
+      const startMs = Date.now();
+      recorder.start(250);
 
-      try {
-        await new Promise(r => { if (rVideo.readyState >= 1) r(); else rVideo.addEventListener('loadedmetadata', r, { once: true }); });
-        const startMs = Date.now();
-        recorder.start(250);
-
-        for (let i = 0; i < group.clips.length; i++) {
-          if (exportCancelRequested) break;
-          const c = group.clips[i];
-          statusMsg.innerText = `جاري التصدير (${i+1}/${group.clips.length}): ${c.category}`;
-          if (useTitleCards && (group.clips.length > 1 || typeMode === 'merged_full')) {
-            const s0 = Date.now();
-            while (Date.now() - s0 < 1300 && !exportCancelRequested) {
-              drawTitleSlate(eCtx, outW, outH, matchTitle, c.category, `لقطة ${i+1} من ${group.clips.length}  |  ${formatTime(c.start)}`);
-              await sleepMs(33);
-            }
-          }
-          await waitVideoSeeked(rVideo, c.start);
-          await rVideo.play().catch(() => {});
-          const pauseGroups = (overlayMode === 'with_overlay') ? getPauseGroupsForClip(c) : [];
-          const trackedShapes = (overlayMode === 'with_overlay' && c.shapes) ? c.shapes.filter(s => s.isTracked) : [];
-          let nextP = 0;
-          while (!exportCancelRequested && rVideo.currentTime < c.end && !rVideo.ended) {
-            const vt = rVideo.currentTime;
-            if (nextP < pauseGroups.length && vt >= pauseGroups[nextP].time) {
-              const pg = pauseGroups[nextP++];
-              rVideo.pause();
-              await waitVideoSeeked(rVideo, pg.time);
-              const f0 = Date.now();
-              while (Date.now() - f0 < freezeSec * 1000 && !exportCancelRequested) {
-                eCtx.drawImage(rVideo, 0, 0, outW, outH);
-                pg.shapes.forEach(sh => drawSingleShape(eCtx, sh, outW, outH, rVideo));
-                await sleepMs(33);
-              }
-              await rVideo.play().catch(() => {});
-              continue;
-            }
-            eCtx.drawImage(rVideo, 0, 0, outW, outH);
-            trackedShapes.forEach(sh => {
-              const off = interpolateTrackOffset(sh, vt);
-              if (off) drawSingleShape(eCtx, getShapeWithOffset(sh, off.dx, off.dy), outW, outH, rVideo);
-            });
-            const frac = Math.max(0, Math.min(1, (vt - c.start) / Math.max(0.2, c.end - c.start)));
-            const pct = Math.min(99, Math.round(((i + frac) / group.clips.length) * 100));
-            progressFill.style.width = `${pct}%`; percentTxt.innerText = `${pct}%`;
+      for (let i = 0; i < clipList.length; i++) {
+        if (exportCancelRequested) break;
+        const c = clipList[i], globalIdx = batchOffset + i;
+        statusMsg.innerText = `جاري التصدير (${globalIdx + 1}/${batchTotal}): ${c.category}`;
+        if (useTitleCards) {
+          const s0 = Date.now();
+          while (Date.now() - s0 < 1300 && !exportCancelRequested) {
+            drawTitleSlate(eCtx, outW, outH, matchTitle, c.category, `لقطة ${i + 1} من ${clipList.length}  |  ${formatTime(c.start)}`);
             await sleepMs(33);
           }
-          rVideo.pause();
+        }
+        await waitVideoSeeked(rVideo, c.start);
+        await rVideo.play().catch(() => {});
+        const pauseGroups = (overlayMode === 'with_overlay') ? getPauseGroupsForClip(c) : [];
+        const trackedShapes = (overlayMode === 'with_overlay' && c.shapes) ? c.shapes.filter(s => s.isTracked) : [];
+        let nextP = 0;
+        while (!exportCancelRequested && rVideo.currentTime < c.end && !rVideo.ended) {
+          const vt = rVideo.currentTime;
+          if (nextP < pauseGroups.length && vt >= pauseGroups[nextP].time) {
+            const pg = pauseGroups[nextP++];
+            rVideo.pause();
+            await waitVideoSeeked(rVideo, pg.time);
+            const f0 = Date.now();
+            while (Date.now() - f0 < freezeSec * 1000 && !exportCancelRequested) {
+              eCtx.drawImage(rVideo, 0, 0, outW, outH);
+              pg.shapes.forEach(sh => drawSingleShape(eCtx, sh, outW, outH, rVideo));
+              await sleepMs(33);
+            }
+            await rVideo.play().catch(() => {});
+            continue;
+          }
+          eCtx.drawImage(rVideo, 0, 0, outW, outH);
+          trackedShapes.forEach(sh => {
+            const off = interpolateTrackOffset(sh, vt);
+            if (off) drawSingleShape(eCtx, getShapeWithOffset(sh, off.dx, off.dy), outW, outH, rVideo);
+          });
+          const frac = Math.max(0, Math.min(1, (vt - c.start) / Math.max(0.2, c.end - c.start)));
+          const pct = Math.min(99, Math.round(((globalIdx + frac) / Math.max(1, batchTotal)) * 100));
+          progressFill.style.width = `${pct}%`; percentTxt.innerText = `${pct}%`;
+          await sleepMs(33);
+        }
+        rVideo.pause();
+      }
+
+      const dur = Date.now() - startMs;
+      return await new Promise(resolve => {
+        recorder.onstop = async () => {
+          if (exportCancelRequested) { resolve(null); return; }
+          const raw = new Blob(chunks, { type: 'video/webm' });
+          if (typeof ysFixWebmDuration === 'function') ysFixWebmDuration(raw, dur, resolve);
+          else resolve(raw);
+        };
+        if (recorder.state !== 'inactive') recorder.stop(); else resolve(null);
+      });
+    }
+
+    // دالة ذكية للتشفير مع إعادة محاولة تلقائية بالمعالج البرمجي لتفادي توقف كارت الشاشة بعد فيديوهين
+    async function encodeClipsResilient(clipList, rVideo, baseOpts, env) {
+      if (env.hasMuxer && env.primaryH264 && !env.forceSoftware) {
+        try {
+          const blob = await encodeClipsToStandardMP4(clipList, rVideo, { ...baseOpts, h264Config: env.primaryH264 });
+          return { blob, ext: 'mp4' };
+        } catch (err) {
+          console.warn('Primary H.264 encoder failed, switching to software H.264:', err);
+          env.forceSoftware = true;
+          await sleepMs(220);
+        }
+      }
+      if (env.hasMuxer && env.softH264) {
+        try {
+          const blob = await encodeClipsToStandardMP4(clipList, rVideo, { ...baseOpts, h264Config: env.softH264 });
+          return { blob, ext: 'mp4' };
+        } catch (err) {
+          console.warn('Software H.264 failed, falling back to WebM:', err);
+          await sleepMs(180);
+        }
+      }
+      const blob = await encodeClipsFallbackWebM(clipList, rVideo, baseOpts);
+      return { blob, ext: 'webm' };
+    }
+
+    function setExportBusyUI(busy, initialMsg = 'جاري تجهيز المحرك...') {
+      isExportRunning = busy;
+      const startBtn = document.getElementById('startExportBtn'), cancelBtn = document.getElementById('cancelExportBtn');
+      const progressWrap = document.getElementById('exportProgressWrap'), progressFill = document.getElementById('exportProgressFill');
+      const percentTxt = document.getElementById('exportPercentTxt'), statusMsg = document.getElementById('exportStatusMsg');
+      startBtn.disabled = busy;
+      cancelBtn.style.display = busy ? 'block' : 'none';
+      if (busy) {
+        exportCancelRequested = false;
+        progressWrap.style.display = 'flex';
+        progressFill.style.width = '0%';
+        percentTxt.innerText = '0%';
+        statusMsg.innerText = initialMsg;
+      }
+      return { progressFill, percentTxt, statusMsg };
+    }
+
+    async function prepareExportEnv() {
+      const targetHeight = parseInt(document.getElementById('exportQualitySelect').value) || 720;
+      const srcW = video.videoWidth || 1280, srcH = video.videoHeight || 720, scale = Math.min(1, targetHeight / srcH);
+      let outW = Math.round((srcW * scale) / 2) * 2, outH = Math.round((srcH * scale) / 2) * 2;
+      if (outW < 2) outW = 1280; if (outH < 2) outH = 720;
+
+      const eCanvas = document.getElementById('exportRenderCanvas'); eCanvas.width = outW; eCanvas.height = outH;
+      const eCtx = eCanvas.getContext('2d', { alpha: false });
+      const bitrate = targetHeight >= 1080 ? 7500000 : 4500000;
+
+      const hasMuxer = await ensureMp4MuxerLoaded();
+      const primaryH264 = hasMuxer ? await findSupportedH264Config(outW, outH, bitrate, 30, 'no-preference') : null;
+      const softH264 = hasMuxer ? (await findSupportedH264Config(outW, outH, bitrate, 30, 'prefer-software') || primaryH264) : null;
+
+      return { eCanvas, eCtx, outW, outH, bitrate, hasMuxer, primaryH264, softH264, forceSoftware: false };
+    }
+
+    function triggerBlobDownload(blob, fileName) {
+      const dlUrl = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = dlUrl; a.download = fileName; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(dlUrl), 15000);
+    }
+
+    // تنزيل حالة واحدة بمفردها من زر "تنزيل" أسفل اللقطة
+    async function exportSingleClipById(clipId) {
+      if (window.ZiadaPlan && !ZiadaPlan.checkExport('video', 'تنزيل لقطة تكتيكية منفردة HD')) return;
+      if (isExportRunning) return showToast('يوجد تصدير قيد التشغيل حالياً...');
+      if (!video.src) return alert('يرجى تحميل فيديو المباراة أولاً!');
+
+      const idx = clips.findIndex(x => x.id === clipId);
+      const c = clips[idx];
+      if (!c) return;
+
+      const likelyMp4 = typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined';
+      const defaultExt = likelyMp4 ? 'mp4' : 'webm';
+      const baseName = `${String(idx + 1).padStart(2, '0')}_${sanitizeFileName(c.category)}_${formatTime(c.start).replace(':', '-')}`;
+
+      // فتح نافذة الحفظ فوراً قبل أي await للحفاظ على إذن المتصفح
+      let fileHandle = null;
+      if ('showSaveFilePicker' in window) {
+        try {
+          fileHandle = await window.showSaveFilePicker({
+            suggestedName: `${baseName}.${defaultExt}`,
+            types: [{ description: likelyMp4 ? 'فيديو MP4 قياسي' : 'فيديو WebM', accept: likelyMp4 ? { 'video/mp4': ['.mp4'] } : { 'video/webm': ['.webm'] } }]
+          });
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
+      }
+
+      video.pause();
+      const { progressFill, percentTxt, statusMsg } = setExportBusyUI(true, `جاري تنزيل الحالة: ${c.category}...`);
+      const overlayMode = document.querySelector('input[name="exportOverlayMode"]:checked').value;
+      const freezeSec = parseInt(document.getElementById('freezeDurationSelect').value) || 4;
+      const matchTitle = document.getElementById('matchTitleInput').value.trim();
+
+      let rVideo = null;
+      try {
+        const env = await prepareExportEnv();
+        rVideo = await createSharedExportVideo();
+        const opts = {
+          eCanvas: env.eCanvas, eCtx: env.eCtx, outW: env.outW, outH: env.outH, bitrate: env.bitrate,
+          overlayMode, freezeSec, useTitleCards: false, matchTitle,
+          progressFill, percentTxt, statusMsg, batchOffset: 0, batchTotal: 1
+        };
+
+        const { blob, ext } = await encodeClipsResilient([c], rVideo, opts, env);
+        if (exportCancelRequested || !blob) {
+          statusMsg.innerText = 'تم إلغاء التصدير.'; showToast('تم إلغاء التصدير'); return;
         }
 
-        const dur = Date.now() - startMs;
-        return await new Promise(resolve => {
-          recorder.onstop = async () => {
-            if (exportCancelRequested) { resolve(null); return; }
-            const raw = new Blob(chunks, { type: 'video/webm' });
-            if (typeof ysFixWebmDuration === 'function') ysFixWebmDuration(raw, dur, resolve);
-            else resolve(raw);
-          };
-          if (recorder.state !== 'inactive') recorder.stop(); else resolve(null);
-        });
+        if (fileHandle) {
+          const writable = await fileHandle.createWritable();
+          await writable.write(blob);
+          await writable.close();
+        } else {
+          triggerBlobDownload(blob, `${baseName}.${ext}`);
+        }
+
+        progressFill.style.width = '100%'; percentTxt.innerText = '100%';
+        statusMsg.innerText = `تم تنزيل اللقطة بنجاح (${ext.toUpperCase()}) 🚀`;
+        showToast(`تم تنزيل "${c.category}" بنجاح ✓`);
+      } catch (err) {
+        alert('حدث خطأ أثناء تنزيل اللقطة: ' + err.message);
       } finally {
-        rVideo.pause(); rVideo.src = '';
-        if (rVideo.parentNode) rVideo.parentNode.removeChild(rVideo);
+        destroySharedExportVideo(rVideo);
+        setExportBusyUI(false);
       }
     }
 
+    // محرك التصدير الرئيسي (فيديو مجمّع / تصنيف مجمّع / فولدرات حسب التصنيف مثل Once)
     async function runExportEngine() {
       if (window.ZiadaPlan && !ZiadaPlan.checkExport('video', 'تصدير فيديو التحليل التكتيكي HD')) return;
       if (isExportRunning) return;
       if (!clips.length) return alert('لا توجد حالات مقطوعة لتصديرها!');
       if (!video.src) return alert('يرجى تحميل فيديو المباراة أولاً!');
 
-      video.pause(); isExportRunning = true; exportCancelRequested = false;
-      const startBtn = document.getElementById('startExportBtn'), cancelBtn = document.getElementById('cancelExportBtn');
-      const progressWrap = document.getElementById('exportProgressWrap'), progressFill = document.getElementById('exportProgressFill');
-      const percentTxt = document.getElementById('exportPercentTxt'), statusMsg = document.getElementById('exportStatusMsg');
-
-      startBtn.disabled = true; cancelBtn.style.display = 'block'; progressWrap.style.display = 'flex';
-      progressFill.style.width = '0%'; percentTxt.innerText = '0%'; statusMsg.innerText = 'جاري تجهيز محرك MP4 القياسي...';
-
       const typeMode = document.querySelector('input[name="exportTypeMode"]:checked').value;
       const selectedCat = document.getElementById('exportCategorySelect').value;
+      const folderDelivery = document.getElementById('exportFolderDelivery')?.value || 'zip';
       const overlayMode = document.querySelector('input[name="exportOverlayMode"]:checked').value;
-      const targetHeight = parseInt(document.getElementById('exportQualitySelect').value) || 720;
       const freezeSec = parseInt(document.getElementById('freezeDurationSelect').value) || 4;
       const useTitleCards = document.getElementById('includeTitleCards').checked;
       const matchTitle = document.getElementById('matchTitleInput').value.trim();
 
-      let exportGroups = [];
-      if (typeMode === 'category_separate' && selectedCat === 'ALL') clips.forEach((c, idx) => exportGroups.push({ groupName: `${c.category}_لقطة_${idx+1}`, clips: [c] }));
-      else if (typeMode === 'category_separate') { const flt = clips.filter(c => c.category === selectedCat); if (flt.length) exportGroups.push({ groupName: selectedCat, clips: flt }); }
-      else exportGroups.push({ groupName: matchTitle ? `${matchTitle}_تقرير_تكتيكي` : 'تقرير_تكتيكي_شامل', clips: [...clips] });
+      let selectedClips = [];
+      if (typeMode === 'merged_full') selectedClips = [...clips];
+      else if (typeMode === 'category_merged') selectedClips = clips.filter(c => c.category === selectedCat);
+      else selectedClips = (selectedCat === 'ALL') ? [...clips] : clips.filter(c => c.category === selectedCat);
 
-      try {
-        const srcW = video.videoWidth || 1280, srcH = video.videoHeight || 720, scale = Math.min(1, targetHeight / srcH);
-        let outW = Math.round((srcW * scale) / 2) * 2, outH = Math.round((srcH * scale) / 2) * 2;
-        if (outW < 2) outW = 1280; if (outH < 2) outH = 720;
+      if (!selectedClips.length) return alert('لا توجد حالات في التصنيف المحدد!');
 
-        const eCanvas = document.getElementById('exportRenderCanvas'); eCanvas.width = outW; eCanvas.height = outH;
-        const eCtx = eCanvas.getContext('2d', { alpha: false });
-        const bitrate = targetHeight >= 1080 ? 7500000 : 4500000;
+      const likelyMp4 = typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined';
+      const defaultExt = likelyMp4 ? 'mp4' : 'webm';
+      const wantDirectFolders = (typeMode === 'category_folders' && folderDelivery === 'direct' && 'showDirectoryPicker' in window);
 
-        const hasMuxer = await ensureMp4MuxerLoaded();
-        const h264Config = hasMuxer ? await findSupportedH264Config(outW, outH, bitrate, 30) : null;
-        const useStandardMP4 = !!(hasMuxer && h264Config);
-        const ext = useStandardMP4 ? 'mp4' : 'webm';
-
-        for (let g = 0; g < exportGroups.length; g++) {
-          if (exportCancelRequested) break;
-          const group = exportGroups[g]; if (!group.clips.length) continue;
-          const suggestedName = `${group.groupName.replace(/[\s/\\:*?"<>|()]/g, '_')}.${ext}`;
-
-          let fileHandle = null;
-          if ('showSaveFilePicker' in window && exportGroups.length === 1) {
-            try {
-              fileHandle = await window.showSaveFilePicker({
-                suggestedName,
-                types: [{ description: useStandardMP4 ? 'فيديو MP4 قياسي' : 'فيديو WebM', accept: useStandardMP4 ? { 'video/mp4': ['.mp4'] } : { 'video/webm': ['.webm'] } }]
-              });
-            } catch (err) { if (err.name === 'AbortError') { exportCancelRequested = true; break; } }
-          }
-
-          const opts = { eCanvas, eCtx, outW, outH, bitrate, h264Config, overlayMode, freezeSec, useTitleCards, typeMode, matchTitle, progressFill, percentTxt, statusMsg };
-          const finalBlob = useStandardMP4
-            ? await exportGroupWithStandardMP4(group, opts)
-            : await exportGroupFallbackWebM(group, opts);
-
-          if (exportCancelRequested || !finalBlob) break;
-
-          if (fileHandle) {
-            const writable = await fileHandle.createWritable();
-            await writable.write(finalBlob);
-            await writable.close();
-          } else {
-            const dlUrl = URL.createObjectURL(finalBlob), a = document.createElement('a');
-            a.href = dlUrl; a.download = suggestedName; a.click();
-            setTimeout(() => URL.revokeObjectURL(dlUrl), 15000);
+      // طلب مكان الحفظ أو الفولدر فوراً أثناء استجابة الضغطة (User Gesture)
+      let pickedRootDir = null, singleFileHandle = null;
+      if (wantDirectFolders) {
+        try {
+          pickedRootDir = await window.showDirectoryPicker({ mode: 'readwrite' });
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
+      } else if (typeMode === 'merged_full' || typeMode === 'category_merged') {
+        const baseName = typeMode === 'category_merged'
+          ? sanitizeFileName(selectedCat, 'تصنيف_تكتيكي')
+          : sanitizeFileName(matchTitle ? `${matchTitle}_تقرير_تكتيكي` : 'تقرير_تكتيكي_شامل');
+        if ('showSaveFilePicker' in window) {
+          try {
+            singleFileHandle = await window.showSaveFilePicker({
+              suggestedName: `${baseName}.${defaultExt}`,
+              types: [{ description: likelyMp4 ? 'فيديو MP4 قياسي' : 'فيديو WebM', accept: likelyMp4 ? { 'video/mp4': ['.mp4'] } : { 'video/webm': ['.webm'] } }]
+            });
+          } catch (err) {
+            if (err.name === 'AbortError') return;
           }
         }
+      }
 
-        if (exportCancelRequested) { statusMsg.innerText = 'تم إلغاء التصدير.'; showToast('تم إلغاء التصدير'); }
-        else {
+      video.pause();
+      const { progressFill, percentTxt, statusMsg } = setExportBusyUI(true, 'جاري تجهيز محرك MP4 القياسي...');
+      let rVideo = null;
+
+      try {
+        const env = await prepareExportEnv();
+        rVideo = await createSharedExportVideo();
+
+        if (typeMode === 'merged_full' || typeMode === 'category_merged') {
+          const opts = {
+            eCanvas: env.eCanvas, eCtx: env.eCtx, outW: env.outW, outH: env.outH, bitrate: env.bitrate,
+            overlayMode, freezeSec, useTitleCards, matchTitle,
+            progressFill, percentTxt, statusMsg, batchOffset: 0, batchTotal: selectedClips.length
+          };
+          const { blob, ext } = await encodeClipsResilient(selectedClips, rVideo, opts, env);
+          if (exportCancelRequested || !blob) {
+            statusMsg.innerText = 'تم إلغاء التصدير.'; showToast('تم إلغاء التصدير'); return;
+          }
+          if (singleFileHandle) {
+            const writable = await singleFileHandle.createWritable();
+            await writable.write(blob);
+            await writable.close();
+          } else {
+            const baseName = typeMode === 'category_merged'
+              ? sanitizeFileName(selectedCat, 'تصنيف_تكتيكي')
+              : sanitizeFileName(matchTitle ? `${matchTitle}_تقرير_تكتيكي` : 'تقرير_تكتيكي_شامل');
+            triggerBlobDownload(blob, `${baseName}.${ext}`);
+          }
           progressFill.style.width = '100%'; percentTxt.innerText = '100%';
           statusMsg.innerText = `تم التصدير بنجاح (${ext.toUpperCase()} قياسي) 🚀`;
-          showToast(`تم تصدير الفيديو (${ext.toUpperCase()}) بنجاح — يعمل على جميع المشغلات ✓`);
+          showToast(`تم تصدير الفيديو (${ext.toUpperCase()}) بنجاح ✓`);
+        } else {
+          // تصدير كل حالة منفصلة داخل فولدرات حسب التصنيف (مثل Once)
+          const matchFolderName = sanitizeFileName(matchTitle || `Ziada_Clips_${new Date().toISOString().slice(0, 10)}`);
+          const catCounters = {};
+          const catDirCache = {};
+          let projectDirHandle = null;
+          let zip = null, rootZipFolder = null;
+
+          if (pickedRootDir) {
+            projectDirHandle = await pickedRootDir.getDirectoryHandle(matchFolderName, { create: true });
+          } else {
+            const zipOk = await ensureJSZipLoaded();
+            if (!zipOk) throw new Error('تعذر تحميل مكتبة ضغط الفولدرات ZIP.');
+            zip = new JSZip();
+            rootZipFolder = zip.folder(matchFolderName);
+          }
+
+          let exportedCount = 0;
+          for (let i = 0; i < selectedClips.length; i++) {
+            if (exportCancelRequested) break;
+            const c = selectedClips[i];
+            const safeCat = sanitizeFileName(c.category, 'حالات');
+            catCounters[safeCat] = (catCounters[safeCat] || 0) + 1;
+            const numStr = String(catCounters[safeCat]).padStart(2, '0');
+
+            const opts = {
+              eCanvas: env.eCanvas, eCtx: env.eCtx, outW: env.outW, outH: env.outH, bitrate: env.bitrate,
+              overlayMode, freezeSec, useTitleCards: false, matchTitle,
+              progressFill, percentTxt, statusMsg, batchOffset: i, batchTotal: selectedClips.length
+            };
+
+            const { blob, ext } = await encodeClipsResilient([c], rVideo, opts, env);
+            if (exportCancelRequested || !blob) break;
+
+            const fileName = `${numStr}_${safeCat}_${formatTime(c.start).replace(':', '-')}.${ext}`;
+
+            if (projectDirHandle) {
+              if (!catDirCache[safeCat]) {
+                catDirCache[safeCat] = await projectDirHandle.getDirectoryHandle(safeCat, { create: true });
+              }
+              const fh = await catDirCache[safeCat].getFileHandle(fileName, { create: true });
+              const writable = await fh.createWritable();
+              await writable.write(blob);
+              await writable.close();
+            } else {
+              rootZipFolder.folder(safeCat).file(fileName, blob);
+            }
+
+            exportedCount++;
+            // استراحة قصيرة لتفريغ ذاكرة كارت الشاشة ومنع تعليق التشفير
+            await sleepMs(220);
+          }
+
+          if (exportCancelRequested) {
+            statusMsg.innerText = `تم إيقاف التصدير (تم حفظ ${exportedCount} حالة).`;
+            showToast('تم إيقاف التصدير');
+            return;
+          }
+
+          if (zip) {
+            statusMsg.innerText = 'جاري تجهيز ملف الفولدرات (ZIP)...';
+            const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
+            triggerBlobDownload(zipBlob, `${matchFolderName}.zip`);
+          }
+
+          const catsCount = Object.keys(catCounters).length;
+          progressFill.style.width = '100%'; percentTxt.innerText = '100%';
+          statusMsg.innerText = projectDirHandle
+            ? `تم حفظ ${exportedCount} حالة داخل ${catsCount} فولدر بنجاح 📁🚀`
+            : `تم تنزيل ملف ZIP يحتوي على ${catsCount} فولدر (${exportedCount} حالة) 🚀`;
+          showToast(projectDirHandle
+            ? `تم إنشاء فولدرات التصنيفات وحفظ ${exportedCount} فيديو بنجاح ✓`
+            : `تم حفظ ملف الفولدرات ZIP (${exportedCount} فيديو) بنجاح ✓`);
         }
       } catch (err) {
         alert('حدث خطأ أثناء التصدير: ' + err.message);
       } finally {
-        isExportRunning = false; startBtn.disabled = false; cancelBtn.style.display = 'none';
+        destroySharedExportVideo(rVideo);
+        setExportBusyUI(false);
       }
     }
 
@@ -2045,7 +2311,7 @@
 
     function startFreshProject() { localStorage.removeItem(AUTOSAVE_KEY); pendingRecoveryState = null; document.getElementById('recoveryModal').style.display = 'none'; showToast('تم بدء مشروع تحليل جديد'); }
 
-    renderClipsList(); populateExportCategories(); updateCounters();
+    renderClipsList(); updateExportUI(); updateCounters();
   </script>
 </body>
 </html>
