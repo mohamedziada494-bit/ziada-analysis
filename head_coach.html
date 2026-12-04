@@ -6,6 +6,7 @@
   <title>Ziada Analysis - استوديو المدير الفني (Pro Max)</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/fix-webm-duration@1.0.6/fix-webm-duration.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="plan-guard.js"></script>
@@ -158,8 +159,10 @@
     .unit-table thead tr.sub-head th { background:#22b14c; color:#ffffff; font-size:11.5px; padding:4px 2px; }
 
     .unit-part-cell { background:#22b14c; color:#ffffff; font-weight:900; font-size:13.5px; line-height:1.45; }
-    .unit-main-vertical { background:#16a34a; color:#ffffff; font-weight:900; font-size:15px; writing-mode:vertical-rl; transform:rotate(180deg); letter-spacing:1px; width:30px; }
-    .unit-sub-vertical { background:#22b14c; color:#ffffff; font-weight:900; font-size:12.5px; writing-mode:vertical-rl; transform:rotate(180deg); line-height:1.35; width:38px; padding:6px 2px !important; }
+    .unit-main-vertical { background:#16a34a; color:#ffffff; font-weight:900; font-size:15px; width:34px; padding:0 !important; }
+    .unit-sub-vertical { background:#22b14c; color:#ffffff; font-weight:900; font-size:12.5px; width:42px; padding:0 !important; }
+    .unit-vert-box { width:100%; height:100%; min-height:112px; display:flex; align-items:center; justify-content:center; }
+    .unit-vert-text { display:inline-block; white-space:nowrap; transform:rotate(-90deg); transform-origin:center; line-height:1.2; }
 
     .unit-cell-input { width:100%; background:transparent; border:1px dashed transparent; border-radius:4px; color:#0f172a; font-size:12.5px; font-weight:800; text-align:center; padding:4px 3px; outline:none; }
     .unit-cell-input:hover, .unit-cell-input:focus { border-color:#0284c7; background:#f0f9ff; }
@@ -560,7 +563,7 @@
           <!-- جدول الوحدة التدريبية (5 تمارين + 5 ملاعب إخراج تفاعلية) -->
           <table class="unit-table" id="unitMainTable">
             <colgroup>
-              <col style="width:30px;">
+              <col style="width:34px;">
               <col style="width:42px;">
               <col style="width:58px;">
               <col style="width:118px;">
@@ -1055,6 +1058,26 @@
     // ==========================================
     // بناء وإدارة جدول الوحدة التدريبية الكاملة
     // ==========================================
+    function makeVerticalArabicLabelImg(text, w, h, fontSize = 15) {
+      const dpr = 2;
+      const c = document.createElement('canvas');
+      c.width = w * dpr;
+      c.height = h * dpr;
+      const ctx = c.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.direction = 'rtl';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `900 ${fontSize}px Cairo, Arial, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 0, 0);
+      ctx.restore();
+      return c.toDataURL('image/png');
+    }
+
     function renderUnitTableUI() {
       document.getElementById('unitTitleInput').value = unitSession.title || '';
       document.getElementById('unitStageInput').value = unitSession.stage || '';
@@ -1071,8 +1094,8 @@
         const def = UNIT_ROW_DEFS[idx];
         let partCells = '';
         if (idx === 0) partCells = `<td colspan="2" class="unit-part-cell">الإحماء<br>P1</td>`;
-        else if (idx === 1) partCells = `<td rowspan="3" class="unit-main-vertical">الرئيسي</td><td class="unit-sub-vertical">البدني / المهاري P2</td>`;
-        else if (idx === 2) partCells = `<td rowspan="2" class="unit-sub-vertical">الخططي P3</td>`;
+        else if (idx === 1) partCells = `<td rowspan="3" class="unit-main-vertical"><div class="unit-vert-box"><span class="unit-vert-text">الرئيسي</span></div></td><td class="unit-sub-vertical"><div class="unit-vert-box"><span class="unit-vert-text">البدني / المهاري P2</span></div></td>`;
+        else if (idx === 2) partCells = `<td rowspan="2" class="unit-sub-vertical"><div class="unit-vert-box"><span class="unit-vert-text">الخططي P3</span></div></td>`;
         else if (idx === 3) partCells = '';
         else if (idx === 4) partCells = `<td colspan="2" class="unit-part-cell">التهدئة</td>`;
 
@@ -1134,7 +1157,6 @@
       showToast('تم تفريغ الوحدة التدريبية ✓');
     }
 
-    // قراءة وتطبيق حالة ملعب التدريب (للتبديل السلس بين التدريب العادي وملعب كل صف في الوحدة)
     function captureTrainPitchState() {
       const items = [];
       document.querySelectorAll('#trainPitch .drill-item').forEach(el => {
@@ -1441,6 +1463,9 @@
       const w = targetW, h = Math.round(targetW * 0.5625), sf = targetW / 980;
       const assets = await prepareAssetsFromPitchData(pitchData);
       const posMap = {}; assets.forEach(a => posMap[a.id] = { left: a.left, top: a.top });
+      if (pitchData.frames && pitchData.frames.length > 0) {
+        pitchData.frames[0].forEach(p => { posMap[p.id] = { left: p.left, top: p.top }; });
+      }
       const c = document.createElement('canvas'); c.width = w; c.height = h;
       const ctx = c.getContext('2d');
       drawPitchBackgroundHD(ctx, w, h, pitchData.pitchView || 'full', pitchData.pitchBgColor || '#15803d');
@@ -1468,16 +1493,173 @@
     }
 
     // ==========================================
+    // محرك تصدير MP4 قياسي فريم بفريم (WebCodecs + mp4-muxer) لضمان عدم قص أي جزء
+    // ==========================================
+    async function ensureMp4MuxerLoaded() {
+      if (window.Mp4Muxer && window.Mp4Muxer.Muxer) return true;
+      return new Promise(resolve => {
+        const s = document.createElement('script');
+        s.src = 'https://unpkg.com/mp4-muxer@5.1.3/build/mp4-muxer.min.js';
+        s.onload = () => resolve(!!(window.Mp4Muxer && window.Mp4Muxer.Muxer));
+        s.onerror = () => resolve(false);
+        document.head.appendChild(s);
+      });
+    }
+
+    async function findSupportedH264Config(width, height, bitrate, fps, accel = 'no-preference') {
+      if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') return null;
+      const codecs = ['avc1.4d002a', 'avc1.64002a', 'avc1.420028', 'avc1.42E028', 'avc1.42001f'];
+      for (const codec of codecs) {
+        const cfg = { codec, width, height, bitrate, framerate: fps, hardwareAcceleration: accel, avc: { format: 'avc' } };
+        try {
+          const res = await VideoEncoder.isConfigSupported(cfg);
+          if (res && res.supported) return cfg;
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    async function encodeDeterministicCanvasMP4({ canvas, totalDurationMs, fps = 30, bitrate = 6500000, renderFrame, onProgress }) {
+      const hasMuxer = await ensureMp4MuxerLoaded();
+      if (!hasMuxer) return null;
+
+      const w = canvas.width, h = canvas.height;
+      let cfg = await findSupportedH264Config(w, h, bitrate, fps, 'no-preference');
+      if (!cfg) cfg = await findSupportedH264Config(w, h, bitrate, fps, 'prefer-software');
+      if (!cfg) return null;
+
+      const runWithConfig = async (encCfg) => {
+        const frameUs = Math.round(1000000 / fps);
+        const totalFrames = Math.max(2, Math.ceil((totalDurationMs / 1000) * fps));
+        const target = new Mp4Muxer.ArrayBufferTarget();
+        const muxer = new Mp4Muxer.Muxer({
+          target,
+          video: { codec: 'avc', width: w, height: h },
+          fastStart: 'in-memory',
+          firstTimestampBehavior: 'offset'
+        });
+
+        let encoderErr = null;
+        const encoder = new VideoEncoder({
+          output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+          error: (err) => { encoderErr = err; }
+        });
+
+        try {
+          encoder.configure(encCfg);
+          for (let f = 0; f < totalFrames; f++) {
+            if (encoderErr) throw encoderErr;
+            const elapsedMs = Math.min(totalDurationMs, (f / fps) * 1000);
+            const meta = renderFrame(elapsedMs, f);
+
+            while (encoder.encodeQueueSize > 8) {
+              if (encoderErr) throw encoderErr;
+              await new Promise(r => setTimeout(r, 8));
+            }
+
+            const vf = new VideoFrame(canvas, { timestamp: f * frameUs, duration: frameUs });
+            try {
+              encoder.encode(vf, { keyFrame: f === 0 || (f % (fps * 2) === 0) });
+            } finally {
+              vf.close();
+            }
+
+            if (onProgress && (f % 4 === 0 || f === totalFrames - 1)) {
+              const pct = Math.min(98, Math.round(((f + 1) / totalFrames) * 98));
+              onProgress(pct, meta);
+              await new Promise(r => setTimeout(r, 0));
+            }
+          }
+
+          if (encoderErr) throw encoderErr;
+          await encoder.flush();
+          if (encoderErr) throw encoderErr;
+          encoder.close();
+          muxer.finalize();
+          return new Blob([target.buffer], { type: 'video/mp4' });
+        } finally {
+          try { if (encoder.state !== 'closed') encoder.close(); } catch (e) {}
+        }
+      };
+
+      try {
+        return await runWithConfig(cfg);
+      } catch (err) {
+        const softCfg = await findSupportedH264Config(w, h, bitrate, fps, 'prefer-software');
+        if (softCfg && softCfg.hardwareAcceleration !== cfg.hardwareAcceleration) {
+          try { return await runWithConfig(softCfg); } catch (e2) {}
+        }
+        return null;
+      }
+    }
+
+    function getFallbackWebmMime() {
+      const types = ['video/webm;codecs=vp8', 'video/webm;codecs=vp9', 'video/webm'];
+      for (const t of types) { if (window.MediaRecorder && MediaRecorder.isTypeSupported(t)) return t; }
+      return '';
+    }
+
+    async function encodeFallbackWebM({ canvas, totalDurationMs, bitrate = 5500000, renderFrame, onProgress }) {
+      const mimeType = getFallbackWebmMime();
+      const stream = canvas.captureStream(30);
+      const recorder = mimeType ? new MediaRecorder(stream, { mimeType, videoBitsPerSecond: bitrate }) : new MediaRecorder(stream);
+      const chunks = [];
+      recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+      renderFrame(0, 0);
+      await new Promise(r => setTimeout(r, 100));
+      const wallStart = performance.now();
+      recorder.start(250);
+
+      let elapsed = 0, lastNow = performance.now(), tickCount = 0;
+      await new Promise(resolve => {
+        function tick(now) {
+          const dt = Math.min(40, Math.max(8, now - lastNow));
+          lastNow = now;
+          elapsed += dt;
+          tickCount++;
+          const meta = renderFrame(Math.min(elapsed, totalDurationMs), tickCount);
+          if (onProgress) onProgress(Math.min(98, Math.round((elapsed / totalDurationMs) * 98)), meta);
+          if (elapsed < totalDurationMs) requestAnimationFrame(tick);
+          else resolve();
+        }
+        requestAnimationFrame(tick);
+      });
+
+      for (let k = 0; k < 10; k++) {
+        renderFrame(totalDurationMs, k);
+        await new Promise(r => setTimeout(r, 34));
+      }
+
+      const dur = Math.round(performance.now() - wallStart);
+      return await new Promise(resolve => {
+        recorder.onstop = () => {
+          const raw = new Blob(chunks, { type: 'video/webm' });
+          if (typeof ysFixWebmDuration === 'function') ysFixWebmDuration(raw, dur, resolve);
+          else resolve(raw);
+        };
+        if (recorder.state !== 'inactive') recorder.stop();
+        else resolve(null);
+      });
+    }
+
+    // ==========================================
     // تصدير الوحدة التدريبية الكاملة (PDF / صورة HD / فيديو الجدول الحي MP4 HD)
     // ==========================================
     function buildPrintableUnitHTML() {
       syncUnitMetaFromUI();
       const s = unitSession;
+
+      // رسم العناوين الرأسية كصور واضحة لتفادي قلب النصوص العربية في html2canvas والطباعة
+      const imgMainVert = makeVerticalArabicLabelImg('الرئيسي', 30, 150, 16);
+      const imgSubP2 = makeVerticalArabicLabelImg('البدني / المهاري P2', 36, 122, 12.5);
+      const imgSubP3 = makeVerticalArabicLabelImg('الخططي P3', 36, 150, 14);
+
       const rowsHtml = s.rows.map((r, idx) => {
         let partCells = '';
         if (idx === 0) partCells = `<td colspan="2" class="unit-part-cell">الإحماء<br>P1</td>`;
-        else if (idx === 1) partCells = `<td rowspan="3" class="unit-main-vertical">الرئيسي</td><td class="unit-sub-vertical">البدني / المهاري P2</td>`;
-        else if (idx === 2) partCells = `<td rowspan="2" class="unit-sub-vertical">الخططي P3</td>`;
+        else if (idx === 1) partCells = `<td rowspan="3" class="unit-main-vertical"><img src="${imgMainVert}" alt="الرئيسي" style="display:block; margin:auto; width:30px; height:150px;"></td><td class="unit-sub-vertical"><img src="${imgSubP2}" alt="البدني / المهاري P2" style="display:block; margin:auto; width:36px; height:122px;"></td>`;
+        else if (idx === 2) partCells = `<td rowspan="2" class="unit-sub-vertical"><img src="${imgSubP3}" alt="الخططي P3" style="display:block; margin:auto; width:36px; height:150px;"></td>`;
         else if (idx === 3) partCells = '';
         else if (idx === 4) partCells = `<td colspan="2" class="unit-part-cell">التهدئة</td>`;
 
@@ -1521,7 +1703,7 @@
           </div>
           <table class="unit-table">
             <colgroup>
-              <col style="width:28px;"><col style="width:40px;"><col style="width:54px;"><col style="width:115px;">
+              <col style="width:32px;"><col style="width:40px;"><col style="width:54px;"><col style="width:115px;">
               <col style="width:235px;"><col style="width:220px;"><col style="width:205px;"><col style="width:66px;">
               <col style="width:54px;"><col style="width:62px;"><col style="width:50px;">
             </colgroup>
@@ -1577,13 +1759,14 @@
       if (typeof html2canvas !== 'function') return alert('تعذر تحميل محرك تصوير الصفحة، تأكد من اتصالك بالإنترنت.');
       showToast('جاري تجهيز صورة الوحدة التدريبية HD...');
 
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
       const host = document.createElement('div');
       host.style.cssText = 'position:fixed; left:-9999px; top:0; width:1360px; background:#ffffff; z-index:-1;';
       host.innerHTML = buildPrintableUnitHTML();
       document.body.appendChild(host);
 
       try {
-        await new Promise(r => setTimeout(r, 150));
+        await new Promise(r => setTimeout(r, 160));
         const canvas = await html2canvas(host.firstElementChild, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
         const a = document.createElement('a');
         a.download = `Ziada_Training_Unit_HD_${Date.now()}.png`;
@@ -1597,12 +1780,12 @@
       }
     }
 
-    // تصدير الوحدة التدريبية فيديو: يظهر الجدول بالكامل وتشتغل التمارين بالترتيب داخل خانات «الإخراج»
+    // تصدير الوحدة التدريبية فيديو: يظهر الجدول بالكامل وتشتغل جميع التمارين بالترتيب داخل خانات «الإخراج»
     async function exportUnitVideo() {
       if (window.ZiadaPlan && !ZiadaPlan.checkExport('video', 'فيديو الوحدة التدريبية الكاملة HD')) return;
-      if (!window.MediaRecorder) return alert('متصفحك الحالي لا يدعم تسجيل الفيديو المباشر.');
       if (typeof html2canvas !== 'function') return alert('تعذر تحميل محرك تصوير الجدول، تأكد من اتصالك بالإنترنت.');
 
+      if (activeUnitEditIndex !== null) await finishUnitPitchEdit(true, false);
       syncUnitMetaFromUI();
 
       const modal = document.getElementById('exportProgressModal');
@@ -1612,11 +1795,15 @@
       modal.style.display = 'flex'; fill.style.width = '0%'; pctTxt.textContent = '0%';
       statusTxt.textContent = 'جاري تجهيز جدول الوحدة التدريبية والملاعب...';
 
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
       // التأكد من وجود صورة معاينة لأي ملعب مصمم قبل التقاط الجدول
       for (let i = 0; i < unitSession.rows.length; i++) {
         const pd = unitSession.rows[i].pitchData;
-        if (pd && !pd.previewImg && ((pd.items && pd.items.length) || (pd.drawings && pd.drawings.length))) {
-          pd.previewImg = await renderDataPitchPreview(pd, 840);
+        if (pd && ((pd.items && pd.items.length) || (pd.drawings && pd.drawings.length))) {
+          if (!pd.previewImg || (pd.frames && pd.frames.length >= 2)) {
+            pd.previewImg = await renderDataPitchPreview(pd, 840);
+          }
         }
       }
 
@@ -1632,9 +1819,7 @@
       const rawSlotRects = [];
 
       try {
-        if (document.fonts && document.fonts.ready) await document.fonts.ready;
         await new Promise(r => setTimeout(r, 180));
-
         const rootEl = host.firstElementChild;
         rootRect = rootEl.getBoundingClientRect();
 
@@ -1668,7 +1853,7 @@
         host.remove();
       }
 
-      // 2. تجهيز لوحة الفيديو HD 16:9 وتمركز الجدول بالكامل داخلها
+      // 2. تجهيز لوحة خلفية ثابتة للجدول بدقة 1600×900 (أسرع وأنقى أثناء التشفير)
       const w = 1600, h = 900, pad = 16;
       const fitScale = Math.min((w - pad * 2) / rootRect.width, (h - pad * 2) / rootRect.height);
       const drawW = rootRect.width * fitScale;
@@ -1676,26 +1861,32 @@
       const offsetX = (w - drawW) / 2;
       const offsetY = (h - drawH) / 2;
 
+      const bgTableCanvas = document.createElement('canvas');
+      bgTableCanvas.width = w; bgTableCanvas.height = h;
+      const bgCtx = bgTableCanvas.getContext('2d');
+      bgCtx.imageSmoothingEnabled = true; bgCtx.imageSmoothingQuality = 'high';
+      bgCtx.fillStyle = '#ffffff'; bgCtx.fillRect(0, 0, w, h);
+      bgCtx.drawImage(tableCanvas, offsetX, offsetY, drawW, drawH);
+
       const mapRect = (r) => r ? { x: offsetX + r.x * fitScale, y: offsetY + r.y * fitScale, w: r.w * fitScale, h: r.h * fitScale } : null;
       const mappedSlots = rawSlotRects.map(mapRect);
       const mappedRows = rawRowRects.map(mapRect);
 
-      // 3. تحديد الصفوف التي ستُشغَّل بالترتيب من الأعلى للأسفل
+      // 3. تحديد جميع الصفوف التي بها تصميم أو محتوى لتشغيلها بالترتيب من الأعلى للأسفل
       const rowsWithContentIdx = [];
       unitSession.rows.forEach((r, i) => {
         const pd = r.pitchData || {};
-        const hasAny = (pd.frames && pd.frames.length > 0) || (pd.items && pd.items.length > 0) || (pd.drawings && pd.drawings.length > 0) || (r.objective && r.objective.trim()) || (r.description && r.description.trim());
+        const hasAny = (pd.frames && pd.frames.length > 0) || (pd.items && pd.items.length > 0) || (pd.drawings && pd.drawings.length > 0) || (r.objective && r.objective.trim()) || (r.description && r.description.trim()) || (r.techPoints && r.techPoints.trim());
         if (hasAny) rowsWithContentIdx.push(i);
       });
       const playIndices = rowsWithContentIdx.length ? rowsWithContentIdx : [0, 1, 2, 3, 4];
 
-      // 4. تجهيز الخط الزمني التسلسلي لكل تمرين داخل خانته
+      // 4. بناء الخط الزمني الكامل لكل الأجزاء بالترتيب
       const timeline = [];
       let cursorMs = 0;
 
-      // نظرة افتتاحية سريعة على الجدول الكامل
-      timeline.push({ kind: 'overview', startMs: cursorMs, durMs: 750 });
-      cursorMs += 750;
+      timeline.push({ kind: 'overview', startMs: cursorMs, durMs: 700 });
+      cursorMs += 700;
 
       for (const rowIdx of playIndices) {
         const row = unitSession.rows[rowIdx];
@@ -1704,10 +1895,10 @@
         const frames = Array.isArray(pd.frames) ? pd.frames : [];
         const speedMs = parseInt(pd.animSpeed) || 1500;
 
-        let durMs = 2600;
+        let durMs = 2400;
         if (frames.length >= 2) {
           const segs = frames.length - 1;
-          durMs = 420 + segs * speedMs + Math.max(0, segs - 1) * 240 + 850;
+          durMs = 420 + segs * speedMs + Math.max(0, segs - 1) * 240 + 800;
         }
 
         timeline.push({
@@ -1726,12 +1917,10 @@
         cursorMs += durMs;
       }
 
-      // ثبات ختامي على الجدول الكامل
-      timeline.push({ kind: 'outro', startMs: cursorMs, durMs: 1100 });
-      cursorMs += 1100;
+      timeline.push({ kind: 'outro', startMs: cursorMs, durMs: 1000 });
+      cursorMs += 1000;
       const totalVideoMs = cursorMs;
 
-      // لوحة مساعدة عالية الدقة لرسم الملعب النشط ثم تصغيره بنقاء داخل خانة الإخراج
       const pitchBuf = document.createElement('canvas');
       const pitchBufCtx = pitchBuf.getContext('2d');
 
@@ -1740,7 +1929,7 @@
         seg.assets.forEach(a => posMap[a.id] = { left: a.left, top: a.top });
         if (!seg.frames || seg.frames.length < 2) return posMap;
 
-        const frames = seg.frames, speedMs = seg.speedMs, startHold = 420, wpHold = 240, endHold = 850;
+        const frames = seg.frames, speedMs = seg.speedMs, startHold = 420, wpHold = 240, endHold = 800;
         const segs = frames.length - 1;
         let fA = frames[0], fB = frames[0], t = 0;
 
@@ -1768,17 +1957,13 @@
       }
 
       const vCanvas = document.createElement('canvas'); vCanvas.width = w; vCanvas.height = h;
-      const vCtx = vCanvas.getContext('2d');
+      const vCtx = vCanvas.getContext('2d', { alpha: false });
       vCtx.imageSmoothingEnabled = true;
       vCtx.imageSmoothingQuality = 'high';
 
       function renderLiveTableFrame(elapsedMs, tick) {
-        // 1. الخلفية ورسم جدول الوحدة الكامل
-        vCtx.fillStyle = '#ffffff';
-        vCtx.fillRect(0, 0, w, h);
-        vCtx.drawImage(tableCanvas, offsetX, offsetY, drawW, drawH);
+        vCtx.drawImage(bgTableCanvas, 0, 0);
 
-        // 2. تحديد الجزء الحالي في الخط الزمني
         let seg = timeline[timeline.length - 1];
         for (const item of timeline) {
           if (elapsedMs >= item.startMs && elapsedMs < item.startMs + item.durMs) { seg = item; break; }
@@ -1788,7 +1973,6 @@
         if (seg.kind === 'row' && seg.slot) {
           const { slot, rowRect } = seg;
 
-          // تمييز الصف النشط بإطار وإضاءة خفيفة بدون تغطية النص
           if (rowRect) {
             vCtx.save();
             vCtx.fillStyle = 'rgba(250, 204, 21, 0.09)';
@@ -1799,7 +1983,6 @@
             vCtx.restore();
           }
 
-          // رندر الملعب المتحرك بدقة عالية على لوحة مؤقتة بنفس نسبة أبعاد خانة الإخراج
           const bufW = 960;
           const bufH = Math.max(200, Math.round(bufW * (slot.h / slot.w)));
           if (pitchBuf.width !== bufW || pitchBuf.height !== bufH) {
@@ -1812,13 +1995,11 @@
           drawPitchBackgroundHD(pitchBufCtx, bufW, bufH, seg.pd.pitchView || 'full', seg.pd.pitchBgColor || '#15803d');
           renderPitchEntitiesOnCtx(pitchBufCtx, bufW, bufH, bufSf, seg.pd.tacticalLinks || [], seg.pd.drawings || [], seg.assets, posMap, tick, true);
 
-          // لصق الملعب المتحرك مباشرة داخل خانة «الإخراج» في الجدول
           vCtx.save();
           drawRoundedRect(vCtx, slot.x, slot.y, slot.w, slot.h, 5);
           vCtx.clip();
           vCtx.drawImage(pitchBuf, slot.x, slot.y, slot.w, slot.h);
 
-          // شريط تقدم رفيع أسفل خانة الإخراج يوضح زمن التمرين الحالي
           const progressFrac = Math.max(0, Math.min(1, localMs / Math.max(1, seg.durMs)));
           vCtx.fillStyle = 'rgba(7, 11, 18, 0.55)';
           vCtx.fillRect(slot.x, slot.y + slot.h - 5, slot.w, 5);
@@ -1826,17 +2007,13 @@
           vCtx.fillRect(slot.x, slot.y + slot.h - 5, slot.w * progressFrac, 5);
           vCtx.restore();
 
-          // إطار متوهج حول خانة الإخراج النشطة + شارة "جاري التشغيل"
           vCtx.save();
           vCtx.strokeStyle = '#ec4899';
           vCtx.lineWidth = 3.5;
-          vCtx.shadowColor = 'rgba(236, 72, 153, 0.75)';
-          vCtx.shadowBlur = 10;
           drawRoundedRect(vCtx, slot.x, slot.y, slot.w, slot.h, 5);
           vCtx.stroke();
-          vCtx.shadowBlur = 0;
 
-          const badgeW = 76, badgeH = 20;
+          const badgeW = 78, badgeH = 20;
           const bx = slot.x + 6, by = slot.y + 6;
           vCtx.fillStyle = 'rgba(236, 72, 153, 0.94)';
           drawRoundedRect(vCtx, bx, by, badgeW, badgeH, 10);
@@ -1849,78 +2026,57 @@
           vCtx.restore();
         }
 
-        // نبضة بكسل غير مرئية لضمان استمرار تدفق الفريمات للمسجل
-        vCtx.fillStyle = tick % 2 === 0 ? 'rgba(0,0,0,0.02)' : 'rgba(255,255,255,0.02)';
-        vCtx.fillRect(w - 2, h - 2, 2, 2);
-
         return seg;
       }
 
-      const stream = vCanvas.captureStream(30), mimeType = getSupportedVideoMime();
-      let recorder;
-      try {
-        recorder = mimeType ? new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 7000000 }) : new MediaRecorder(stream, { videoBitsPerSecond: 7000000 });
-      } catch (e) {
-        try { recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream); }
-        catch (e2) { recorder = new MediaRecorder(stream); }
-      }
-      const actualMime = recorder.mimeType || mimeType || 'video/webm';
-      const isMp4 = actualMime.includes('mp4'), usedMime = isMp4 ? 'video/mp4' : 'video/webm', usedExt = isMp4 ? 'mp4' : 'webm';
-      const chunks = [];
-      recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
-
-      renderLiveTableFrame(0, 0);
-      await new Promise(r => setTimeout(r, 120));
-
-      const wallStart = performance.now();
-      recorder.start();
-      await new Promise(r => setTimeout(r, 120));
+      const onProgress = (pct, activeSeg) => {
+        fill.style.width = `${pct}%`;
+        pctTxt.textContent = `${pct}%`;
+        if (!activeSeg) return;
+        if (activeSeg.kind === 'overview') statusTxt.textContent = 'جاري تجهيز الجدول الكامل للوحدة...';
+        else if (activeSeg.kind === 'row') {
+          const orderNum = playIndices.indexOf(activeSeg.rowIdx) + 1;
+          statusTxt.textContent = `جاري تسجيل التمرين (${orderNum}/${playIndices.length}): ${activeSeg.row.partLabel}...`;
+        } else statusTxt.textContent = 'جاري إنهاء وحفظ ملف الفيديو...';
+      };
 
       try {
-        let elapsed = 0, lastNow = performance.now(), tickCount = 0;
-        await new Promise(resolve => {
-          function tick(now) {
-            const dt = Math.min(40, Math.max(8, now - lastNow));
-            lastNow = now;
-            elapsed += dt;
-            tickCount++;
-
-            const activeSeg = renderLiveTableFrame(Math.min(elapsed, totalVideoMs), tickCount);
-            if (activeSeg.kind === 'overview') statusTxt.textContent = 'جاري تصوير الجدول الكامل للوحدة...';
-            else if (activeSeg.kind === 'row') statusTxt.textContent = `جاري تشغيل التمرين داخل الجدول: ${activeSeg.row.partLabel}...`;
-            else statusTxt.textContent = 'جاري إنهاء وحفظ ملف الفيديو...';
-
-            const pct = Math.min(98, Math.round((elapsed / totalVideoMs) * 98));
-            fill.style.width = `${pct}%`; pctTxt.textContent = `${pct}%`;
-
-            if (elapsed < totalVideoMs) requestAnimationFrame(tick);
-            else resolve();
-          }
-          requestAnimationFrame(tick);
+        let finalBlob = await encodeDeterministicCanvasMP4({
+          canvas: vCanvas,
+          totalDurationMs: totalVideoMs,
+          fps: 30,
+          bitrate: 7000000,
+          renderFrame: renderLiveTableFrame,
+          onProgress
         });
+        let usedExt = 'mp4';
 
-        for (let k = 0; k < 12; k++) {
-          renderLiveTableFrame(totalVideoMs, k);
-          await new Promise(r => setTimeout(r, 34));
+        if (!finalBlob) {
+          usedExt = 'webm';
+          finalBlob = await encodeFallbackWebM({
+            canvas: vCanvas,
+            totalDurationMs: totalVideoMs,
+            bitrate: 6000000,
+            renderFrame: renderLiveTableFrame,
+            onProgress
+          });
         }
 
-        const finalDuration = Math.round(performance.now() - wallStart);
-        recorder.onstop = () => {
-          const rawBlob = new Blob(chunks, { type: usedMime });
-          const downloadBlob = (finalBlob) => {
-            const dlUrl = URL.createObjectURL(finalBlob);
-            const a = document.createElement('a'); a.href = dlUrl; a.download = `Ziada_Training_Unit_Table_HD_${Date.now()}.${usedExt}`; a.click();
-            setTimeout(() => URL.revokeObjectURL(dlUrl), 15000);
-            fill.style.width = '100%'; pctTxt.textContent = '100%';
-            setTimeout(() => { modal.style.display = 'none'; showToast(`تم تصدير فيديو الجدول الحي للوحدة (${usedExt.toUpperCase()}) ✓`); }, 350);
-          };
-          if (!isMp4 && typeof ysFixWebmDuration === 'function') ysFixWebmDuration(rawBlob, finalDuration, downloadBlob);
-          else downloadBlob(rawBlob);
-        };
-        if (typeof recorder.requestData === 'function') { try { recorder.requestData(); } catch (e) {} }
-        recorder.stop();
+        if (!finalBlob) throw new Error('لم يتمكن المتصفح من إنشاء ملف الفيديو.');
+
+        const dlUrl = URL.createObjectURL(finalBlob);
+        const a = document.createElement('a');
+        a.href = dlUrl;
+        a.download = `Ziada_Training_Unit_Table_HD_${Date.now()}.${usedExt}`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(dlUrl), 15000);
+
+        fill.style.width = '100%'; pctTxt.textContent = '100%';
+        setTimeout(() => {
+          modal.style.display = 'none';
+          showToast(`تم تصدير جميع تمارين الوحدة (${playIndices.length} أجزاء) بصيغة ${usedExt.toUpperCase()} ✓`);
+        }, 300);
       } catch (err) {
-        try { recorder.stop(); } catch (e) {}
         modal.style.display = 'none';
         alert('حدث خطأ أثناء تصدير فيديو الوحدة: ' + err.message);
       }
@@ -1970,27 +2126,12 @@
     }
 
     // ==========================================
-    // تصدير فيديو MP4 H.264 كامل حتى آخر فريم (بدون قص النهاية)
+    // تصدير فيديو التدريب والخطط (MP4 قياسي فريم بفريم بدون قص النهاية)
     // ==========================================
-    function getSupportedVideoMime() {
-      const types = [
-        'video/mp4;codecs=avc1.42E01E',
-        'video/mp4;codecs=avc1.4d002a',
-        'video/mp4;codecs=h264',
-        'video/mp4',
-        'video/webm;codecs=vp8',
-        'video/webm;codecs=vp9',
-        'video/webm'
-      ];
-      for (const t of types) { if (window.MediaRecorder && MediaRecorder.isTypeSupported(t)) return t; }
-      return '';
-    }
-
     async function exportVideo(pitchId) {
       if (window.ZiadaPlan && !ZiadaPlan.checkExport('video', 'فيديو التدريب والخطط HD')) return;
       const tabPrefix = pitchId === 'trainPitch' ? 'train' : 'match', frames = animationData[tabPrefix].frames;
       if (frames.length < 2) return alert('الرجاء حفظ إطارين على الأقل لتصدير الفيديو.');
-      if (!window.MediaRecorder) return alert('متصفحك الحالي لا يدعم تسجيل الفيديو المباشر.');
 
       deselectAll();
       const modal = document.getElementById('exportProgressModal'), fill = document.getElementById('exportProgressFill'), pctTxt = document.getElementById('exportPercentText');
@@ -2002,25 +2143,11 @@
       const speedMs = parseInt(document.getElementById(`${tabPrefix}AnimSpeed`).value) || 1500;
 
       const vCanvas = document.createElement('canvas'); vCanvas.width = w; vCanvas.height = h;
-      const vCtx = vCanvas.getContext('2d');
-      const stream = vCanvas.captureStream(30), mimeType = getSupportedVideoMime();
-
-      let recorder;
-      try {
-        recorder = mimeType ? new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 6000000 }) : new MediaRecorder(stream, { videoBitsPerSecond: 6000000 });
-      } catch (e) {
-        try { recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream); }
-        catch (e2) { recorder = new MediaRecorder(stream); }
-      }
-      const actualMime = recorder.mimeType || mimeType || 'video/webm';
-      const isMp4 = actualMime.includes('mp4'), usedMime = isMp4 ? 'video/mp4' : 'video/webm', usedExt = isMp4 ? 'mp4' : 'webm';
-
-      const chunks = [];
-      recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      const vCtx = vCanvas.getContext('2d', { alpha: false });
 
       const startHoldMs = 550;
       const waypointHoldMs = 260;
-      const endHoldMs = 1700;
+      const endHoldMs = 1500;
       const segs = frames.length - 1;
       const totalAnimMs = startHoldMs + segs * speedMs + Math.max(0, segs - 1) * waypointHoldMs + endHoldMs;
 
@@ -2056,55 +2183,44 @@
         return posMap;
       }
 
-      renderPitchFrameHD(vCtx, w, h, sf, pitchId, assets, buildPosMapAtTime(0), 0);
-      await new Promise(r => setTimeout(r, 120));
-
-      const wallStart = performance.now();
-      recorder.start();
-      await new Promise(r => setTimeout(r, 120));
+      const renderFrame = (elapsedMs, tick) => {
+        renderPitchFrameHD(vCtx, w, h, sf, pitchId, assets, buildPosMapAtTime(elapsedMs), tick);
+      };
+      const onProgress = (pct) => { fill.style.width = `${pct}%`; pctTxt.textContent = `${pct}%`; };
 
       try {
-        let elapsed = 0, lastNow = performance.now(), tickCount = 0;
-        await new Promise(resolve => {
-          function tick(now) {
-            const dt = Math.min(40, Math.max(8, now - lastNow));
-            lastNow = now;
-            elapsed += dt;
-            tickCount++;
-
-            renderPitchFrameHD(vCtx, w, h, sf, pitchId, assets, buildPosMapAtTime(Math.min(elapsed, totalAnimMs)), tickCount);
-
-            const pct = Math.min(98, Math.round((elapsed / totalAnimMs) * 98));
-            fill.style.width = `${pct}%`; pctTxt.textContent = `${pct}%`;
-
-            if (elapsed < totalAnimMs) requestAnimationFrame(tick);
-            else resolve();
-          }
-          requestAnimationFrame(tick);
+        let finalBlob = await encodeDeterministicCanvasMP4({
+          canvas: vCanvas,
+          totalDurationMs: totalAnimMs,
+          fps: 30,
+          bitrate: 6000000,
+          renderFrame,
+          onProgress
         });
+        let usedExt = 'mp4';
 
-        const finalMap = buildPosMapAtTime(totalAnimMs);
-        for (let k = 0; k < 12; k++) {
-          renderPitchFrameHD(vCtx, w, h, sf, pitchId, assets, finalMap, k);
-          await new Promise(r => setTimeout(r, 34));
+        if (!finalBlob) {
+          usedExt = 'webm';
+          finalBlob = await encodeFallbackWebM({
+            canvas: vCanvas,
+            totalDurationMs: totalAnimMs,
+            bitrate: 5500000,
+            renderFrame,
+            onProgress
+          });
         }
 
-        const finalDuration = Math.round(performance.now() - wallStart);
-        recorder.onstop = () => {
-          const rawBlob = new Blob(chunks, { type: usedMime });
-          const downloadBlob = (finalBlob) => {
-            const dlUrl = URL.createObjectURL(finalBlob);
-            const a = document.createElement('a'); a.href = dlUrl; a.download = `Ziada_Tactical_HD_${Date.now()}.${usedExt}`; a.click();
-            setTimeout(() => URL.revokeObjectURL(dlUrl), 15000);
-            fill.style.width = '100%'; pctTxt.textContent = '100%';
-            setTimeout(() => { modal.style.display = 'none'; showToast(`تم تصدير الفيديو كامل (${usedExt.toUpperCase()}) ✓`); }, 350);
-          };
-          if (!isMp4 && typeof ysFixWebmDuration === 'function') ysFixWebmDuration(rawBlob, finalDuration, downloadBlob);
-          else downloadBlob(rawBlob);
-        };
-        if (typeof recorder.requestData === 'function') { try { recorder.requestData(); } catch (e) {} }
-        recorder.stop();
-      } catch (err) { try { recorder.stop(); } catch (e) {} modal.style.display = 'none'; alert('حدث خطأ أثناء تصدير الفيديو: ' + err.message); }
+        if (!finalBlob) throw new Error('تعذر إنشاء ملف الفيديو.');
+
+        const dlUrl = URL.createObjectURL(finalBlob);
+        const a = document.createElement('a'); a.href = dlUrl; a.download = `Ziada_Tactical_HD_${Date.now()}.${usedExt}`; a.click();
+        setTimeout(() => URL.revokeObjectURL(dlUrl), 15000);
+        fill.style.width = '100%'; pctTxt.textContent = '100%';
+        setTimeout(() => { modal.style.display = 'none'; showToast(`تم تصدير الفيديو كامل (${usedExt.toUpperCase()}) ✓`); }, 300);
+      } catch (err) {
+        modal.style.display = 'none';
+        alert('حدث خطأ أثناء تصدير الفيديو: ' + err.message);
+      }
     }
 
     // ==========================================
