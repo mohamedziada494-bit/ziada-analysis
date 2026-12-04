@@ -322,7 +322,7 @@
           <div class="export-step-label"><i class="fa-solid fa-layer-group"></i><span>2. نوع ملف التصدير:</span></div>
           <div class="export-radio-group">
             <label class="export-radio-item selected" id="lblTypeMerged"><input type="radio" name="exportTypeMode" value="merged_full" checked onchange="updateExportUI()"><span>فيديو كامل مجمّع (مع فواصل الحالات)</span></label>
-            <label class="export-radio-item" id="lblTypeFolders"><input type="radio" name="exportTypeMode" value="category_folders" onchange="updateExportUI()"><span>كل حالة منفصلة داخل فولدرات حسب التصنيف (مثل Once)</span></label>
+            <label class="export-radio-item" id="lblTypeFolders"><input type="radio" name="exportTypeMode" value="category_folders" onchange="updateExportUI()"><span>كل حالة منفصلة داخل فولدرات حسب التصنيف</span></label>
             <label class="export-radio-item" id="lblTypeCatMerged"><input type="radio" name="exportTypeMode" value="category_merged" onchange="updateExportUI()"><span>تصنيف محدد في فيديو واحد مجمّع</span></label>
           </div>
         </div>
@@ -335,7 +335,7 @@
         <div class="export-step-box" id="folderDeliveryBox" style="display:none;">
           <div class="export-step-label"><i class="fa-solid fa-folder-tree"></i><span>طريقة حفظ الفولدرات:</span></div>
           <select id="exportFolderDelivery" class="input-field">
-            <option value="direct" selected>📁 فولدرات مباشرة على الجهاز (مثل Once)</option>
+            <option value="direct" selected>📁 فولدرات مباشرة على الجهاز</option>
             <option value="zip">🗜️ ملف مضغوط ZIP مقسّم فولدرات</option>
           </select>
         </div>
@@ -1580,7 +1580,7 @@
     });
 
     // ==========================================
-    // محرك تصدير MP4 القياسي (فولدرات مثل Once + تنزيل فردي + إصلاح التوقف)
+    // محرك تصدير MP4 القياسي (فولدرات حسب التصنيف + تنزيل فردي + إصلاح التوقف)
     // ==========================================
     function updateExportUI() {
       const ovMode = document.querySelector('input[name="exportOverlayMode"]:checked').value;
@@ -2037,7 +2037,6 @@
       const defaultExt = likelyMp4 ? 'mp4' : 'webm';
       const baseName = `${String(idx + 1).padStart(2, '0')}_${sanitizeFileName(c.category)}_${formatTime(c.start).replace(':', '-')}`;
 
-      // فتح نافذة الحفظ فوراً قبل أي await للحفاظ على إذن المتصفح
       let fileHandle = null;
       if ('showSaveFilePicker' in window) {
         try {
@@ -2090,7 +2089,7 @@
       }
     }
 
-    // محرك التصدير الرئيسي (فيديو مجمّع / تصنيف مجمّع / فولدرات حسب التصنيف مثل Once)
+    // محرك التصدير الرئيسي (فيديو مجمّع / تصنيف مجمّع / فولدرات حسب التصنيف)
     async function runExportEngine() {
       if (window.ZiadaPlan && !ZiadaPlan.checkExport('video', 'تصدير فيديو التحليل التكتيكي HD')) return;
       if (isExportRunning) return;
@@ -2116,7 +2115,6 @@
       const defaultExt = likelyMp4 ? 'mp4' : 'webm';
       const wantDirectFolders = (typeMode === 'category_folders' && folderDelivery === 'direct' && 'showDirectoryPicker' in window);
 
-      // طلب مكان الحفظ أو الفولدر فوراً أثناء استجابة الضغطة (User Gesture)
       let pickedRootDir = null, singleFileHandle = null;
       if (wantDirectFolders) {
         try {
@@ -2172,7 +2170,7 @@
           statusMsg.innerText = `تم التصدير بنجاح (${ext.toUpperCase()} قياسي) 🚀`;
           showToast(`تم تصدير الفيديو (${ext.toUpperCase()}) بنجاح ✓`);
         } else {
-          // تصدير كل حالة منفصلة داخل فولدرات حسب التصنيف (مثل Once)
+          // تصدير كل حالة منفصلة داخل فولدرات حسب التصنيف
           const matchFolderName = sanitizeFileName(matchTitle || `Ziada_Clips_${new Date().toISOString().slice(0, 10)}`);
           const catCounters = {};
           const catDirCache = {};
@@ -2220,7 +2218,6 @@
             }
 
             exportedCount++;
-            // استراحة قصيرة لتفريغ ذاكرة كارت الشاشة ومنع تعليق التشفير
             await sleepMs(220);
           }
 
