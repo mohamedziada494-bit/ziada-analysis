@@ -7,6 +7,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/fix-webm-duration@1.0.6/fix-webm-duration.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="plan-guard.js"></script>
 
   <style>
@@ -30,6 +31,16 @@
     .tab-content { display:none; }
     .tab-content.active { display:block; animation:fadeIn 0.3s ease; }
     @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+    /* بانر وضع تعديل ملعب من الوحدة التدريبية */
+    .unit-edit-banner { display:none; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:linear-gradient(135deg,#065f46,#047857); border:2px solid #34d399; padding:11px 16px; border-radius:12px; margin-bottom:10px; box-shadow:0 6px 24px rgba(16,185,129,0.28); }
+    .unit-edit-banner.visible { display:flex; }
+    .unit-edit-banner-title { font-size:14px; font-weight:900; color:#ffffff; display:flex; align-items:center; gap:8px; }
+    .unit-edit-banner-actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .btn-unit-save-return { background:#facc15; color:#070b12; border:none; padding:8px 18px; border-radius:8px; font-weight:900; font-size:13px; cursor:pointer; display:inline-flex; align-items:center; gap:7px; box-shadow:0 4px 12px rgba(0,0,0,0.3); }
+    .btn-unit-save-return:hover { filter:brightness(1.08); transform:translateY(-1px); }
+    .btn-unit-cancel-return { background:#1f2937; color:#fca5a5; border:1px solid #ef4444; padding:8px 14px; border-radius:8px; font-weight:800; font-size:13px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+    .btn-unit-cancel-return:hover { background:#ef4444; color:#fff; }
 
     /* شريط تخصيص ألوان التدريب */
     .theme-colors-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:var(--card-bg); border:1px solid var(--border-color); border-radius:10px; padding:8px 14px; margin-bottom:10px; }
@@ -118,6 +129,67 @@
     .player-node.has-image img { display:block; }
     .player-label { position:absolute; bottom:-21px; background:rgba(0,0,0,0.85); color:#fff; font-size:10.5px; padding:1px 7px; border-radius:4px; white-space:nowrap; font-weight:800; pointer-events:none; box-shadow:0 2px 5px rgba(0,0,0,0.5); }
 
+    /* ==================== تنسيقات تابة الوحدة التدريبية الكاملة ==================== */
+    .unit-toolbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:var(--card-bg); border:1px solid var(--border-color); border-radius:10px; padding:10px 14px; margin-bottom:12px; }
+    .unit-toolbar-hint { font-size:12.5px; color:#cbd5e1; font-weight:700; display:flex; align-items:center; gap:7px; }
+    .unit-sheet-scroll { width:100%; overflow-x:auto; border-radius:12px; box-shadow:0 12px 35px rgba(0,0,0,0.6); }
+    .unit-sheet { background:#ffffff; color:#0f172a; min-width:1180px; padding:14px 16px 16px; border-radius:12px; border:2px solid #16a34a; direction:rtl; }
+
+    .unit-title-bar { text-align:center; margin-bottom:8px; }
+    .unit-title-input { width:100%; max-width:520px; text-align:center; font-size:20px; font-weight:900; color:#0f172a; background:transparent; border:1px dashed transparent; border-radius:6px; padding:2px 8px; outline:none; }
+    .unit-title-input:hover, .unit-title-input:focus { border-color:#0284c7; background:#f0f9ff; }
+
+    .unit-meta-grid { display:flex; flex-direction:column; gap:3px; margin-bottom:10px; }
+    .unit-meta-row { display:grid; grid-template-columns:1.1fr 0.95fr 1.15fr 1.85fr; align-items:center; gap:6px; padding:5px 10px; border-radius:4px; font-size:13px; font-weight:800; }
+    .unit-meta-row.row-blue { background:#009fe3; color:#ffffff; border:1px solid #0284c7; }
+    .unit-meta-row.row-green { background:#22b14c; color:#ffffff; border:1px solid #15803d; }
+    .unit-meta-field { display:flex; align-items:center; gap:6px; min-width:0; }
+    .unit-meta-field label { white-space:nowrap; font-weight:900; color:#071324; }
+    .unit-meta-field.is-obj label { color:#071324; }
+    .unit-meta-field input { flex:1; min-width:45px; background:rgba(255,255,255,0.16); color:#ffffff; border:1px solid rgba(255,255,255,0.35); border-radius:4px; padding:2px 7px; font-size:13px; font-weight:800; outline:none; }
+    .unit-meta-field input::placeholder { color:rgba(255,255,255,0.75); }
+    .unit-meta-field input:focus { background:rgba(255,255,255,0.28); border-color:#ffffff; }
+    .unit-meta-field input.load-badge-input { background:#facc15; color:#070b12; border-color:#ca8a04; text-align:center; max-width:95px; font-weight:900; }
+    .unit-meta-field input.load-badge-input::placeholder { color:#422006; }
+
+    .unit-table { width:100%; border-collapse:collapse; table-layout:fixed; border:2px solid #0f172a; background:#ffffff; color:#0f172a; }
+    .unit-table th, .unit-table td { border:1.5px solid #4d7c0f; vertical-align:middle; text-align:center; padding:4px; }
+    .unit-table thead th { background:#009fe3; color:#ffffff; font-size:13px; font-weight:900; padding:6px 4px; border-color:#0f172a; }
+    .unit-table thead tr.sub-head th { background:#22b14c; color:#ffffff; font-size:11.5px; padding:4px 2px; }
+
+    .unit-part-cell { background:#22b14c; color:#ffffff; font-weight:900; font-size:13.5px; line-height:1.45; }
+    .unit-main-vertical { background:#16a34a; color:#ffffff; font-weight:900; font-size:15px; writing-mode:vertical-rl; transform:rotate(180deg); letter-spacing:1px; width:30px; }
+    .unit-sub-vertical { background:#22b14c; color:#ffffff; font-weight:900; font-size:12.5px; writing-mode:vertical-rl; transform:rotate(180deg); line-height:1.35; width:38px; padding:6px 2px !important; }
+
+    .unit-cell-input { width:100%; background:transparent; border:1px dashed transparent; border-radius:4px; color:#0f172a; font-size:12.5px; font-weight:800; text-align:center; padding:4px 3px; outline:none; }
+    .unit-cell-input:hover, .unit-cell-input:focus { border-color:#0284c7; background:#f0f9ff; }
+
+    .unit-cell-textarea { width:100%; min-height:112px; background:transparent; border:1px dashed transparent; border-radius:4px; color:#0f172a; font-size:12px; font-weight:700; line-height:1.55; padding:5px 6px; resize:vertical; outline:none; text-align:right; }
+    .unit-cell-textarea.centered { text-align:center; min-height:74px; font-weight:800; }
+    .unit-cell-textarea:hover, .unit-cell-textarea:focus { border-color:#0284c7; background:#f0f9ff; }
+
+    /* خانة الإخراج (الملعب التفاعلي داخل الجدول) */
+    .unit-pitch-cell { padding:4px !important; background:#f8fafc; }
+    .unit-pitch-trigger { position:relative; width:100%; height:128px; border-radius:6px; overflow:hidden; cursor:pointer; border:2px solid #15803d; background:#15803d; display:flex; align-items:center; justify-content:center; transition:transform 0.2s, box-shadow 0.2s; }
+    .unit-pitch-trigger:hover { transform:scale(1.02); box-shadow:0 0 0 3px #ec4899, 0 6px 18px rgba(0,0,0,0.35); }
+    .unit-pitch-placeholder { position:relative; width:100%; height:100%; background:linear-gradient(180deg,#16a34a 0%,#15803d 50%,#166534 100%); background-image:repeating-linear-gradient(0deg,rgba(255,255,255,0.06) 0px,rgba(255,255,255,0.06) 14px,rgba(0,0,0,0.05) 14px,rgba(0,0,0,0.05) 28px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; }
+    .unit-pitch-placeholder::before { content:''; position:absolute; inset:6px; border:1.5px solid rgba(255,255,255,0.8); pointer-events:none; }
+    .unit-pitch-placeholder::after { content:''; position:absolute; top:50%; left:6px; right:6px; height:1.5px; background:rgba(255,255,255,0.75); pointer-events:none; }
+    .unit-pitch-center-dot { position:absolute; width:28px; height:28px; border:1.5px solid rgba(255,255,255,0.8); border-radius:50%; pointer-events:none; }
+    .unit-pitch-cta { position:relative; z-index:3; background:rgba(7,11,18,0.82); color:#f8fafc; border:1px solid #38bdf8; border-radius:999px; padding:4px 11px; font-size:11px; font-weight:800; display:inline-flex; align-items:center; gap:5px; box-shadow:0 4px 12px rgba(0,0,0,0.45); }
+    .unit-pitch-preview-img { width:100%; height:100%; object-fit:cover; display:none; }
+    .unit-pitch-trigger.has-design .unit-pitch-placeholder { display:none; }
+    .unit-pitch-trigger.has-design .unit-pitch-preview-img { display:block; }
+    .unit-pitch-hover-edit { position:absolute; inset:0; background:rgba(7,11,18,0.58); color:#fff; display:none; flex-direction:column; align-items:center; justify-content:center; gap:4px; font-size:11.5px; font-weight:900; z-index:4; }
+    .unit-pitch-trigger.has-design:hover .unit-pitch-hover-edit { display:flex; }
+    .unit-pitch-frames-badge { position:absolute; bottom:5px; left:5px; z-index:3; background:rgba(236,72,153,0.92); color:#fff; font-size:10px; font-weight:800; padding:1px 7px; border-radius:999px; display:none; align-items:center; gap:4px; box-shadow:0 2px 6px rgba(0,0,0,0.4); }
+    .unit-pitch-frames-badge.show { display:inline-flex; }
+
+    /* نسخة تصدير نظيفة للـ PDF والصورة */
+    .unit-export-mirror { background:#ffffff; color:#0f172a; padding:12px 14px; border:2px solid #16a34a; direction:rtl; font-family:'Cairo',sans-serif; }
+    .unit-export-mirror .unit-text-val { white-space:pre-wrap; word-break:break-word; font-size:11.5px; font-weight:700; line-height:1.5; text-align:right; padding:4px 5px; color:#0f172a; }
+    .unit-export-mirror .unit-text-val.center { text-align:center; font-weight:800; }
+
     .action-bar { padding:12px 0; display:flex; justify-content:center; gap:8px; flex-wrap:wrap; }
     .btn-action { background:var(--primary); color:#fff; border:none; padding:8px 16px; border-radius:8px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:7px; font-size:13px; transition:0.2s; }
     .btn-action:hover { filter:brightness(1.1); transform:translateY(-1px); }
@@ -154,12 +226,12 @@
     }
 
     @media print {
-      body { background:#fff; padding:0; }
+      body { background:#fff; padding:0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
       body * { visibility:hidden; }
       #printArea, #printArea * { visibility:visible; }
-      #printArea { position:absolute; left:0; top:0; width:100%; background:#fff; color:#000; padding:20px; direction:rtl; }
-      .print-header { text-align:center; border-bottom:2px solid #000; margin-bottom:16px; padding-bottom:10px; }
-      .print-notes { margin-top:16px; border:1px solid #000; padding:14px; background:#f8fafc; font-size:14px; white-space:pre-wrap; color:#000; }
+      #printArea { position:absolute; left:0; top:0; width:100%; background:#fff; color:#000; padding:12px; direction:rtl; }
+      .print-header { text-align:center; border-bottom:2px solid #000; margin-bottom:14px; padding-bottom:8px; }
+      .print-notes { margin-top:14px; border:1px solid #000; padding:12px; background:#f8fafc; font-size:14px; white-space:pre-wrap; color:#000; }
       .print-img { width:100%; max-height:540px; object-fit:contain; border:2px solid #000; margin-top:12px; }
     }
   </style>
@@ -193,9 +265,12 @@
   <input type="file" id="hiddenPlayerPhotoInput" accept="image/*" style="display:none;">
 
   <div id="printArea" style="display:none;">
-    <div class="print-header"><h1 style="color:#000;">Ziada Analysis | التقرير الفني والتكتيكي</h1><h3 id="printDate" style="color:#334155;"></h3></div>
-    <img id="printPitchImg" class="print-img" src="">
-    <div class="print-notes" id="printNotesText"></div>
+    <div id="printStandardContent">
+      <div class="print-header"><h1 style="color:#000;">Ziada Analysis | التقرير الفني والتكتيكي</h1><h3 id="printDate" style="color:#334155;"></h3></div>
+      <img id="printPitchImg" class="print-img" src="">
+      <div class="print-notes" id="printNotesText"></div>
+    </div>
+    <div id="printUnitContent" style="display:none;"></div>
   </div>
 
   <div class="modal-overlay" id="recoveryModal">
@@ -233,10 +308,11 @@
     <div class="tabs-container">
       <button class="tab-btn active" id="tabBtn-training" onclick="switchTab('training', this)"><i class="fa-solid fa-clipboard-list"></i> تصميم التدريبات والتحركات</button>
       <button class="tab-btn" id="tabBtn-match" onclick="switchTab('match', this)"><i class="fa-solid fa-chess-board"></i> خطط المباريات (Formations)</button>
+      <button class="tab-btn" id="tabBtn-unit" onclick="switchTab('unit', this)"><i class="fa-solid fa-table-list"></i> وحدة تدريبية كاملة</button>
     </div>
 
     <!-- شريط تخصيص ألوان التدريب والملعب -->
-    <div class="theme-colors-bar">
+    <div class="theme-colors-bar" id="themeColorsBar">
       <div class="theme-group">
         <span style="color:var(--accent);"><i class="fa-solid fa-palette"></i> ألوان التدريب:</span>
         <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;">فريق 1: <input type="color" id="team1ColorInput" class="color-picker-ui" value="#ef4444" oninput="setTeamColor(1, this.value)"></label>
@@ -255,6 +331,18 @@
 
     <!-- ==================== التاب الأول: تصميم التدريبات ==================== -->
     <div id="trainingTab" class="tab-content active">
+      <!-- بانر يظهر فقط عند فتح ملعب من تابة الوحدة التدريبية الكاملة -->
+      <div class="unit-edit-banner" id="unitEditBanner">
+        <div class="unit-edit-banner-title">
+          <i class="fa-solid fa-diagram-project" style="color:#fde047;"></i>
+          <span id="unitEditBannerLabel">جاري تصميم إخراج التمرين...</span>
+        </div>
+        <div class="unit-edit-banner-actions">
+          <button type="button" class="btn-unit-save-return" onclick="finishUnitPitchEdit(true, true)"><i class="fa-solid fa-check-double"></i> حفظ الإخراج والإطارات والعودة للوحدة</button>
+          <button type="button" class="btn-unit-cancel-return" onclick="finishUnitPitchEdit(false, true)"><i class="fa-solid fa-xmark"></i> إلغاء</button>
+        </div>
+      </div>
+
       <div class="workspace-grid">
         <aside class="tools-panel" id="trainingTools">
           <div class="tools-title">مكتبة العناصر</div>
@@ -346,11 +434,17 @@
         <button class="anim-btn" style="background:#b91c1c;" onclick="clearFrames('train')"><i class="fa-solid fa-trash-can"></i> مسح الإطارات</button>
       </div>
 
-      <div class="action-bar">
+      <div class="action-bar" id="trainStandaloneActionBar">
         <button class="btn-action" style="background:#4b5563;" onclick="clearPitch('trainPitch')"><i class="fa-solid fa-broom"></i> تنظيف الملعب</button>
         <button class="btn-action" style="background:var(--accent); color:#070b12;" onclick="exportPDF('trainPitch')"><i class="fa-solid fa-file-pdf"></i> طباعة التقرير (PDF)</button>
         <button class="btn-action" style="background:var(--success);" onclick="printPitch('trainPitch')"><i class="fa-solid fa-image"></i> حفظ كصورة HD</button>
         <button class="btn-action" onclick="exportVideo('trainPitch')"><i class="fa-solid fa-video"></i> تصدير فيديو MP4 HD</button>
+      </div>
+
+      <div class="action-bar" id="trainUnitEditActionBar" style="display:none;">
+        <button class="btn-action" style="background:#4b5563;" onclick="clearPitch('trainPitch')"><i class="fa-solid fa-broom"></i> تنظيف هذا الملعب</button>
+        <button class="btn-action" style="background:#10b981; padding:10px 26px; font-size:14px;" onclick="finishUnitPitchEdit(true, true)"><i class="fa-solid fa-check-double"></i> حفظ الإخراج والحركة والعودة للوحدة التدريبية</button>
+        <button class="btn-action" style="background:#dc2626;" onclick="finishUnitPitchEdit(false, true)"><i class="fa-solid fa-xmark"></i> إلغاء التعديلات</button>
       </div>
     </div>
 
@@ -429,6 +523,84 @@
         <button class="btn-action" onclick="exportVideo('matchPitch')"><i class="fa-solid fa-video"></i> تصدير فيديو MP4 HD</button>
       </div>
     </div>
+
+    <!-- ==================== التاب الثالث: وحدة تدريبية كاملة ==================== -->
+    <div id="unitTab" class="tab-content">
+      <div class="unit-toolbar">
+        <div class="unit-toolbar-hint">
+          <i class="fa-solid fa-circle-info" style="color:var(--cyan);"></i>
+          <span>اضغط على أي خانة للكتابة، واضغط على أي <b>ملعب في عمود «الإخراج»</b> لفتح أدوات الرسم وحفظ إطارات الحركة الخاصة بهذا التمرين.</span>
+        </div>
+        <button type="button" class="btn-action" style="background:#374151; padding:6px 13px; font-size:12px;" onclick="resetUnitSession()"><i class="fa-solid fa-rotate-right"></i> تفريغ الوحدة</button>
+      </div>
+
+      <div class="unit-sheet-scroll">
+        <div class="unit-sheet" id="unitSheetContainer">
+          <!-- عنوان الوحدة -->
+          <div class="unit-title-bar">
+            <input type="text" id="unitTitleInput" class="unit-title-input" value="وحدة التدريب اليومية (31)" placeholder="عنوان الوحدة التدريبية" oninput="syncUnitMetaFromUI()">
+          </div>
+
+          <!-- شريط بيانات الوحدة العلوي -->
+          <div class="unit-meta-grid">
+            <div class="unit-meta-row row-blue">
+              <div class="unit-meta-field"><label>المرحلة :</label><input type="text" id="unitStageInput" placeholder="المنافسة الدور 2" oninput="syncUnitMetaFromUI()"></div>
+              <div class="unit-meta-field"><label>الأسبوع :</label><input type="text" id="unitWeekInput" placeholder="الرابع عشر" oninput="syncUnitMetaFromUI()"></div>
+              <div class="unit-meta-field"><label>درجة الحمل الأسبوعي :</label><input type="text" id="unitWeeklyLoadInput" class="load-badge-input" placeholder="عالي" oninput="syncUnitMetaFromUI()"></div>
+              <div class="unit-meta-field is-obj"><label>هدف الوحدة :</label><input type="text" id="unitMainObjInput" placeholder="الإسناد + تحمل دوري تنفسي" oninput="syncUnitMetaFromUI()"></div>
+            </div>
+            <div class="unit-meta-row row-green">
+              <div class="unit-meta-field"><label>اليوم :</label><input type="text" id="unitDayInput" placeholder="السبت 30 / 11" oninput="syncUnitMetaFromUI()"></div>
+              <div class="unit-meta-field"><label>زمن الوحدة :</label><input type="text" id="unitDurationInput" placeholder="90 دقيقة" oninput="syncUnitMetaFromUI()"></div>
+              <div class="unit-meta-field"><label>درجة الحمل اليومي :</label><input type="text" id="unitDailyLoadInput" class="load-badge-input" placeholder="عالي" oninput="syncUnitMetaFromUI()"></div>
+              <div class="unit-meta-field is-obj"><label>الهدف التكميلي :</label><input type="text" id="unitSubObjInput" placeholder="تحمل قوة + بناء الهجوم من الخلف" oninput="syncUnitMetaFromUI()"></div>
+            </div>
+          </div>
+
+          <!-- جدول الوحدة التدريبية (5 تمارين + 5 ملاعب إخراج تفاعلية) -->
+          <table class="unit-table" id="unitMainTable">
+            <colgroup>
+              <col style="width:30px;">
+              <col style="width:42px;">
+              <col style="width:58px;">
+              <col style="width:118px;">
+              <col style="width:235px;">
+              <col style="width:225px;">
+              <col style="width:210px;">
+              <col style="width:68px;">
+              <col style="width:56px;">
+              <col style="width:64px;">
+              <col style="width:52px;">
+            </colgroup>
+            <thead>
+              <tr>
+                <th rowspan="2" colspan="2">الجزء</th>
+                <th rowspan="2">الزمن</th>
+                <th rowspan="2">هدف التمرين</th>
+                <th rowspan="2">شرح التمرين</th>
+                <th rowspan="2">النقاط الفنية</th>
+                <th rowspan="2">الإخــــراج</th>
+                <th rowspan="2">طريقة التدريب</th>
+                <th colspan="3">حمل التدريب</th>
+              </tr>
+              <tr class="sub-head">
+                <th>الشدة</th>
+                <th>حجم ت × مج</th>
+                <th>الراحة</th>
+              </tr>
+            </thead>
+            <tbody id="unitTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- أزرار تصدير الوحدة التدريبية الكاملة -->
+      <div class="action-bar" style="margin-top:6px;">
+        <button class="btn-action" style="background:linear-gradient(135deg,#db2777,#ec4899); padding:10px 22px; font-size:14px;" onclick="exportUnitVideo()"><i class="fa-solid fa-video"></i> تصدير الوحدة فيديو (MP4 HD)</button>
+        <button class="btn-action" style="background:var(--accent); color:#070b12; padding:10px 22px; font-size:14px;" onclick="exportUnitPDF()"><i class="fa-solid fa-file-pdf"></i> تصدير الوحدة PDF</button>
+        <button class="btn-action" style="background:var(--success); padding:10px 22px; font-size:14px;" onclick="exportUnitImage()"><i class="fa-solid fa-image"></i> تصدير الوحدة صورة (HD)</button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -444,6 +616,40 @@
     const animState = { train: { playing: false, stopReq: false }, match: { playing: false, stopReq: false } };
     let autosaveTimer = null, isRestoring = false;
 
+    // ==========================================
+    // بيانات الوحدة التدريبية الكاملة (5 صفوف / 5 ملاعب)
+    // ==========================================
+    const UNIT_ROW_DEFS = [
+      { partLabel: 'الإحماء P1', defaultTime: '15 ق', phObj: 'اللعب التموضعي (5 ضد 2)', phDesc: 'مساحة (12×12) مربعين، اللعب 4 ضد 2 مع نقل الكرة...', phPts: '1- جودة التمرير\n2- شكل الجسم\n3- زوايا الإسناد', phMethod: 'مستمر', phInt: '45 %', phVol: '7 ق × 2', phRest: '1 ق' },
+      { partLabel: 'البدني / المهاري P2', defaultTime: '25 ق', phObj: 'تحمل دوري تنفسي + تحمل قوة', phDesc: 'توزيع الأدوات كما في الشكل، المرور على السلم والأقماع...', phPts: 'التركيز على التوافق الحركي والانطلاق السريع...', phMethod: 'مستمر', phInt: '75 %', phVol: '10 ق × 2', phRest: '5 ق' },
+      { partLabel: 'الخططي P3 (جزء 1)', defaultTime: '20 ق', phObj: 'بناء الهجوم من الخلف', phDesc: '4/3 ملعب، يقوم الفريق الأزرق ببناء الهجوم تحت ضغط...', phPts: '1- الانتشار بالطول والعرض\n2- سقوط الارتكاز\n3- اللعب المركب', phMethod: 'فتري مرتفع الشدة', phInt: '95 %', phVol: '30 ث × 9', phRest: '1 ق' },
+      { partLabel: 'الخططي P3 (جزء 2)', defaultTime: '35 ق', phObj: 'تقسيمة حرة', phDesc: 'اللعب (11 ضد 11) أو حسب عدد اللاعبين مع تطبيق الهدف...', phPts: 'تطبيق النقاط الفنية للوحدة داخل الموقف الفعلي للعب', phMethod: 'مستمر', phInt: '75 %', phVol: '15 ق', phRest: '2.5 ق' },
+      { partLabel: 'التهدئة', defaultTime: '5 ق', phObj: 'الرجوع بأجهزة الجسم إلى الحالة الطبيعية', phDesc: 'جري خفيف داخل دائرة المنتصف مع عمل إطالات للعضلات...', phPts: '- التأكيد على النقاط الفنية\n- تجميع الأدوات والكرات', phMethod: 'مستمر', phInt: '30 %', phVol: '5 ق', phRest: '0 ث' }
+    ];
+
+    function createEmptyPitchData() {
+      return { pitchView: 'full', pitchBgColor: '#15803d', animSpeed: '1500', items: [], drawings: [], tacticalLinks: [], frames: [], previewImg: '' };
+    }
+
+    function createDefaultUnitSession() {
+      return {
+        title: 'وحدة التدريب اليومية (31)',
+        stage: '', week: '', weeklyLoad: '', mainObjective: '',
+        day: '', duration: '', dailyLoad: '', subObjective: '',
+        rows: UNIT_ROW_DEFS.map(d => ({
+          partLabel: d.partLabel,
+          time: '', objective: '', description: '', techPoints: '',
+          method: '', intensity: '', volume: '', rest: '',
+          pitchData: createEmptyPitchData()
+        }))
+      };
+    }
+
+    let unitSession = createDefaultUnitSession();
+    let activeUnitEditIndex = null;
+    let savedStandaloneTrainState = null;
+
+    function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
     function showToast(msg) { const t = document.getElementById('toastMsg'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 2200); }
     function clampPercent(val) { return Math.max(2, Math.min(98, val)); }
 
@@ -455,12 +661,16 @@
       } catch (e) { return '#ffffff'; }
     }
 
-    function switchTab(tabId, btnEl) {
+    async function switchTab(tabId, btnEl) {
+      if (activeUnitEditIndex !== null && tabId !== 'training') {
+        await finishUnitPitchEdit(true, false);
+      }
       currentTab = tabId; deselectAll();
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
       (btnEl || document.getElementById('tabBtn-' + tabId)).classList.add('active');
       document.getElementById(tabId + 'Tab').classList.add('active');
+      document.getElementById('themeColorsBar').style.display = (tabId === 'unit') ? 'none' : 'flex';
       setTimeout(() => { resizeCanvases(); renderAllTacticalLinks(); }, 60);
       scheduleAutoSave();
     }
@@ -478,6 +688,13 @@
       ladder: () => '#facc15',
       mannequin: () => '#ef4444',
       ball: () => '#ffffff'
+    };
+
+    const svgTypeDims = {
+      playerRed: [26, 26], playerBlue: [26, 26], referee: [26, 26],
+      miniGoal: [44, 24], popGoal: [40, 26], ball: [22, 22],
+      coneRed: [22, 22], coneBlue: [22, 22], marker: [26, 26],
+      hurdle: [36, 22], ladder: [22, 36], mannequin: [26, 36]
     };
 
     const svgTemplates = {
@@ -836,6 +1053,232 @@
     }
 
     // ==========================================
+    // بناء وإدارة جدول الوحدة التدريبية الكاملة
+    // ==========================================
+    function renderUnitTableUI() {
+      document.getElementById('unitTitleInput').value = unitSession.title || '';
+      document.getElementById('unitStageInput').value = unitSession.stage || '';
+      document.getElementById('unitWeekInput').value = unitSession.week || '';
+      document.getElementById('unitWeeklyLoadInput').value = unitSession.weeklyLoad || '';
+      document.getElementById('unitMainObjInput').value = unitSession.mainObjective || '';
+      document.getElementById('unitDayInput').value = unitSession.day || '';
+      document.getElementById('unitDurationInput').value = unitSession.duration || '';
+      document.getElementById('unitDailyLoadInput').value = unitSession.dailyLoad || '';
+      document.getElementById('unitSubObjInput').value = unitSession.subObjective || '';
+
+      const tbody = document.getElementById('unitTableBody');
+      tbody.innerHTML = unitSession.rows.map((r, idx) => {
+        const def = UNIT_ROW_DEFS[idx];
+        let partCells = '';
+        if (idx === 0) partCells = `<td colspan="2" class="unit-part-cell">الإحماء<br>P1</td>`;
+        else if (idx === 1) partCells = `<td rowspan="3" class="unit-main-vertical">الرئيسي</td><td class="unit-sub-vertical">البدني / المهاري P2</td>`;
+        else if (idx === 2) partCells = `<td rowspan="2" class="unit-sub-vertical">الخططي P3</td>`;
+        else if (idx === 3) partCells = '';
+        else if (idx === 4) partCells = `<td colspan="2" class="unit-part-cell">التهدئة</td>`;
+
+        const pd = r.pitchData || createEmptyPitchData();
+        const hasDesign = !!(pd.previewImg || (pd.items && pd.items.length) || (pd.drawings && pd.drawings.length));
+        const framesCount = pd.frames ? pd.frames.length : 0;
+
+        return `
+          <tr>
+            ${partCells}
+            <td><input type="text" class="unit-cell-input" value="${escapeHtml(r.time)}" placeholder="${def.defaultTime}" oninput="updateUnitRowField(${idx}, 'time', this.value)"></td>
+            <td><textarea class="unit-cell-textarea centered" placeholder="${def.phObj}" oninput="updateUnitRowField(${idx}, 'objective', this.value)">${escapeHtml(r.objective)}</textarea></td>
+            <td><textarea class="unit-cell-textarea" placeholder="${def.phDesc}" oninput="updateUnitRowField(${idx}, 'description', this.value)">${escapeHtml(r.description)}</textarea></td>
+            <td><textarea class="unit-cell-textarea" placeholder="${def.phPts}" oninput="updateUnitRowField(${idx}, 'techPoints', this.value)">${escapeHtml(r.techPoints)}</textarea></td>
+            <td class="unit-pitch-cell">
+              <div class="unit-pitch-trigger ${hasDesign && pd.previewImg ? 'has-design' : ''}" id="unitPitchBox_${idx}" onclick="openUnitPitchEditor(${idx})" title="اضغط لفتح أدوات الملعب والرسم وحفظ الإطارات">
+                <div class="unit-pitch-placeholder">
+                  <div class="unit-pitch-center-dot"></div>
+                  <span class="unit-pitch-cta"><i class="fa-solid fa-futbol"></i> تصميم الملعب</span>
+                </div>
+                <img class="unit-pitch-preview-img" id="unitPitchImg_${idx}" src="${pd.previewImg || ''}" alt="إخراج التمرين ${idx + 1}">
+                <div class="unit-pitch-hover-edit"><i class="fa-solid fa-pen-ruler" style="font-size:18px; color:#38bdf8;"></i><span>تعديل الرسم والحركة</span></div>
+                <span class="unit-pitch-frames-badge ${framesCount > 0 ? 'show' : ''}" id="unitPitchFramesBadge_${idx}"><i class="fa-solid fa-film"></i> ${framesCount} إطار</span>
+              </div>
+            </td>
+            <td><input type="text" class="unit-cell-input" value="${escapeHtml(r.method)}" placeholder="${def.phMethod}" oninput="updateUnitRowField(${idx}, 'method', this.value)"></td>
+            <td><input type="text" class="unit-cell-input" value="${escapeHtml(r.intensity)}" placeholder="${def.phInt}" oninput="updateUnitRowField(${idx}, 'intensity', this.value)"></td>
+            <td><input type="text" class="unit-cell-input" value="${escapeHtml(r.volume)}" placeholder="${def.phVol}" oninput="updateUnitRowField(${idx}, 'volume', this.value)"></td>
+            <td><input type="text" class="unit-cell-input" value="${escapeHtml(r.rest)}" placeholder="${def.phRest}" oninput="updateUnitRowField(${idx}, 'rest', this.value)"></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function syncUnitMetaFromUI() {
+      unitSession.title = document.getElementById('unitTitleInput').value;
+      unitSession.stage = document.getElementById('unitStageInput').value;
+      unitSession.week = document.getElementById('unitWeekInput').value;
+      unitSession.weeklyLoad = document.getElementById('unitWeeklyLoadInput').value;
+      unitSession.mainObjective = document.getElementById('unitMainObjInput').value;
+      unitSession.day = document.getElementById('unitDayInput').value;
+      unitSession.duration = document.getElementById('unitDurationInput').value;
+      unitSession.dailyLoad = document.getElementById('unitDailyLoadInput').value;
+      unitSession.subObjective = document.getElementById('unitSubObjInput').value;
+      scheduleAutoSave();
+    }
+
+    function updateUnitRowField(idx, field, val) {
+      if (!unitSession.rows[idx]) return;
+      unitSession.rows[idx][field] = val;
+      scheduleAutoSave();
+    }
+
+    function resetUnitSession() {
+      if (!confirm('هل تريد تفريغ جميع بيانات وملاعب الوحدة التدريبية الكاملة؟')) return;
+      unitSession = createDefaultUnitSession();
+      renderUnitTableUI();
+      scheduleAutoSave();
+      showToast('تم تفريغ الوحدة التدريبية ✓');
+    }
+
+    // قراءة وتطبيق حالة ملعب التدريب (للتبديل السلس بين التدريب العادي وملعب كل صف في الوحدة)
+    function captureTrainPitchState() {
+      const items = [];
+      document.querySelectorAll('#trainPitch .drill-item').forEach(el => {
+        const t = el.querySelector('.p-text');
+        items.push({
+          id: el.id, type: el.dataset.type, num: el.dataset.num || '',
+          customText: t ? t.textContent : null, color: el.dataset.color || '',
+          rot: parseFloat(el.dataset.rot || 0),
+          left: parseFloat(el.style.left) || 50, top: parseFloat(el.style.top) || 50,
+          scale: parseFloat(el.dataset.scale || 1.35)
+        });
+      });
+      return {
+        pitchView: currentPitchView,
+        pitchBgColor: pitchBgColor,
+        animSpeed: document.getElementById('trainAnimSpeed').value || '1500',
+        items,
+        drawings: JSON.parse(JSON.stringify(drawings.trainPitch || [])),
+        tacticalLinks: JSON.parse(JSON.stringify(tacticalLinks.filter(l => l.pitchId === 'trainPitch'))),
+        frames: JSON.parse(JSON.stringify(animationData.train.frames || []))
+      };
+    }
+
+    function applyTrainPitchState(state) {
+      const s = state || createEmptyPitchData();
+      stopAnimation('train');
+      deselectAll();
+      const tp = document.getElementById('trainPitch');
+      tp.querySelectorAll('.drill-item').forEach(e => e.remove());
+
+      pitchBgColor = s.pitchBgColor || '#15803d';
+      document.documentElement.style.setProperty('--pitch-green', pitchBgColor);
+      document.getElementById('customPitchColor').value = pitchBgColor;
+
+      currentPitchView = s.pitchView || 'full';
+      document.querySelectorAll('#trainControls .pitch-btn[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === currentPitchView));
+      tp.classList.remove('view-full', 'view-penalty', 'view-six-yard');
+      tp.classList.add(`view-${currentPitchView}`);
+
+      (s.items || []).forEach(it => createDrillItem(it.type, it.num, it.left, it.top, tp, it.id, it.scale || 1.35, it.customText, it.color || null, it.rot || 0));
+
+      drawings.trainPitch = JSON.parse(JSON.stringify(s.drawings || []));
+      tacticalLinks = tacticalLinks.filter(l => l.pitchId !== 'trainPitch').concat(JSON.parse(JSON.stringify(s.tacticalLinks || [])));
+      animationData.train.frames = JSON.parse(JSON.stringify(s.frames || []));
+      document.getElementById('trainFrameCount').innerText = animationData.train.frames.length;
+      setSelectIfValid('trainAnimSpeed', s.animSpeed || '1500', '1500');
+
+      setTimeout(() => { resizeCanvases(); renderTacticalLinks('trainPitch'); }, 60);
+    }
+
+    function openUnitPitchEditor(rowIdx) {
+      if (!unitSession.rows[rowIdx]) return;
+      savedStandaloneTrainState = captureTrainPitchState();
+      activeUnitEditIndex = rowIdx;
+
+      const row = unitSession.rows[rowIdx];
+      applyTrainPitchState(row.pitchData || createEmptyPitchData());
+
+      const labelTxt = row.objective ? `${row.partLabel} — ${row.objective}` : row.partLabel;
+      document.getElementById('unitEditBannerLabel').textContent = `جاري تصميم إخراج التمرين (${rowIdx + 1}/5): ${labelTxt}`;
+      document.getElementById('unitEditBanner').classList.add('visible');
+      document.getElementById('drillNotes').style.display = 'none';
+      document.getElementById('trainStandaloneActionBar').style.display = 'none';
+      document.getElementById('trainUnitEditActionBar').style.display = 'flex';
+
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      document.getElementById('tabBtn-unit').classList.add('active');
+      document.getElementById('trainingTab').classList.add('active');
+      document.getElementById('themeColorsBar').style.display = 'flex';
+      currentTab = 'training';
+
+      setTimeout(() => { resizeCanvases(); renderTacticalLinks('trainPitch'); window.scrollTo({ top: 0, behavior: 'smooth' }); }, 80);
+      showToast('أضف اللاعبين والأدوات واحفظ الإطارات ثم اضغط «حفظ والعودة للوحدة»');
+    }
+
+    async function finishUnitPitchEdit(shouldSave, returnToUnitTab = true) {
+      if (activeUnitEditIndex === null) return;
+      const rowIdx = activeUnitEditIndex;
+      stopAnimation('train');
+      deselectAll();
+
+      if (shouldSave) {
+        const pitchState = captureTrainPitchState();
+        const hasAnyContent = pitchState.items.length > 0 || pitchState.drawings.length > 0 || pitchState.tacticalLinks.length > 0 || pitchState.frames.length > 0;
+        let previewImg = '';
+        if (hasAnyContent) {
+          previewImg = await renderStaticHDDataUrl('trainPitch', 840, 'image/jpeg', 0.86);
+        }
+        unitSession.rows[rowIdx].pitchData = Object.assign({}, pitchState, { previewImg });
+        updateUnitPitchPreviewUI(rowIdx);
+      }
+
+      if (savedStandaloneTrainState) {
+        applyTrainPitchState(savedStandaloneTrainState);
+        savedStandaloneTrainState = null;
+      }
+
+      activeUnitEditIndex = null;
+      document.getElementById('unitEditBanner').classList.remove('visible');
+      document.getElementById('drillNotes').style.display = 'block';
+      document.getElementById('trainStandaloneActionBar').style.display = 'flex';
+      document.getElementById('trainUnitEditActionBar').style.display = 'none';
+
+      if (returnToUnitTab) {
+        currentTab = 'unit';
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.getElementById('tabBtn-unit').classList.add('active');
+        document.getElementById('unitTab').classList.add('active');
+        document.getElementById('themeColorsBar').style.display = 'none';
+      }
+
+      if (shouldSave) {
+        scheduleAutoSave();
+        showToast('تم حفظ إخراج وإطارات التمرين داخل الوحدة التدريبية ✓');
+      }
+    }
+
+    function updateUnitPitchPreviewUI(rowIdx) {
+      const pd = unitSession.rows[rowIdx]?.pitchData;
+      const box = document.getElementById(`unitPitchBox_${rowIdx}`);
+      const img = document.getElementById(`unitPitchImg_${rowIdx}`);
+      const badge = document.getElementById(`unitPitchFramesBadge_${rowIdx}`);
+      if (!box || !img || !pd) return;
+
+      if (pd.previewImg) {
+        img.src = pd.previewImg;
+        box.classList.add('has-design');
+      } else {
+        img.src = '';
+        box.classList.remove('has-design');
+      }
+
+      const fc = pd.frames ? pd.frames.length : 0;
+      if (badge) {
+        badge.innerHTML = `<i class="fa-solid fa-film"></i> ${fc} إطار`;
+        badge.classList.toggle('show', fc > 0);
+      }
+    }
+
+    renderUnitTableUI();
+
+    // ==========================================
     // محرك الرندر HD بدعم الألوان والتدوير
     // ==========================================
     function loadImageSafe(src) { return new Promise(res => { const img = new Image(); img.onload = () => res(img); img.onerror = () => res(null); img.src = src; }); }
@@ -843,8 +1286,8 @@
       ctx.beginPath(); ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r); ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h); ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r); ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
     }
 
-    function drawPitchBackgroundHD(ctx, w, h, view) {
-      ctx.fillStyle = pitchBgColor || '#15803d'; ctx.fillRect(0, 0, w, h);
+    function drawPitchBackgroundHD(ctx, w, h, view, customBg = null) {
+      ctx.fillStyle = customBg || pitchBgColor || '#15803d'; ctx.fillRect(0, 0, w, h);
       const stripeH = h / 12;
       for (let i = 0; i < 12; i++) { ctx.fillStyle = i%2===0 ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.045)'; ctx.fillRect(0, i*stripeH, w, stripeH); }
       const lw = Math.max(3, w*0.0024), pad = lw*1.5;
@@ -896,15 +1339,32 @@
       return assets;
     }
 
-    function renderPitchFrameHD(ctx, w, h, sf, pitchId, assets, posMap, tickParity = 0) {
-      drawPitchBackgroundHD(ctx, w, h, pitchId === 'trainPitch' ? currentPitchView : 'full');
-      const links = tacticalLinks.filter(l => l.pitchId === pitchId);
-      if (links.length) {
+    async function prepareAssetsFromPitchData(pitchData) {
+      const assets = [];
+      for (const it of (pitchData.items || [])) {
+        const type = it.type || 'ball', scale = parseFloat(it.scale || 1.35), rot = parseFloat(it.rot || 0);
+        const color = it.color || (defaultTypeColors[type] ? defaultTypeColors[type]() : '#ffffff');
+        const [origW, origH] = svgTypeDims[type] || [26, 26];
+        const text = (it.customText !== null && it.customText !== undefined) ? String(it.customText) : (it.num || '');
+        if (type === 'playerRed' || type === 'playerBlue' || type === 'referee') {
+          assets.push({ kind: 'drill-circle', id: it.id, left: it.left, top: it.top, type, scale, rot, color, origW, text });
+        } else {
+          const rawSvg = getSvgByType(type, it.num, color);
+          const scaledSvg = rawSvg.replace(`width="${origW}"`, `width="${origW*4}"`).replace(`height="${origH}"`, `height="${origH*4}"`);
+          const loadedImg = await loadImageSafe('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(scaledSvg));
+          assets.push({ kind: 'drill-svg', id: it.id, left: it.left, top: it.top, scale, rot, origW, origH, img: loadedImg });
+        }
+      }
+      return assets;
+    }
+
+    function renderPitchEntitiesOnCtx(ctx, w, h, sf, links, drawingList, assets, posMap, tickParity = 0) {
+      if (links && links.length) {
         ctx.save(); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3*sf; ctx.setLineDash([9*sf, 5*sf]);
         links.forEach(l => { const p1 = posMap[l.n1], p2 = posMap[l.n2]; if (p1 && p2) { ctx.beginPath(); ctx.moveTo((p1.left/100)*w, (p1.top/100)*h); ctx.lineTo((p2.left/100)*w, (p2.top/100)*h); ctx.stroke(); } });
         ctx.restore();
       }
-      drawings[pitchId].forEach(d => drawShapeOnCtx(ctx, d, w, h, sf));
+      (drawingList || []).forEach(d => drawShapeOnCtx(ctx, d, w, h, sf));
 
       assets.forEach(asset => {
         const p = posMap[asset.id] || { left: asset.left, top: asset.top }, cx = (p.left/100)*w, cy = (p.top/100)*h;
@@ -947,24 +1407,43 @@
 
       ctx.save(); ctx.font = `800 ${Math.round(13*sf)}px Cairo, Arial, sans-serif`; ctx.fillStyle = 'rgba(255,255,255,0.45)';
       ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText('Ziada Analysis Pro', 18*sf, h - 12*sf);
-      // نبضة بكسل غير مرئية تضمن استمرار تدفق الفريمات للمسجل حتى آخر ثانية في الفيديو
       ctx.fillStyle = tickParity % 2 === 0 ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)';
       ctx.fillRect(w - 2, h - 2, 2, 2);
       ctx.restore();
     }
 
-    function getHDCanvasConfig(pitchId, targetW = 1920) {
-      const r = document.getElementById(pitchId).getBoundingClientRect();
-      let h = Math.round(targetW * (r.height / r.width));
-      if (h % 2 !== 0) h++;
-      return { w: targetW, h, sf: targetW / r.width };
+    function renderPitchFrameHD(ctx, w, h, sf, pitchId, assets, posMap, tickParity = 0) {
+      drawPitchBackgroundHD(ctx, w, h, pitchId === 'trainPitch' ? currentPitchView : 'full');
+      const links = tacticalLinks.filter(l => l.pitchId === pitchId);
+      renderPitchEntitiesOnCtx(ctx, w, h, sf, links, drawings[pitchId], assets, posMap, tickParity);
     }
 
-    async function renderStaticHDDataUrl(pitchId) {
-      deselectAll(); const { w, h, sf } = getHDCanvasConfig(pitchId, 1920), assets = await preparePitchRenderAssets(pitchId), posMap = {};
+    function getHDCanvasConfig(pitchId, targetW = 1920) {
+      const r = document.getElementById(pitchId).getBoundingClientRect();
+      const aspect = (r.width > 0 && r.height > 0) ? (r.height / r.width) : (720 / 1280);
+      let h = Math.round(targetW * aspect);
+      if (h % 2 !== 0) h++;
+      const sf = (r.width > 0) ? (targetW / r.width) : (targetW / 1000);
+      return { w: targetW, h, sf };
+    }
+
+    async function renderStaticHDDataUrl(pitchId, targetW = 1920, imgMime = 'image/png', quality = 0.92) {
+      deselectAll(); const { w, h, sf } = getHDCanvasConfig(pitchId, targetW), assets = await preparePitchRenderAssets(pitchId), posMap = {};
       assets.forEach(a => posMap[a.id] = { left: a.left, top: a.top });
       const c = document.createElement('canvas'); c.width = w; c.height = h;
-      renderPitchFrameHD(c.getContext('2d'), w, h, sf, pitchId, assets, posMap); return c.toDataURL('image/png');
+      renderPitchFrameHD(c.getContext('2d'), w, h, sf, pitchId, assets, posMap);
+      return c.toDataURL(imgMime, quality);
+    }
+
+    async function renderDataPitchPreview(pitchData, targetW = 840) {
+      const w = targetW, h = Math.round(targetW * 0.5625), sf = targetW / 980;
+      const assets = await prepareAssetsFromPitchData(pitchData);
+      const posMap = {}; assets.forEach(a => posMap[a.id] = { left: a.left, top: a.top });
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      drawPitchBackgroundHD(ctx, w, h, pitchData.pitchView || 'full', pitchData.pitchBgColor || '#15803d');
+      renderPitchEntitiesOnCtx(ctx, w, h, sf, pitchData.tacticalLinks || [], pitchData.drawings || [], assets, posMap, 0);
+      return c.toDataURL('image/jpeg', 0.85);
     }
 
     async function printPitch(pitchId) {
@@ -975,6 +1454,8 @@
 
     async function exportPDF(pitchId) {
       if (window.ZiadaPlan && !ZiadaPlan.checkExport('pdf', 'تقرير المدير الفني PDF')) return;
+      document.getElementById('printStandardContent').style.display = 'block';
+      document.getElementById('printUnitContent').style.display = 'none';
       document.getElementById('printPitchImg').src = await renderStaticHDDataUrl(pitchId);
       document.getElementById('printDate').innerText = `التاريخ: ${new Date().toLocaleDateString('ar-EG', { dateStyle: 'full' })}`;
       document.getElementById('printNotesText').innerText = pitchId === 'trainPitch'
@@ -982,6 +1463,437 @@
         : `تشكيل فريق 1: ${document.getElementById('formation1').value || '-'} | تشكيل فريق 2: ${document.getElementById('formation2').value || '-'}`;
       document.getElementById('appUI').style.display = 'none'; document.getElementById('printArea').style.display = 'block';
       setTimeout(() => { window.print(); document.getElementById('printArea').style.display = 'none'; document.getElementById('appUI').style.display = 'block'; resizeCanvases(); renderAllTacticalLinks(); }, 300);
+    }
+
+    // ==========================================
+    // تصدير الوحدة التدريبية الكاملة (PDF / صورة HD / فيديو MP4 HD)
+    // ==========================================
+    function buildPrintableUnitHTML() {
+      syncUnitMetaFromUI();
+      const s = unitSession;
+      const rowsHtml = s.rows.map((r, idx) => {
+        let partCells = '';
+        if (idx === 0) partCells = `<td colspan="2" class="unit-part-cell">الإحماء<br>P1</td>`;
+        else if (idx === 1) partCells = `<td rowspan="3" class="unit-main-vertical">الرئيسي</td><td class="unit-sub-vertical">البدني / المهاري P2</td>`;
+        else if (idx === 2) partCells = `<td rowspan="2" class="unit-sub-vertical">الخططي P3</td>`;
+        else if (idx === 3) partCells = '';
+        else if (idx === 4) partCells = `<td colspan="2" class="unit-part-cell">التهدئة</td>`;
+
+        const pd = r.pitchData || createEmptyPitchData();
+        const pitchCellHtml = pd.previewImg
+          ? `<img src="${pd.previewImg}" style="width:100%; height:118px; object-fit:cover; display:block; border-radius:4px; border:1px solid #15803d;">`
+          : `<div class="unit-pitch-placeholder" style="height:118px; border-radius:4px; border:1px solid #15803d;"><div class="unit-pitch-center-dot"></div></div>`;
+
+        return `
+          <tr>
+            ${partCells}
+            <td><div class="unit-text-val center">${escapeHtml(r.time || '—')}</div></td>
+            <td><div class="unit-text-val center">${escapeHtml(r.objective || '')}</div></td>
+            <td><div class="unit-text-val">${escapeHtml(r.description || '')}</div></td>
+            <td><div class="unit-text-val">${escapeHtml(r.techPoints || '')}</div></td>
+            <td style="padding:3px; background:#f8fafc;">${pitchCellHtml}</td>
+            <td><div class="unit-text-val center">${escapeHtml(r.method || '')}</div></td>
+            <td><div class="unit-text-val center">${escapeHtml(r.intensity || '')}</div></td>
+            <td><div class="unit-text-val center">${escapeHtml(r.volume || '')}</div></td>
+            <td><div class="unit-text-val center">${escapeHtml(r.rest || '')}</div></td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <div class="unit-export-mirror">
+          <div style="text-align:center; font-size:20px; font-weight:900; color:#0f172a; margin-bottom:8px;">${escapeHtml(s.title || 'وحدة التدريب اليومية')}</div>
+          <div class="unit-meta-grid">
+            <div class="unit-meta-row row-blue">
+              <div><b style="color:#071324;">المرحلة :</b> ${escapeHtml(s.stage || '—')}</div>
+              <div><b style="color:#071324;">الأسبوع :</b> ${escapeHtml(s.week || '—')}</div>
+              <div><b style="color:#071324;">درجة الحمل الأسبوعي :</b> <span style="background:#facc15; color:#070b12; padding:1px 10px; border-radius:4px; font-weight:900;">${escapeHtml(s.weeklyLoad || '—')}</span></div>
+              <div><b style="color:#071324;">هدف الوحدة :</b> ${escapeHtml(s.mainObjective || '—')}</div>
+            </div>
+            <div class="unit-meta-row row-green">
+              <div><b style="color:#071324;">اليوم :</b> ${escapeHtml(s.day || '—')}</div>
+              <div><b style="color:#071324;">زمن الوحدة :</b> ${escapeHtml(s.duration || '—')}</div>
+              <div><b style="color:#071324;">درجة الحمل اليومي :</b> <span style="background:#facc15; color:#070b12; padding:1px 10px; border-radius:4px; font-weight:900;">${escapeHtml(s.dailyLoad || '—')}</span></div>
+              <div><b style="color:#071324;">الهدف التكميلي :</b> ${escapeHtml(s.subObjective || '—')}</div>
+            </div>
+          </div>
+          <table class="unit-table">
+            <colgroup>
+              <col style="width:28px;"><col style="width:40px;"><col style="width:54px;"><col style="width:115px;">
+              <col style="width:235px;"><col style="width:220px;"><col style="width:205px;"><col style="width:66px;">
+              <col style="width:54px;"><col style="width:62px;"><col style="width:50px;">
+            </colgroup>
+            <thead>
+              <tr>
+                <th rowspan="2" colspan="2">الجزء</th>
+                <th rowspan="2">الزمن</th>
+                <th rowspan="2">هدف التمرين</th>
+                <th rowspan="2">شرح التمرين</th>
+                <th rowspan="2">النقاط الفنية</th>
+                <th rowspan="2">الإخــــراج</th>
+                <th rowspan="2">طريقة التدريب</th>
+                <th colspan="3">حمل التدريب</th>
+              </tr>
+              <tr class="sub-head"><th>الشدة</th><th>حجم ت × مج</th><th>الراحة</th></tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+          <div style="text-align:left; font-size:11px; font-weight:800; color:#475569; margin-top:6px;">Ziada Analysis Pro — استوديو المدير الفني</div>
+        </div>
+      `;
+    }
+
+    function exportUnitPDF() {
+      if (window.ZiadaPlan && !ZiadaPlan.checkExport('pdf', 'تقرير الوحدة التدريبية الكاملة PDF')) return;
+      document.getElementById('printStandardContent').style.display = 'none';
+      const uPrint = document.getElementById('printUnitContent');
+      uPrint.innerHTML = buildPrintableUnitHTML();
+      uPrint.style.display = 'block';
+
+      let pageStyle = document.getElementById('unitLandscapePageStyle');
+      if (!pageStyle) {
+        pageStyle = document.createElement('style');
+        pageStyle.id = 'unitLandscapePageStyle';
+        pageStyle.textContent = '@page { size: A4 landscape; margin: 6mm; }';
+        document.head.appendChild(pageStyle);
+      }
+
+      document.getElementById('appUI').style.display = 'none';
+      document.getElementById('printArea').style.display = 'block';
+      setTimeout(() => {
+        window.print();
+        document.getElementById('printArea').style.display = 'none';
+        uPrint.style.display = 'none';
+        document.getElementById('printStandardContent').style.display = 'block';
+        document.getElementById('appUI').style.display = 'block';
+        if (pageStyle) pageStyle.remove();
+      }, 320);
+    }
+
+    async function exportUnitImage() {
+      if (window.ZiadaPlan && !ZiadaPlan.checkExport('image', 'صورة الوحدة التدريبية الكاملة HD')) return;
+      if (typeof html2canvas !== 'function') return alert('تعذر تحميل محرك تصوير الصفحة، تأكد من اتصالك بالإنترنت.');
+      showToast('جاري تجهيز صورة الوحدة التدريبية HD...');
+
+      const host = document.createElement('div');
+      host.style.cssText = 'position:fixed; left:-9999px; top:0; width:1360px; background:#ffffff; z-index:-1;';
+      host.innerHTML = buildPrintableUnitHTML();
+      document.body.appendChild(host);
+
+      try {
+        await new Promise(r => setTimeout(r, 150));
+        const canvas = await html2canvas(host.firstElementChild, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+        const a = document.createElement('a');
+        a.download = `Ziada_Training_Unit_HD_${Date.now()}.png`;
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+        showToast('تم حفظ صورة الوحدة التدريبية بجودة HD ✓');
+      } catch (err) {
+        alert('حدث خطأ أثناء حفظ الصورة: ' + err.message);
+      } finally {
+        host.remove();
+      }
+    }
+
+    function wrapCanvasLines(ctx, text, maxWidth, maxLines = 6) {
+      const paragraphs = String(text || '').split('\n');
+      const lines = [];
+      for (const para of paragraphs) {
+        const words = para.trim().split(/\s+/).filter(Boolean);
+        if (!words.length) continue;
+        let cur = words[0];
+        for (let i = 1; i < words.length; i++) {
+          const test = cur + ' ' + words[i];
+          if (ctx.measureText(test).width <= maxWidth) cur = test;
+          else { lines.push(cur); cur = words[i]; if (lines.length >= maxLines) break; }
+        }
+        if (lines.length < maxLines) lines.push(cur);
+        if (lines.length >= maxLines) break;
+      }
+      return lines;
+    }
+
+    function drawUnitIntroSlate(ctx, w, h, tick) {
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#020617'); grad.addColorStop(1, '#0f172a');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.direction = 'rtl';
+      ctx.strokeStyle = '#10b981'; ctx.lineWidth = 4;
+      drawRoundedRect(ctx, 42, 42, w - 84, h - 84, 24); ctx.stroke();
+
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#38bdf8'; ctx.font = '800 26px Cairo, Arial';
+      ctx.fillText('ZIADA ANALYSIS PRO — استوديو المدير الفني', w / 2, 118);
+
+      ctx.fillStyle = '#ffffff'; ctx.font = '900 50px Cairo, Arial';
+      ctx.fillText(unitSession.title || 'وحدة التدريب اليومية', w / 2, 200);
+
+      // البطاقات المعلوماتية
+      const boxY = 270, boxH = 74;
+      ctx.fillStyle = '#0284c7'; drawRoundedRect(ctx, 88, boxY, w - 176, boxH, 14); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.font = '800 22px Cairo, Arial';
+      ctx.fillText(`المرحلة: ${unitSession.stage || '—'}   |   الأسبوع: ${unitSession.week || '—'}   |   الحمل الأسبوعي: ${unitSession.weeklyLoad || '—'}`, w / 2, boxY + boxH / 2);
+
+      const box2Y = 362;
+      ctx.fillStyle = '#16a34a'; drawRoundedRect(ctx, 88, box2Y, w - 176, boxH, 14); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.font = '800 22px Cairo, Arial';
+      ctx.fillText(`اليوم: ${unitSession.day || '—'}   |   زمن الوحدة: ${unitSession.duration || '—'}   |   الحمل اليومي: ${unitSession.dailyLoad || '—'}`, w / 2, box2Y + boxH / 2);
+
+      const objText = [unitSession.mainObjective, unitSession.subObjective].filter(Boolean).join('  —  ');
+      if (objText) {
+        ctx.fillStyle = 'rgba(245,158,11,0.16)'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+        drawRoundedRect(ctx, 88, 462, w - 176, 130, 14); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#facc15'; ctx.font = '900 22px Cairo, Arial';
+        ctx.fillText('هدف الوحدة التدريبية', w / 2, 496);
+        ctx.fillStyle = '#f8fafc'; ctx.font = '800 25px Cairo, Arial';
+        const lines = wrapCanvasLines(ctx, objText, w - 230, 2);
+        lines.forEach((ln, i) => ctx.fillText(ln, w / 2, 540 + i * 34));
+      }
+
+      ctx.fillStyle = tick % 2 === 0 ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)';
+      ctx.fillRect(w - 2, h - 2, 2, 2);
+      ctx.restore();
+    }
+
+    function drawUnitExerciseSlate(ctx, w, h, row, idx, totalRows, tick) {
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#070b12'); grad.addColorStop(1, '#111827');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.direction = 'rtl';
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+      drawRoundedRect(ctx, 36, 36, w - 72, h - 72, 20); ctx.stroke();
+
+      // شريط العنوان العلوي
+      ctx.fillStyle = '#0284c7'; drawRoundedRect(ctx, 64, 64, w - 128, 76, 12); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.font = '900 30px Cairo, Arial'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText(`تمرين ${idx + 1} من ${totalRows}: ${row.partLabel}`, w - 92, 102);
+      ctx.textAlign = 'left'; ctx.fillStyle = '#fde047'; ctx.font = '900 26px Cairo, Arial';
+      ctx.fillText(`الزمن: ${row.time || '—'}`, 92, 102);
+
+      // هدف التمرين
+      ctx.fillStyle = '#16a34a'; drawRoundedRect(ctx, 64, 156, w - 128, 56, 10); ctx.fill();
+      ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.font = '800 23px Cairo, Arial';
+      ctx.fillText(`هدف التمرين: ${row.objective || '—'}`, w / 2, 184);
+
+      // عمودا الشرح والنقاط الفنية
+      const cardY = 230, cardH = 325, halfW = (w - 148) / 2;
+      ctx.fillStyle = '#0b1220'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+      drawRoundedRect(ctx, w - 64 - halfW, cardY, halfW, cardH, 12); ctx.fill(); ctx.stroke();
+      drawRoundedRect(ctx, 64, cardY, halfW, cardH, 12); ctx.fill(); ctx.stroke();
+
+      ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+      ctx.fillStyle = '#38bdf8'; ctx.font = '900 22px Cairo, Arial';
+      ctx.fillText('شرح التمرين:', w - 88, cardY + 18);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '700 20px Cairo, Arial';
+      wrapCanvasLines(ctx, row.description || '—', halfW - 44, 8).forEach((ln, i) => ctx.fillText(ln, w - 88, cardY + 58 + i * 32));
+
+      ctx.fillStyle = '#f472b6'; ctx.font = '900 22px Cairo, Arial';
+      ctx.fillText('النقاط الفنية:', 64 + halfW - 24, cardY + 18);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '700 20px Cairo, Arial';
+      wrapCanvasLines(ctx, row.techPoints || '—', halfW - 44, 8).forEach((ln, i) => ctx.fillText(ln, 64 + halfW - 24, cardY + 58 + i * 32));
+
+      // شريط الحمل والتدريب السفلي
+      ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+      drawRoundedRect(ctx, 64, 576, w - 128, 76, 12); ctx.fill(); ctx.stroke();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#fde68a'; ctx.font = '800 22px Cairo, Arial';
+      ctx.fillText(`طريقة التدريب: ${row.method || '—'}   |   الشدة: ${row.intensity || '—'}   |   الحجم: ${row.volume || '—'}   |   الراحة: ${row.rest || '—'}`, w / 2, 614);
+
+      ctx.fillStyle = tick % 2 === 0 ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)';
+      ctx.fillRect(w - 2, h - 2, 2, 2);
+      ctx.restore();
+    }
+
+    function drawUnitPitchHudBar(ctx, w, row) {
+      ctx.save();
+      ctx.direction = 'rtl';
+      ctx.fillStyle = 'rgba(7,11,18,0.82)';
+      ctx.fillRect(0, 0, w, 46);
+      ctx.fillStyle = '#facc15'; ctx.font = '900 18px Cairo, Arial'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      const titleLine = `${row.partLabel}${row.objective ? ' — ' + row.objective : ''}`;
+      ctx.fillText(titleLine, w - 18, 23);
+      ctx.fillStyle = '#38bdf8'; ctx.font = '800 16px Cairo, Arial'; ctx.textAlign = 'left';
+      const metaLine = [row.time ? `الزمن: ${row.time}` : '', row.intensity ? `الشدة: ${row.intensity}` : '', row.volume ? `الحجم: ${row.volume}` : ''].filter(Boolean).join('  |  ');
+      ctx.fillText(metaLine, 18, 23);
+      ctx.restore();
+    }
+
+    async function exportUnitVideo() {
+      if (window.ZiadaPlan && !ZiadaPlan.checkExport('video', 'فيديو الوحدة التدريبية الكاملة HD')) return;
+      if (!window.MediaRecorder) return alert('متصفحك الحالي لا يدعم تسجيل الفيديو المباشر.');
+
+      syncUnitMetaFromUI();
+      // تحديد الصفوف التي تحتوي على محتوى (أو تصدير الـ 5 صفوف كلها إن كانت كلها بها بيانات أو فارغة)
+      const activeRows = unitSession.rows.filter(r => {
+        const pd = r.pitchData || {};
+        return (pd.items && pd.items.length) || (pd.drawings && pd.drawings.length) || (pd.frames && pd.frames.length) || r.objective.trim() || r.description.trim() || r.techPoints.trim();
+      });
+      const rowsToExport = activeRows.length ? activeRows : unitSession.rows;
+
+      const modal = document.getElementById('exportProgressModal');
+      const fill = document.getElementById('exportProgressFill');
+      const pctTxt = document.getElementById('exportPercentText');
+      const statusTxt = document.getElementById('exportStatusText');
+      modal.style.display = 'flex'; fill.style.width = '0%'; pctTxt.textContent = '0%';
+      statusTxt.textContent = 'جاري تجهيز ملاعب وإطارات الوحدة التدريبية الكاملة...';
+
+      const w = 1280, h = 720, sf = w / 980;
+      const vCanvas = document.createElement('canvas'); vCanvas.width = w; vCanvas.height = h;
+      const vCtx = vCanvas.getContext('2d');
+
+      // تجهيز الأصول والخط الزمني لكل تمرين
+      const timeline = [];
+      let cursorMs = 0;
+
+      // 1. بطاقة مقدمة الوحدة
+      timeline.push({ kind: 'intro', startMs: cursorMs, durMs: 2600 });
+      cursorMs += 2600;
+
+      for (let i = 0; i < rowsToExport.length; i++) {
+        const row = rowsToExport[i];
+        const pd = row.pitchData || createEmptyPitchData();
+        const assets = await prepareAssetsFromPitchData(pd);
+
+        // بطاقة شرح التمرين
+        timeline.push({ kind: 'slate', row, idx: i, total: rowsToExport.length, startMs: cursorMs, durMs: 2600 });
+        cursorMs += 2600;
+
+        // عرض الملعب (متحرك لو فيه إطارين فأكثر، أو ثابت لمدة 3.5 ثانية)
+        const frames = Array.isArray(pd.frames) ? pd.frames : [];
+        const speedMs = parseInt(pd.animSpeed) || 1500;
+        let pitchDurMs = 3500;
+        if (frames.length >= 2) {
+          const segs = frames.length - 1;
+          pitchDurMs = 500 + segs * speedMs + Math.max(0, segs - 1) * 240 + 1100;
+        }
+        timeline.push({ kind: 'pitch', row, pd, assets, frames, speedMs, startMs: cursorMs, durMs: pitchDurMs });
+        cursorMs += pitchDurMs;
+      }
+
+      const totalVideoMs = cursorMs + 400;
+
+      function buildRowPosMapAt(seg, localMs) {
+        const posMap = {};
+        seg.assets.forEach(a => posMap[a.id] = { left: a.left, top: a.top });
+        if (!seg.frames || seg.frames.length < 2) return posMap;
+
+        const frames = seg.frames, speedMs = seg.speedMs, startHold = 500, wpHold = 240, endHold = 1100;
+        const segs = frames.length - 1;
+        let fA = frames[0], fB = frames[0], t = 0;
+
+        if (localMs <= startHold) { fA = frames[0]; fB = fA; t = 0; }
+        else if (localMs >= seg.durMs - endHold) { fA = frames[frames.length - 1]; fB = fA; t = 0; }
+        else {
+          let cur = localMs - startHold;
+          for (let i = 0; i < segs; i++) {
+            if (cur <= speedMs) { fA = frames[i]; fB = frames[i + 1]; t = easeInOutQuad(cur / speedMs); break; }
+            cur -= speedMs;
+            if (i < segs - 1) {
+              if (cur <= wpHold) { fA = frames[i + 1]; fB = fA; t = 0; break; }
+              cur -= wpHold;
+            }
+          }
+        }
+
+        const ids = new Set([...fA.map(p => p.id), ...fB.map(p => p.id)]);
+        ids.forEach(id => {
+          const pA = fA.find(p => p.id === id) || fB.find(p => p.id === id);
+          const pB = fB.find(p => p.id === id) || pA;
+          if (pA && pB) posMap[id] = { left: pA.left + (pB.left - pA.left) * t, top: pA.top + (pB.top - pA.top) * t };
+        });
+        return posMap;
+      }
+
+      function renderUnitAtTime(elapsedMs, tick) {
+        let seg = timeline[timeline.length - 1];
+        for (const item of timeline) {
+          if (elapsedMs >= item.startMs && elapsedMs < item.startMs + item.durMs) { seg = item; break; }
+        }
+        const localMs = Math.max(0, Math.min(seg.durMs, elapsedMs - seg.startMs));
+
+        if (seg.kind === 'intro') {
+          drawUnitIntroSlate(vCtx, w, h, tick);
+        } else if (seg.kind === 'slate') {
+          drawUnitExerciseSlate(vCtx, w, h, seg.row, seg.idx, seg.total, tick);
+        } else if (seg.kind === 'pitch') {
+          drawPitchBackgroundHD(vCtx, w, h, seg.pd.pitchView || 'full', seg.pd.pitchBgColor || '#15803d');
+          const posMap = buildRowPosMapAt(seg, localMs);
+          renderPitchEntitiesOnCtx(vCtx, w, h, sf, seg.pd.tacticalLinks || [], seg.pd.drawings || [], seg.assets, posMap, tick);
+          drawUnitPitchHudBar(vCtx, w, seg.row);
+        }
+        return seg;
+      }
+
+      const stream = vCanvas.captureStream(30), mimeType = getSupportedVideoMime();
+      let recorder;
+      try {
+        recorder = mimeType ? new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 6000000 }) : new MediaRecorder(stream, { videoBitsPerSecond: 6000000 });
+      } catch (e) {
+        recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+      }
+      const actualMime = recorder.mimeType || mimeType || 'video/webm';
+      const isMp4 = actualMime.includes('mp4'), usedMime = isMp4 ? 'video/mp4' : 'video/webm', usedExt = isMp4 ? 'mp4' : 'webm';
+      const chunks = [];
+      recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+      renderUnitAtTime(0, 0);
+      await new Promise(r => setTimeout(r, 120));
+
+      const wallStart = performance.now();
+      recorder.start();
+      await new Promise(r => setTimeout(r, 120));
+
+      try {
+        let elapsed = 0, lastNow = performance.now(), tickCount = 0;
+        await new Promise(resolve => {
+          function tick(now) {
+            const dt = Math.min(40, Math.max(8, now - lastNow));
+            lastNow = now;
+            elapsed += dt;
+            tickCount++;
+
+            const activeSeg = renderUnitAtTime(Math.min(elapsed, totalVideoMs), tickCount);
+            if (activeSeg.kind === 'intro') statusTxt.textContent = 'جاري تسجيل مقدمة الوحدة التدريبية...';
+            else if (activeSeg.row) statusTxt.textContent = `جاري تسجيل: ${activeSeg.row.partLabel}...`;
+
+            const pct = Math.min(98, Math.round((elapsed / totalVideoMs) * 98));
+            fill.style.width = `${pct}%`; pctTxt.textContent = `${pct}%`;
+
+            if (elapsed < totalVideoMs) requestAnimationFrame(tick);
+            else resolve();
+          }
+          requestAnimationFrame(tick);
+        });
+
+        for (let k = 0; k < 12; k++) {
+          renderUnitAtTime(totalVideoMs, k);
+          await new Promise(r => setTimeout(r, 34));
+        }
+
+        const finalDuration = Math.round(performance.now() - wallStart);
+        recorder.onstop = () => {
+          const rawBlob = new Blob(chunks, { type: usedMime });
+          const downloadBlob = (finalBlob) => {
+            const dlUrl = URL.createObjectURL(finalBlob);
+            const a = document.createElement('a'); a.href = dlUrl; a.download = `Ziada_Training_Unit_HD_${Date.now()}.${usedExt}`; a.click();
+            setTimeout(() => URL.revokeObjectURL(dlUrl), 15000);
+            fill.style.width = '100%'; pctTxt.textContent = '100%';
+            setTimeout(() => { modal.style.display = 'none'; showToast(`تم تصدير فيديو الوحدة التدريبية كامل (${usedExt.toUpperCase()}) ✓`); }, 350);
+          };
+          if (!isMp4 && typeof ysFixWebmDuration === 'function') ysFixWebmDuration(rawBlob, finalDuration, downloadBlob);
+          else downloadBlob(rawBlob);
+        };
+        if (typeof recorder.requestData === 'function') { try { recorder.requestData(); } catch (e) {} }
+        recorder.stop();
+      } catch (err) {
+        try { recorder.stop(); } catch (e) {}
+        modal.style.display = 'none';
+        alert('حدث خطأ أثناء تصدير فيديو الوحدة: ' + err.message);
+      }
     }
 
     function saveFrame(tabPrefix) {
@@ -1052,9 +1964,9 @@
 
       deselectAll();
       const modal = document.getElementById('exportProgressModal'), fill = document.getElementById('exportProgressFill'), pctTxt = document.getElementById('exportPercentText');
+      document.getElementById('exportStatusText').textContent = 'جاري تسجيل جميع إطارات التمرين حتى النهاية...';
       modal.style.display = 'flex'; fill.style.width = '0%'; pctTxt.textContent = '0%';
 
-      // دقة 1280px HD + 30fps تضمن سلاسة تامة وعدم تقطيع أو قص آخر التمرين
       const { w, h, sf } = getHDCanvasConfig(pitchId, 1280);
       const assets = await preparePitchRenderAssets(pitchId);
       const speedMs = parseInt(document.getElementById(`${tabPrefix}AnimSpeed`).value) || 1500;
@@ -1078,7 +1990,7 @@
 
       const startHoldMs = 550;
       const waypointHoldMs = 260;
-      const endHoldMs = 1700; // ثبات كامل في النهاية لضمان ظهور آخر حركة كاملة
+      const endHoldMs = 1700;
       const segs = frames.length - 1;
       const totalAnimMs = startHoldMs + segs * speedMs + Math.max(0, segs - 1) * waypointHoldMs + endHoldMs;
 
@@ -1125,7 +2037,6 @@
         let elapsed = 0, lastNow = performance.now(), tickCount = 0;
         await new Promise(resolve => {
           function tick(now) {
-            // تقييد dt بحد أقصى 40ms حتى لا يقفز الفيديو فوق آخر الحركات لو الجهاز أبطأ لحظياً
             const dt = Math.min(40, Math.max(8, now - lastNow));
             lastNow = now;
             elapsed += dt;
@@ -1142,7 +2053,6 @@
           requestAnimationFrame(tick);
         });
 
-        // تفريغ أخير للـ Encoder لضمان حفظ آخر فريم كامل
         const finalMap = buildPosMapAtTime(totalAnimMs);
         for (let k = 0; k < 12; k++) {
           renderPitchFrameHD(vCtx, w, h, sf, pitchId, assets, finalMap, k);
@@ -1170,12 +2080,14 @@
     // ==========================================
     // نظام الحفظ التلقائي واسترجاع المشروع
     // ==========================================
+    function hasUnitData(u) {
+      if (!u) return false;
+      if (u.stage || u.week || u.day || u.mainObjective || u.subObjective) return true;
+      return Array.isArray(u.rows) && u.rows.some(r => r.objective || r.description || r.techPoints || (r.pitchData && (r.pitchData.items?.length || r.pitchData.drawings?.length)));
+    }
+
     function collectProjectState() {
-      const trainItems = [];
-      document.querySelectorAll('#trainPitch .drill-item').forEach(el => {
-        const t = el.querySelector('.p-text');
-        trainItems.push({ id:el.id, type:el.dataset.type, num:el.dataset.num||'', customText:t?t.textContent:null, color:el.dataset.color||'', rot:parseFloat(el.dataset.rot||0), left:parseFloat(el.style.left)||50, top:parseFloat(el.style.top)||50, scale:parseFloat(el.dataset.scale||1.35) });
-      });
+      const effectiveTrain = (activeUnitEditIndex !== null && savedStandaloneTrainState) ? savedStandaloneTrainState : captureTrainPitchState();
       const matchPlayers = [];
       document.querySelectorAll('#matchPitch .player-node').forEach(el => {
         const img = el.querySelector('.player-img'), lbl = el.querySelector('.player-label');
@@ -1183,16 +2095,31 @@
       });
       const matchBalls = [];
       document.querySelectorAll('#matchPitch .ball-item').forEach(el => matchBalls.push({ id:el.id, left:parseFloat(el.style.left)||50, top:parseFloat(el.style.top)||50, scale:parseFloat(el.dataset.scale||1.35) }));
+
+      const matchLinks = tacticalLinks.filter(l => l.pitchId === 'matchPitch');
+      const allLinks = (effectiveTrain.tacticalLinks || []).concat(matchLinks);
+
       return {
-        savedAt: new Date().toISOString(), currentTab, currentPitchView, team1Color, team2Color, pitchBgColor,
-        drillNotes: document.getElementById('drillNotes').value || '', formation1: document.getElementById('formation1').value || '', formation2: document.getElementById('formation2').value || '',
-        trainAnimSpeed: document.getElementById('trainAnimSpeed').value, matchAnimSpeed: document.getElementById('matchAnimSpeed').value,
-        trainItems, matchPlayers, matchBalls, tacticalLinks, drawings, animationData
+        savedAt: new Date().toISOString(),
+        currentTab: activeUnitEditIndex !== null ? 'unit' : currentTab,
+        currentPitchView: effectiveTrain.pitchView,
+        team1Color, team2Color, pitchBgColor: effectiveTrain.pitchBgColor || pitchBgColor,
+        drillNotes: document.getElementById('drillNotes').value || '',
+        formation1: document.getElementById('formation1').value || '',
+        formation2: document.getElementById('formation2').value || '',
+        trainAnimSpeed: effectiveTrain.animSpeed,
+        matchAnimSpeed: document.getElementById('matchAnimSpeed').value,
+        trainItems: effectiveTrain.items,
+        matchPlayers, matchBalls,
+        tacticalLinks: allLinks,
+        drawings: { trainPitch: effectiveTrain.drawings, matchPitch: drawings.matchPitch },
+        animationData: { train: { frames: effectiveTrain.frames }, match: { frames: animationData.match.frames } },
+        unitSession
       };
     }
 
     function hasMeaningfulData(s) {
-      return s && (s.trainItems?.length > 0 || s.matchPlayers?.length > 0 || s.matchBalls?.length > 0 || s.drawings?.trainPitch?.length > 0 || s.drawings?.matchPitch?.length > 0 || s.drillNotes?.trim());
+      return s && (s.trainItems?.length > 0 || s.matchPlayers?.length > 0 || s.matchBalls?.length > 0 || s.drawings?.trainPitch?.length > 0 || s.drawings?.matchPitch?.length > 0 || s.drillNotes?.trim() || hasUnitData(s.unitSession));
     }
 
     function saveProjectNow() {
@@ -1203,7 +2130,12 @@
         if (!hasMeaningfulData(s)) localStorage.removeItem(AUTOSAVE_KEY); else localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(s));
         badge.classList.remove('saving'); badge.innerHTML = '<i class="fa-solid fa-cloud-check"></i> محفوظ تلقائياً';
       } catch (err) {
-        try { const fb = collectProjectState(); fb.matchPlayers.forEach(p => p.photoSrc = ''); localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(fb)); } catch (e) {}
+        try {
+          const fb = collectProjectState();
+          fb.matchPlayers.forEach(p => p.photoSrc = '');
+          if (fb.unitSession && fb.unitSession.rows) fb.unitSession.rows.forEach(r => { if (r.pitchData) r.pitchData.previewImg = ''; });
+          localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(fb));
+        } catch (e) {}
       }
     }
     function scheduleAutoSave() {
@@ -1222,9 +2154,9 @@
         pendingRecoveryState = s;
         const dt = s.savedAt ? new Date(s.savedAt).toLocaleString('ar-EG') : 'غير معروف';
         const totalItems = (s.trainItems?.length||0) + (s.matchPlayers?.length||0) + (s.matchBalls?.length||0);
+        const unitDrills = s.unitSession?.rows ? s.unitSession.rows.filter(r => r.pitchData && (r.pitchData.items?.length || r.pitchData.drawings?.length)).length : 0;
         const totalFrames = (s.animationData?.train?.frames?.length||0) + (s.animationData?.match?.frames?.length||0);
-        const totalDrawings = (s.drawings?.trainPitch?.length||0) + (s.drawings?.matchPitch?.length||0);
-        document.getElementById('recoveryMetaInfo').innerHTML = `<div><i class="fa-regular fa-clock" style="color:var(--accent);"></i> <b>آخر حفظ:</b> ${dt}</div><div><i class="fa-solid fa-users" style="color:var(--cyan);"></i> <b>العناصر واللاعبين:</b> ${totalItems} | <b>الرسومات:</b> ${totalDrawings}</div><div><i class="fa-solid fa-film" style="color:var(--primary);"></i> <b>إطارات الحركة المحفوظة:</b> ${totalFrames}</div>`;
+        document.getElementById('recoveryMetaInfo').innerHTML = `<div><i class="fa-regular fa-clock" style="color:var(--accent);"></i> <b>آخر حفظ:</b> ${dt}</div><div><i class="fa-solid fa-users" style="color:var(--cyan);"></i> <b>العناصر واللاعبين:</b> ${totalItems} | <b>ملاعب الوحدة:</b> ${unitDrills}/5</div><div><i class="fa-solid fa-film" style="color:var(--primary);"></i> <b>إطارات الحركة المحفوظة:</b> ${totalFrames}</div>`;
         document.getElementById('recoveryModal').style.display = 'flex';
       } catch (e) { localStorage.removeItem(AUTOSAVE_KEY); }
     })();
@@ -1235,7 +2167,7 @@
       sel.value = [...sel.options].some(o => o.value === String(val)) ? String(val) : String(fallback);
     }
 
-    function restoreSavedProject() {
+    async function restoreSavedProject() {
       if (window.ZiadaPlan && !ZiadaPlan.canAutoSave()) { ZiadaPlan.requireGold('استرجاع المشروع المحفوظ تلقائياً'); return; }
       if (!pendingRecoveryState) return;
       isRestoring = true; const s = pendingRecoveryState;
@@ -1262,7 +2194,21 @@
       document.getElementById('trainFrameCount').innerText = animationData.train.frames.length;
       document.getElementById('matchFrameCount').innerText = animationData.match.frames.length;
 
-      setPitchView(s.currentPitchView || 'full'); switchTab(s.currentTab || 'training');
+      if (s.unitSession && Array.isArray(s.unitSession.rows) && s.unitSession.rows.length === 5) {
+        unitSession = s.unitSession;
+        for (let i = 0; i < unitSession.rows.length; i++) {
+          const pd = unitSession.rows[i].pitchData;
+          if (pd && !pd.previewImg && ((pd.items && pd.items.length) || (pd.drawings && pd.drawings.length))) {
+            pd.previewImg = await renderDataPitchPreview(pd, 840);
+          }
+        }
+      } else {
+        unitSession = createDefaultUnitSession();
+      }
+      renderUnitTableUI();
+
+      setPitchView(s.currentPitchView || 'full');
+      await switchTab(s.currentTab || 'training');
       document.getElementById('recoveryModal').style.display = 'none'; isRestoring = false;
       setTimeout(() => { resizeCanvases(); renderAllTacticalLinks(); }, 150);
       showToast('تم استرجاع المشروع السابق بالكامل ✓');
