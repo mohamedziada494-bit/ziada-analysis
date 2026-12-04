@@ -1,5 +1,16 @@
-// Ziada Analysis - Free vs Gold Plan Guard + Open/Close Presence Tracker
+// Ziada Analysis - Free vs Gold Plan Guard + Open/Close Presence Tracker + Global Language Loader
 (function () {
+  // تحميل محول اللغات العالمي تلقائياً في كل الصفحات فور بدء التنفيذ
+  (function loadGlobalLangSwitcher() {
+    try {
+      if (document.querySelector('script[src*="lang-switcher.js"]')) return;
+      const s = document.createElement('script');
+      s.src = 'lang-switcher.js';
+      s.async = false;
+      (document.head || document.documentElement).appendChild(s);
+    } catch (e) {}
+  })();
+
   const FIREBASE_CONFIG = {
     apiKey: "AIzaSyCvhDAm6YtDvmj6D7q-SyJakij9gDSe3o4",
     authDomain: "ziada-analysis-82e34.firebaseapp.com",
@@ -259,7 +270,6 @@
     const nowIso = new Date().toISOString();
     const pageLabel = getCurrentPageLabel();
 
-    // إرسال عبر Fetch + keepalive لضمان وصول وقت الإغلاق حتى لو أُغلق التبويب فوراً
     try {
       const restUrl =
         `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/users/${encodeURIComponent(u.uid)}` +
