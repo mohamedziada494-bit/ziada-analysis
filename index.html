@@ -41,7 +41,7 @@
       overflow-x: clip;
       overscroll-behavior-x: none;
       position: relative;
-      padding: 1.5rem 2rem 2rem;
+      padding: 1.5rem 2rem 5rem;
       gap: 1.5rem;
     }
 
@@ -223,8 +223,116 @@
     .whatsapp-btn:hover { background: linear-gradient(135deg, #15803d, #16a34a); box-shadow: 0 6px 20px rgba(34, 197, 94, 0.5); transform: translateY(-2px); }
     .contact-hint { text-align: center; color: #94a3b8; font-size: 12.5px; font-weight: 700; margin-top: 20px; margin-bottom: 5px; }
 
+    /* زر التصفح العائم لمنصات التواصل الاجتماعي */
+    .social-fab-container {
+      position: fixed;
+      left: 20px;
+      bottom: 20px;
+      z-index: 950;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .social-fab-menu {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 9px;
+      opacity: 0;
+      transform: translateY(14px) scale(0.92);
+      pointer-events: none;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .social-fab-container.open .social-fab-menu {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .social-item-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px 8px 10px;
+      border-radius: 999px;
+      text-decoration: none;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      background: rgba(11, 17, 32, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      white-space: nowrap;
+    }
+
+    .social-item-link:hover {
+      transform: translateX(4px) scale(1.03);
+    }
+
+    .social-icon-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .social-fb .social-icon-circle { background: linear-gradient(135deg, #1877f2, #0d5bd9); box-shadow: 0 0 12px rgba(24, 119, 242, 0.55); }
+    .social-fb:hover { border-color: #3b82f6; }
+
+    .social-ig .social-icon-circle { background: linear-gradient(45deg, #f58529, #dd2a7b, #8134af, #515bd4); box-shadow: 0 0 12px rgba(221, 42, 123, 0.55); }
+    .social-ig:hover { border-color: #ec4899; }
+
+    .social-tt .social-icon-circle { background: #010101; border: 1.5px solid #25f4ee; box-shadow: -2px 0 10px rgba(37, 244, 238, 0.45), 2px 0 10px rgba(254, 44, 85, 0.45); }
+    .social-tt:hover { border-color: #25f4ee; }
+
+    .social-fab-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 11px 18px;
+      border-radius: 999px;
+      border: 1.5px solid var(--neon-cyan);
+      background: linear-gradient(135deg, #0284c7, #1d4ed8);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(2, 132, 199, 0.5), 0 0 16px rgba(56, 189, 248, 0.35);
+      transition: all 0.25s ease;
+    }
+
+    .social-fab-toggle:hover {
+      filter: brightness(1.12);
+      transform: translateY(-2px);
+    }
+
+    .social-fab-toggle .fab-main-icon {
+      font-size: 16px;
+      transition: transform 0.28s ease;
+    }
+
+    .social-fab-container.open .social-fab-toggle {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      border-color: var(--neon-gold);
+      color: #fde68a;
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35);
+    }
+
+    .social-fab-container.open .social-fab-toggle .fab-main-icon {
+      transform: rotate(90deg);
+    }
+
     @media (max-width: 900px) {
-      body { padding: 0.9rem; gap: 1rem; justify-content: flex-start; }
+      body { padding: 0.9rem 0.9rem 5.5rem; gap: 1rem; justify-content: flex-start; }
       .radar-circle { display: none; }
       .promo-top-banner { flex-direction: column; text-align: center; justify-content: center; padding: 0.9rem 1rem; backdrop-filter: none; }
       .promo-content { justify-content: center; }
@@ -237,6 +345,8 @@
       .stat-box { padding: 0.75rem 0.35rem; }
       .stat-box .number { font-size: 1.05rem; }
       .main-card { max-width: 100%; padding: 1.5rem 1.15rem; backdrop-filter: none; }
+      .social-fab-container { left: 14px; bottom: 14px; }
+      .social-fab-toggle { padding: 10px 15px; font-size: 12.5px; }
     }
   </style>
 
@@ -385,6 +495,28 @@
     </div>
   </div>
 
+  <!-- زر التصفح العائم لمنصات السوشيال ميديا (يظهر في شاشة الدخول والصفحة الرئيسية) -->
+  <div class="social-fab-container" id="socialFab">
+    <div class="social-fab-menu" id="socialFabMenu">
+      <a href="https://www.facebook.com/profile.php?id=61596629530603" target="_blank" rel="noopener noreferrer" class="social-item-link social-fb">
+        <span class="social-icon-circle"><i class="fa-brands fa-facebook-f"></i></span>
+        <span>فيسبوك | Facebook</span>
+      </a>
+      <a href="https://www.instagram.com/ziada_analysis?dmpr=MTB0c3hxYzMzanYwZA%3D%3D&utm_source=qr" target="_blank" rel="noopener noreferrer" class="social-item-link social-ig">
+        <span class="social-icon-circle"><i class="fa-brands fa-instagram"></i></span>
+        <span>إنستجرام | Instagram</span>
+      </a>
+      <a href="https://www.tiktok.com/@ziada.analysis?_r=1&_t=ZS-9BwqAXTP66X" target="_blank" rel="noopener noreferrer" class="social-item-link social-tt">
+        <span class="social-icon-circle"><i class="fa-brands fa-tiktok"></i></span>
+        <span>تيك توك | TikTok</span>
+      </a>
+    </div>
+    <button type="button" class="social-fab-toggle" id="socialFabBtn" onclick="toggleSocialFab(event)" aria-expanded="false" aria-label="تصفح صفحاتنا على السوشيال ميديا">
+      <i class="fa-solid fa-globe fab-main-icon" id="socialFabIcon"></i>
+      <span>تصفح صفحاتنا</span>
+    </button>
+  </div>
+
   <div class="sub-overlay" id="subOverlay">
     <div class="sub-modal" id="subModalBox">
       <h3><i class="fa-solid fa-crown" style="color:#f59e0b;"></i> حالة الاشتراك</h3>
@@ -420,6 +552,25 @@
     const db = firebase.firestore();
 
     const WA_GROUP_LINK = 'https://chat.whatsapp.com/D9FPcwcDV1oGQq7oYAOEqk';
+
+    function toggleSocialFab(e) {
+      if (e) e.stopPropagation();
+      const box = document.getElementById('socialFab');
+      const btn = document.getElementById('socialFabBtn');
+      const icon = document.getElementById('socialFabIcon');
+      const isOpen = box.classList.toggle('open');
+      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      icon.className = isOpen ? 'fa-solid fa-xmark fab-main-icon' : 'fa-solid fa-globe fab-main-icon';
+    }
+
+    document.addEventListener('click', (e) => {
+      const box = document.getElementById('socialFab');
+      if (box && box.classList.contains('open') && !box.contains(e.target)) {
+        box.classList.remove('open');
+        document.getElementById('socialFabBtn').setAttribute('aria-expanded', 'false');
+        document.getElementById('socialFabIcon').className = 'fa-solid fa-globe fab-main-icon';
+      }
+    });
 
     const DEFAULT_PLAN_CONFIG = {
       autoApproveFree: true, skipEmailVerifyForFree: true, freeUnlockAllTools: true,
