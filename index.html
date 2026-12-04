@@ -150,11 +150,16 @@
     .tab-btn { flex: 1; padding: 0.6rem; border: none; background: transparent; color: #94a3b8; font-size: 0.85rem; font-weight: 700; border-radius: 0.4rem; cursor: pointer; transition: all 0.3s; }
     .tab-btn.active { background: linear-gradient(135deg, #0284c7, #2563eb); color: #ffffff; box-shadow: 0 0 15px rgba(37, 99, 235, 0.5); }
 
-    .form-group { margin-bottom: 1.25rem; }
+    .form-group { margin-bottom: 1.15rem; }
     .form-group label { display: block; font-size: 0.825rem; font-weight: 700; color: #cbd5e1; margin-bottom: 0.4rem; }
     .form-group input, .form-group select { width: 100%; padding: 0.75rem; background: rgba(3, 7, 18, 0.85); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 0.6rem; color: #f8fafc; text-align: right; transition: border-color 0.3s, box-shadow 0.3s; font-family: inherit; font-size: 16px; }
     .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--neon-cyan); box-shadow: 0 0 15px rgba(56, 189, 248, 0.3); background: rgba(15, 23, 42, 0.95); }
     .form-group select option { background: #0f172a; }
+
+    .phone-input-row { display: flex; gap: 0.5rem; direction: ltr; }
+    .phone-input-row select { width: 122px; flex-shrink: 0; text-align: left; font-size: 14px; padding: 0.7rem 0.5rem; }
+    .phone-input-row input { flex: 1; text-align: left; }
+    .field-hint { display: block; font-size: 0.72rem; color: #94a3b8; margin-top: 0.3rem; }
 
     .submit-btn { width: 100%; padding: 0.8rem; background: linear-gradient(135deg, #0284c7, #1d4ed8); color: #ffffff; border: none; border-radius: 0.6rem; font-size: 0.95rem; font-weight: 800; cursor: pointer; margin-top: 0.5rem; box-shadow: 0 4px 20px rgba(37, 99, 235, 0.4); transition: all 0.3s; }
     .submit-btn:hover { background: linear-gradient(135deg, #0ea5e9, #2563eb); box-shadow: 0 6px 25px rgba(14, 165, 233, 0.6); }
@@ -192,7 +197,7 @@
     .mental-icon { background: rgba(168, 85, 247, 0.2); color: #c084fc; }
     .card-info h3 { font-size: 0.9rem; font-weight: 700; color: #f8fafc; }
 
-    .logout-btn { width: 100%; padding: 0.65rem; background: transparent; border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; border-radius: 0.6rem; cursor: pointer; margin-top: 1.5rem; font-weight: 700; transition: all 0.3s; }
+    .logout-btn { width: 100%; padding: 0.65rem; background: transparent; border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; border-radius: 0.6rem; cursor: pointer; margin-top: 0.85rem; font-weight: 700; transition: all 0.3s; }
     .logout-btn:hover { background: rgba(239, 68, 68, 0.15); border-color: #ef4444; }
 
     .sub-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); z-index: 9999; justify-content: center; align-items: center; backdrop-filter: blur(4px); }
@@ -203,6 +208,16 @@
     .sub-modal.expired h3, .sub-modal.expired .sub-timer { color: #fbbf24; }
     .btn-sub-close { background: #38bdf8; color: #070b12; border: none; padding: 10px 25px; border-radius: 8px; font-weight: 800; cursor: pointer; font-size: 15px; margin-top: 10px; transition: 0.2s; font-family: inherit; width: 100%; }
     .btn-sub-close:hover { background: #0284c7; color: #fff; }
+
+    /* نافذة الدعوة لجروب الواتساب الرسمي */
+    .wa-modal-box { background: #111827; border: 2px solid #22c55e; padding: 28px 24px; border-radius: 16px; text-align: center; max-width: 420px; width: 92%; box-shadow: 0 0 30px rgba(34, 197, 94, 0.35); }
+    .wa-modal-icon { width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 50%; background: rgba(34, 197, 94, 0.15); border: 2px solid #22c55e; color: #4ade80; display: flex; align-items: center; justify-content: center; font-size: 32px; }
+    .wa-modal-box h3 { color: #4ade80; font-size: 20px; font-weight: 900; margin-bottom: 8px; }
+    .wa-modal-box p { color: #cbd5e1; font-size: 13.5px; line-height: 1.75; margin-bottom: 16px; }
+    .btn-wa-join-big { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; padding: 12px; background: linear-gradient(135deg, #16a34a, #22c55e); color: #fff; text-decoration: none; border-radius: 10px; font-weight: 900; font-size: 15px; box-shadow: 0 6px 20px rgba(34, 197, 94, 0.4); transition: 0.2s; }
+    .btn-wa-join-big:hover { filter: brightness(1.1); transform: translateY(-2px); }
+    .btn-wa-later { width: 100%; margin-top: 10px; padding: 9px; background: transparent; border: 1px solid #334155; color: #94a3b8; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .btn-wa-later:hover { color: #fff; border-color: #64748b; }
 
     .whatsapp-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 10px; margin-top: 15px; background: linear-gradient(135deg, #16a34a, #22c55e); color: white; text-decoration: none; border-radius: 0.6rem; font-weight: 800; font-size: 14px; transition: all 0.3s; box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3); }
     .whatsapp-btn:hover { background: linear-gradient(135deg, #15803d, #16a34a); box-shadow: 0 6px 20px rgba(34, 197, 94, 0.5); transform: translateY(-2px); }
@@ -287,6 +302,28 @@
         <form id="register-form" style="display: none;" onsubmit="handleRegister(event)">
           <div class="form-group"><label>الاسم الكامل</label><input type="text" id="reg-name" required placeholder="الكابتن / اسمك"></div>
           <div class="form-group">
+            <label>رقم الواتساب (لإرسال دعوة الجروب الرسمي والتواصل)</label>
+            <div class="phone-input-row">
+              <select id="reg-country-code" aria-label="كود الدولة">
+                <option value="20" selected>🇪🇬 +20</option>
+                <option value="966">🇸🇦 +966</option>
+                <option value="971">🇦🇪 +971</option>
+                <option value="974">🇶🇦 +974</option>
+                <option value="965">🇰🇼 +965</option>
+                <option value="962">🇯🇴 +962</option>
+                <option value="964">🇮🇶 +964</option>
+                <option value="212">🇲🇦 +212</option>
+                <option value="213">🇩🇿 +213</option>
+                <option value="216">🇹🇳 +216</option>
+                <option value="218">🇱🇾 +218</option>
+                <option value="249">🇸🇩 +249</option>
+                <option value="other">🌍 دولي</option>
+              </select>
+              <input type="tel" id="reg-whatsapp" required inputmode="numeric" placeholder="010xxxxxxxx">
+            </div>
+            <span class="field-hint">اكتب رقم الواتساب الفعّال ليصلك رابط الجروب الرسمي والتحديثات</span>
+          </div>
+          <div class="form-group">
             <label>التخصص (سيتم تفعيل أدواتك بناءً عليه)</label>
             <select id="reg-specialty" required>
               <option value="analyst">محلل أداء (Performance Analyst)</option>
@@ -327,6 +364,11 @@
           <a href="goalkeeper.html" id="card-goalkeeper" class="analysis-card" style="border-color: #10b981;"><div class="icon-box gk-icon">🧤</div><div class="card-info"><h3 style="color: #34d399;">استوديو حراس المرمى</h3></div></a>
           <a href="admin.html" id="admin-card" class="analysis-card" style="display: none; border-color: #f59e0b;"><div class="icon-box admin-icon">⚙️</div><div class="card-info"><h3 style="color: var(--neon-gold);">لوحة تحكم الإدارة والباقات</h3></div></a>
         </div>
+
+        <a href="https://chat.whatsapp.com/D9FPcwcDV1oGQq7oYAOEqk" target="_blank" class="whatsapp-btn" style="margin-top: 1.15rem;">
+          <i class="fa-brands fa-whatsapp" style="font-size: 18px;"></i> انضم لجروب الواتساب الرسمي للمنصة
+        </a>
+
         <button class="logout-btn" onclick="handleLogout()">تسجيل الخروج</button>
       </div>
     </div>
@@ -351,6 +393,19 @@
     </div>
   </div>
 
+  <!-- نافذة الدعوة الترحيبية لجروب الواتساب الرسمي -->
+  <div class="sub-overlay" id="waGroupOverlay">
+    <div class="wa-modal-box">
+      <div class="wa-modal-icon"><i class="fa-brands fa-whatsapp"></i></div>
+      <h3 id="waGroupTitle">أهلاً بك في عائلة Ziada Analysis!</h3>
+      <p id="waGroupDesc">تم تسجيل حسابك وحفظ رقم الواتساب بنجاح. انضم الآن لجروب الواتساب الرسمي لمتابعة الشروحات والتحديثات والتواصل المباشر مع الإدارة.</p>
+      <a href="https://chat.whatsapp.com/D9FPcwcDV1oGQq7oYAOEqk" target="_blank" class="btn-wa-join-big" onclick="closeWaGroupModal()">
+        <i class="fa-brands fa-whatsapp" style="font-size: 20px;"></i> انضم لجروب الواتساب الآن
+      </a>
+      <button type="button" class="btn-wa-later" onclick="closeWaGroupModal()">متابعة للمنصة</button>
+    </div>
+  </div>
+
   <script>
     const firebaseConfig = {
       apiKey: "AIzaSyCvhDAm6YtDvmj6D7q-SyJakij9gDSe3o4",
@@ -363,6 +418,8 @@
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
     const db = firebase.firestore();
+
+    const WA_GROUP_LINK = 'https://chat.whatsapp.com/D9FPcwcDV1oGQq7oYAOEqk';
 
     const DEFAULT_PLAN_CONFIG = {
       autoApproveFree: true, skipEmailVerifyForFree: true, freeUnlockAllTools: true,
@@ -381,6 +438,31 @@
     let isRegistering = false;
     let wasInitiallyLoggedIn = false;
     let indexCloseHooksBound = false;
+
+    function normalizeWhatsappNumber(countryCode, rawNumber) {
+      let digits = String(rawNumber || '').replace(/[^\d]/g, '');
+      if (!digits) return '';
+      if (countryCode === 'other') {
+        if (digits.startsWith('00')) digits = digits.slice(2);
+        return digits;
+      }
+      if (digits.startsWith('00' + countryCode)) digits = digits.slice(2);
+      if (digits.startsWith(countryCode) && digits.length >= countryCode.length + 8) return digits;
+      digits = digits.replace(/^0+/, '');
+      return countryCode + digits;
+    }
+
+    function openWaGroupModal(userName, isPending = false) {
+      document.getElementById('waGroupTitle').textContent = userName ? `أهلاً بك يا كوتش ${userName}! 🎉` : 'أهلاً بك في عائلة Ziada Analysis! 🎉';
+      document.getElementById('waGroupDesc').textContent = isPending
+        ? 'تم تسجيل حسابك وحفظ رقم الواتساب بنجاح. راجع بريدك الإلكتروني للتفعيل، وانضم الآن لجروب الواتساب الرسمي للتواصل السريع ومتابعة الشروحات.'
+        : 'تم تفعيل حسابك بنجاح وحفظ رقم الواتساب. انضم الآن لجروب الواتساب الرسمي للحصول على الشروحات والتحديثات أولاً بأول.';
+      document.getElementById('waGroupOverlay').style.display = 'flex';
+    }
+
+    function closeWaGroupModal() {
+      document.getElementById('waGroupOverlay').style.display = 'none';
+    }
 
     function bindCloseHooksAfterFreshLogin() {
       if (indexCloseHooksBound) return;
@@ -584,6 +666,14 @@
 
     async function handleRegister(e) {
       e.preventDefault();
+      const countryCode = document.getElementById('reg-country-code').value;
+      const rawWhatsapp = document.getElementById('reg-whatsapp').value.trim();
+      const normalizedWa = normalizeWhatsappNumber(countryCode, rawWhatsapp);
+      if (normalizedWa.length < 10 || normalizedWa.length > 15) {
+        showAlert('برجاء إدخال رقم واتساب صحيح (مثال: 01012345678).', 'error');
+        return;
+      }
+
       const btn = document.getElementById('reg-btn-text'); btn.textContent = 'جاري إنشاء البروفايل التكتيكي...';
       isRegistering = true; let createdUser = null;
       await fetchPlanConfig();
@@ -605,7 +695,17 @@
         createdUser = cred.user;
         const nowIso = new Date().toISOString();
         const newUserDoc = {
-          uid: createdUser.uid, name, email, role: 'coach', plan: 'free', status: initStatus, permissions: initPermissions,
+          uid: createdUser.uid,
+          name,
+          email,
+          whatsapp: normalizedWa,
+          whatsappDisplay: '+' + normalizedWa,
+          specialty,
+          groupInviteSent: false,
+          role: 'coach',
+          plan: 'free',
+          status: initStatus,
+          permissions: initPermissions,
           isOnline: !!(cfg.autoApproveFree && cfg.skipEmailVerifyForFree),
           lastOpenedAt: nowIso, lastSeenAt: nowIso, lastPage: 'الصفحة الرئيسية',
           totalSessions: 1, totalExports: 0, pdfExports: 0, videoExports: 0, imageExports: 0,
@@ -619,11 +719,17 @@
           localStorage.setItem('ziada_active_user', JSON.stringify(activeObj));
           wasInitiallyLoggedIn = true;
           bindCloseHooksAfterFreshLogin();
-          document.getElementById('register-form').reset(); isRegistering = false; showDashboard(activeObj, true);
+          document.getElementById('register-form').reset();
+          isRegistering = false;
+          showDashboard(activeObj, true);
+          openWaGroupModal(name, false);
         } else {
           await createdUser.sendEmailVerification();
           showAlert('تم الإنشاء بنجاح! برجاء مراجعة بريدك الإلكتروني والضغط على رابط التفعيل.', 'success');
-          document.getElementById('register-form').reset(); await auth.signOut(); isRegistering = false;
+          document.getElementById('register-form').reset();
+          await auth.signOut();
+          isRegistering = false;
+          openWaGroupModal(name, true);
         }
       } catch (error) {
         if (createdUser && error.code !== 'auth/email-already-in-use' && error.code !== 'auth/weak-password') { try { await createdUser.delete(); } catch(e) {} }
