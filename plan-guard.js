@@ -61,6 +61,14 @@
       oldPriceFull: '500 جنيه',
       newPriceFull: '250 جنيه'
     },
+    fitness_coach: {
+      toolName: 'استوديو المعد البدني',
+      discountLabel: 'خصم 50%',
+      oldPriceShort: '500 ج',
+      newPriceShort: '250 ج',
+      oldPriceFull: '500 جنيه',
+      newPriceFull: '250 جنيه'
+    },
     performance_dev: {
       toolName: 'أداة مطور الأداء',
       discountLabel: 'خصم 50%',
@@ -101,6 +109,7 @@
   function getCurrentPageLabel() {
     const path = (window.location.pathname || '').toLowerCase();
     if (path.includes('head_coach')) return 'استوديو المدير الفني';
+    if (path.includes('fitness_coach')) return 'استوديو المعد البدني';
     if (path.includes('performance_dev')) return 'مطور الأداء';
     if (path.includes('mental_coach')) return 'المعد النفسي';
     if (path.includes('tactical')) return 'التحليل التكتيكي';
@@ -115,12 +124,13 @@
   function getPagePromo() {
     if (window.ZIADA_PAGE_PROMO) return window.ZIADA_PAGE_PROMO;
     const path = (window.location.pathname || '').toLowerCase();
-    const keys = ['head_coach', 'performance_dev', 'mental_coach', 'tactical', 'individual', 'live', 'referee', 'goalkeeper'];
+    const keys = ['head_coach', 'fitness_coach', 'performance_dev', 'mental_coach', 'tactical', 'individual', 'live', 'referee', 'goalkeeper'];
     for (const key of keys) {
       if (path.includes(key)) return PAGE_PROMOS[key];
     }
     const title = document.title || '';
     if (title.includes('المدير الفني')) return PAGE_PROMOS.head_coach;
+    if (title.includes('المعد البدني')) return PAGE_PROMOS.fitness_coach;
     if (title.includes('مطور الأداء')) return PAGE_PROMOS.performance_dev;
     if (title.includes('المعد النفسي')) return PAGE_PROMOS.mental_coach;
     if (title.includes('التكتيكي') || title.includes('الفردي') || title.includes('اللايف') || title.includes('المباشر')) return ANALYST_BUNDLE_PROMO;
