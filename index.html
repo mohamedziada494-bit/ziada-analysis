@@ -195,6 +195,7 @@
     .headcoach-icon { background: rgba(236, 72, 153, 0.2); color: #ec4899; }
     .perfdev-icon { background: rgba(249, 115, 22, 0.2); color: #fb923c; }
     .mental-icon { background: rgba(168, 85, 247, 0.2); color: #c084fc; }
+    .fitness-icon { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
     .card-info h3 { font-size: 0.9rem; font-weight: 700; color: #f8fafc; }
 
     .logout-btn { width: 100%; padding: 0.65rem; background: transparent; border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; border-radius: 0.6rem; cursor: pointer; margin-top: 0.85rem; font-weight: 700; transition: all 0.3s; }
@@ -438,6 +439,7 @@
             <select id="reg-specialty" required>
               <option value="analyst">محلل أداء (Performance Analyst)</option>
               <option value="headcoach">مدير فني (Head Coach)</option>
+              <option value="fitnesscoach">المعد البدني (Fitness Coach)</option>
               <option value="perfdev">مطور الأداء (Performance Developer)</option>
               <option value="mentalcoach">المعد النفسي (Mental Coach)</option>
               <option value="gkcoach">مدرب حراس مرمى (GK Coach)</option>
@@ -465,6 +467,7 @@
 
         <div class="analysis-grid">
           <a href="head_coach.html" id="card-headcoach" class="analysis-card" style="border-color: #ec4899;"><div class="icon-box headcoach-icon">👔</div><div class="card-info"><h3 style="color: #f472b6;">استوديو المدير الفني</h3></div></a>
+          <a href="fitness_coach.html" id="card-fitness" class="analysis-card" style="border-color: #22c55e;"><div class="icon-box fitness-icon">💪</div><div class="card-info"><h3 style="color: #4ade80;">استوديو المعد البدني</h3></div></a>
           <a href="performance_dev.html" id="card-perfdev" class="analysis-card" style="border-color: #f97316;"><div class="icon-box perfdev-icon">⚡</div><div class="card-info"><h3 style="color: #fb923c;">مطور الأداء</h3></div></a>
           <a href="mental_coach.html" id="card-mental" class="analysis-card" style="border-color: #a855f7;"><div class="icon-box mental-icon">🧠</div><div class="card-info"><h3 style="color: #c084fc;">المعد النفسي</h3></div></a>
           <a href="tactical.html" id="card-tactical" class="analysis-card"><div class="icon-box tactical-icon">📋</div><div class="card-info"><h3>التحليل التكتيكي</h3></div></a>
@@ -495,7 +498,7 @@
     </div>
   </div>
 
-  <!-- زر التصفح العائم لمنصات السوشيال ميديا (يظهر في شاشة الدخول والصفحة الرئيسية) -->
+  <!-- زر التصفح العائم لمنصات السوشيال ميديا -->
   <div class="social-fab-container" id="socialFab">
     <div class="social-fab-menu" id="socialFabMenu">
       <a href="https://www.facebook.com/profile.php?id=61596629530603" target="_blank" rel="noopener noreferrer" class="social-item-link social-fb">
@@ -766,10 +769,11 @@
       }
 
       const unlockAllForFree = !isUserGold && globalPlanConfig.freeUnlockAllTools;
-      const allPerms = { headCoach: true, performanceDev: true, mentalCoach: true, tactical: true, individual: true, live: true, referee: true, goalkeeper: true };
+      const allPerms = { headCoach: true, fitnessCoach: true, performanceDev: true, mentalCoach: true, tactical: true, individual: true, live: true, referee: true, goalkeeper: true };
       const p = (isAdmin || unlockAllForFree) ? allPerms : (user.permissions || allPerms);
 
       document.getElementById('card-headcoach').style.display = p.headCoach ? 'flex' : 'none';
+      document.getElementById('card-fitness').style.display = (p.fitnessCoach !== false) ? 'flex' : 'none';
       document.getElementById('card-perfdev').style.display = p.performanceDev ? 'flex' : 'none';
       document.getElementById('card-mental').style.display = p.mentalCoach ? 'flex' : 'none';
       document.getElementById('card-tactical').style.display = p.tactical ? 'flex' : 'none';
@@ -829,10 +833,11 @@
       isRegistering = true; let createdUser = null;
       await fetchPlanConfig();
       const cfg = globalPlanConfig, specialty = document.getElementById('reg-specialty').value;
-      let initPermissions = { headCoach: false, performanceDev: false, mentalCoach: false, tactical: false, individual: false, live: false, referee: false, goalkeeper: false };
+      let initPermissions = { headCoach: false, fitnessCoach: false, performanceDev: false, mentalCoach: false, tactical: false, individual: false, live: false, referee: false, goalkeeper: false };
 
-      if (cfg.freeUnlockAllTools) initPermissions = { headCoach: true, performanceDev: true, mentalCoach: true, tactical: true, individual: true, live: true, referee: true, goalkeeper: true };
+      if (cfg.freeUnlockAllTools) initPermissions = { headCoach: true, fitnessCoach: true, performanceDev: true, mentalCoach: true, tactical: true, individual: true, live: true, referee: true, goalkeeper: true };
       else if (specialty === 'headcoach') initPermissions.headCoach = true;
+      else if (specialty === 'fitnesscoach') initPermissions.fitnessCoach = true;
       else if (specialty === 'perfdev') initPermissions.performanceDev = true;
       else if (specialty === 'mentalcoach') initPermissions.mentalCoach = true;
       else if (specialty === 'analyst') { initPermissions.tactical = true; initPermissions.individual = true; initPermissions.live = true; }
