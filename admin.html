@@ -240,6 +240,7 @@
       <h3 style="color:#ec4899; margin-bottom:16px;"><i class="fa-solid fa-sliders"></i> تخصيص أدوات المشترك</h3>
       <div class="perm-list">
         <label class="perm-item"><input type="checkbox" id="perm-headCoach"> 👔 استوديو المدير الفني</label>
+        <label class="perm-item"><input type="checkbox" id="perm-fitnessCoach"> 💪 استوديو المعد البدني</label>
         <label class="perm-item"><input type="checkbox" id="perm-performanceDev"> ⚡ مطور الأداء</label>
         <label class="perm-item"><input type="checkbox" id="perm-mentalCoach"> 🧠 المعد النفسي</label>
         <label class="perm-item"><input type="checkbox" id="perm-tactical"> 📋 التحليل التكتيكي المتقدم</label>
@@ -298,6 +299,7 @@
             <option value="vip">باقة شاملة (جميع الأدوات)</option>
             <option value="analyst">محلل أداء (تاكتيكال + فردي + مباشر)</option>
             <option value="headcoach">مدير فني (استوديو المدير الفني)</option>
+            <option value="fitnesscoach">المعد البدني (استوديو المعد البدني)</option>
             <option value="perfdev">مطور الأداء</option>
             <option value="mentalcoach">المعد النفسي</option>
             <option value="gkcoach">مدرب حراس مرمى (استوديو الحراس)</option>
@@ -306,6 +308,7 @@
         </div>
         <div class="perm-grid">
           <label class="perm-item"><input type="checkbox" id="new-perm-headCoach"> 👔 المدير الفني</label>
+          <label class="perm-item"><input type="checkbox" id="new-perm-fitnessCoach"> 💪 المعد البدني</label>
           <label class="perm-item"><input type="checkbox" id="new-perm-performanceDev"> ⚡ مطور الأداء</label>
           <label class="perm-item"><input type="checkbox" id="new-perm-mentalCoach"> 🧠 المعد النفسي</label>
           <label class="perm-item"><input type="checkbox" id="new-perm-tactical"> 📋 التكتيكي</label>
@@ -762,8 +765,9 @@
 
     function applySpecialtyPreset() {
       const preset = document.getElementById('newUserPreset').value;
-      const setP = (hc, perf, ment, tac, ind, live, ref, gk) => {
+      const setP = (hc, fit, perf, ment, tac, ind, live, ref, gk) => {
         document.getElementById('new-perm-headCoach').checked = hc;
+        document.getElementById('new-perm-fitnessCoach').checked = fit;
         document.getElementById('new-perm-performanceDev').checked = perf;
         document.getElementById('new-perm-mentalCoach').checked = ment;
         document.getElementById('new-perm-tactical').checked = tac;
@@ -772,13 +776,14 @@
         document.getElementById('new-perm-referee').checked = ref;
         document.getElementById('new-perm-goalkeeper').checked = gk;
       };
-      if (preset === 'analyst') setP(false, false, false, true, true, true, false, false);
-      else if (preset === 'headcoach') setP(true, false, false, false, false, false, false, false);
-      else if (preset === 'perfdev') setP(false, true, false, false, false, false, false, false);
-      else if (preset === 'mentalcoach') setP(false, false, true, false, false, false, false, false);
-      else if (preset === 'gkcoach') setP(false, false, false, false, false, false, false, true);
-      else if (preset === 'referee') setP(false, false, false, false, false, false, true, false);
-      else if (preset === 'vip') setP(true, true, true, true, true, true, true, true);
+      if (preset === 'analyst') setP(false, false, false, false, true, true, true, false, false);
+      else if (preset === 'headcoach') setP(true, false, false, false, false, false, false, false, false);
+      else if (preset === 'fitnesscoach') setP(false, true, false, false, false, false, false, false, false);
+      else if (preset === 'perfdev') setP(false, false, true, false, false, false, false, false, false);
+      else if (preset === 'mentalcoach') setP(false, false, false, true, false, false, false, false, false);
+      else if (preset === 'gkcoach') setP(false, false, false, false, false, false, false, false, true);
+      else if (preset === 'referee') setP(false, false, false, false, false, false, false, true, false);
+      else if (preset === 'vip') setP(true, true, true, true, true, true, true, true, true);
     }
 
     function toggleNewExpireDate() { const isUn = document.getElementById('newUnlimitedSub').checked; document.getElementById('newExpireDate').disabled = isUn; if (isUn) document.getElementById('newExpireDate').value = ''; }
@@ -810,6 +815,7 @@
 
       const permissions = {
         headCoach: document.getElementById('new-perm-headCoach').checked,
+        fitnessCoach: document.getElementById('new-perm-fitnessCoach').checked,
         performanceDev: document.getElementById('new-perm-performanceDev').checked,
         mentalCoach: document.getElementById('new-perm-mentalCoach').checked,
         tactical: document.getElementById('new-perm-tactical').checked,
@@ -963,8 +969,9 @@
 
     function openPermissionsModal(uid) {
       currentUserIdToManage = uid; const u = usersDataMap[uid];
-      const p = u.permissions || { headCoach: true, performanceDev: true, mentalCoach: true, tactical: true, individual: true, live: true, referee: true, goalkeeper: true };
+      const p = u.permissions || { headCoach: true, fitnessCoach: true, performanceDev: true, mentalCoach: true, tactical: true, individual: true, live: true, referee: true, goalkeeper: true };
       document.getElementById('perm-headCoach').checked = p.headCoach || false;
+      document.getElementById('perm-fitnessCoach').checked = p.fitnessCoach || false;
       document.getElementById('perm-performanceDev').checked = p.performanceDev || false;
       document.getElementById('perm-mentalCoach').checked = p.mentalCoach || false;
       document.getElementById('perm-tactical').checked = p.tactical || false;
@@ -978,6 +985,7 @@
     async function savePermissions() {
       const newPerms = {
         headCoach: document.getElementById('perm-headCoach').checked,
+        fitnessCoach: document.getElementById('perm-fitnessCoach').checked,
         performanceDev: document.getElementById('perm-performanceDev').checked,
         mentalCoach: document.getElementById('perm-mentalCoach').checked,
         tactical: document.getElementById('perm-tactical').checked,
