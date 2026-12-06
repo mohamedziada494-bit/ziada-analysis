@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Ziada Analysis - استوديو المعد البدني (Pro Max)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+  <script src="plan-guard.js"></script>
+
+  <style>
+    :root { --bg-dark:#070b12; --card-bg:#111827; --panel-bg:#0b1220; --border-color:#1f2937; --primary:#10b981; --cyan:#38bdf8; --accent:#f59e0b; --danger:#ef4444; --purple:#a855f7; --text:#f8fafc; --text-muted:#94a3b8; }
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Cairo',sans-serif; -webkit-tap-highlight-color:transparent; }
+    body { background-color:var(--bg-dark); color:var(--text); padding:12px; overflow-x:hidden; min-height:100vh; }
+    .main-wrapper { max-width:1520px; margin:0 auto; }
+
+    .top-nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:var(--card-bg); padding:12px 18px; border-radius:12px; border:1px solid var(--border-color); margin-bottom:12px; }
+    .brand-title { font-size:1.15rem; font-weight:800; color:var(--primary); display:flex; align-items:center; gap:10px; }
+    .nav-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .autosave-badge { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:#4ade80; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.3); padding:5px 12px; border-radius:20px; }
+    .autosave-badge.saving { color:var(--accent); background:rgba(245,158,11,0.12); border-color:rgba(245,158,11,0.35); }
+    .btn-top { background:#1f2937; color:var(--primary); border:1px solid var(--primary); padding:6px 15px; border-radius:8px; cursor:pointer; font-weight:800; text-decoration:none; font-size:13px; display:inline-flex; align-items:center; gap:6px; transition:0.2s; }
+    .btn-top:hover { background:var(--primary); color:#070b12; }
+
+    .tabs-container { display:flex; justify-content:center; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+    .tab-btn { background:#1f2937; border:1px solid #374151; color:#e2e8f0; padding:9px 16px; border-radius:10px; cursor:pointer; font-weight:800; font-size:13px; transition:0.25s; display:inline-flex; align-items:center; gap:7px; }
+    .tab-btn:hover { border-color:var(--primary); }
+    .tab-btn.active { background:linear-gradient(135deg,#059669,#10b981); color:#fff; border-color:var(--primary); box-shadow:0 4px 16px rgba(16,185,129,0.35); }
+    .tab-content { display:none; }
+    .tab-content.active { display:block; animation:fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+
+    .fit-grid-2 { display:grid; grid-template-columns:1.15fr 1fr; gap:14px; align-items:start; }
+    .fit-grid-even { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
+    .fit-card { background:var(--card-bg); border:1px solid var(--border-color); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:12px; }
+    .fit-card-title { font-size:14.5px; font-weight:900; color:var(--primary); border-bottom:1px solid var(--border-color); padding-bottom:8px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+
+    .input-ui { width:100%; background:#070b12; color:#fff; border:1px solid #334155; border-radius:7px; padding:7px 10px; font-size:12.5px; outline:none; }
+    .input-ui:focus { border-color:var(--primary); }
+    .field-box { display:flex; flex-direction:column; gap:4px; }
+    .field-box label { font-size:11.5px; font-weight:800; color:var(--cyan); }
+    .form-row-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:9px; }
+    .form-row-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; }
+    .form-row-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:9px; }
+
+    .btn-action { background:linear-gradient(135deg,#059669,#10b981); color:#fff; border:none; padding:8px 15px; border-radius:8px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:7px; font-size:13px; transition:0.2s; }
+    .btn-action:hover { filter:brightness(1.1); transform:translateY(-1px); }
+    .btn-chip { background:#1e293b; color:#f8fafc; border:1px solid #475569; padding:5px 11px; border-radius:7px; font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:0.2s; }
+    .btn-chip:hover, .btn-chip.active { border-color:var(--primary); color:var(--primary); }
+
+    .kpi-strip { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+    .kpi-box { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:10px; text-align:center; }
+    .kpi-box small { display:block; font-size:11px; color:var(--text-muted); font-weight:700; }
+    .kpi-box b { font-size:21px; font-weight:900; color:var(--cyan); direction:ltr; display:inline-block; }
+
+    .data-table-wrap { overflow-x:auto; border-radius:10px; border:1px solid #1f2937; }
+    .data-table { width:100%; border-collapse:collapse; font-size:12px; min-width:520px; }
+    .data-table th { background:#0b1220; color:var(--primary); padding:8px 6px; border-bottom:1px solid #334155; white-space:nowrap; }
+    .data-table td { padding:7px 6px; border-bottom:1px solid #1f2937; text-align:center; vertical-align:middle; }
+    .data-table tr:hover td { background:rgba(16,185,129,0.05); }
+
+    .pill { display:inline-flex; align-items:center; gap:4px; padding:2px 9px; border-radius:999px; font-size:11px; font-weight:800; }
+    .pill-green { background:rgba(16,185,129,0.16); color:#4ade80; border:1px solid rgba(16,185,129,0.45); }
+    .pill-amber { background:rgba(245,158,11,0.16); color:#fbbf24; border:1px solid rgba(245,158,11,0.45); }
+    .pill-red { background:rgba(239,68,68,0.16); color:#f87171; border:1px solid rgba(239,68,68,0.45); }
+    .pill-cyan { background:rgba(56,189,248,0.16); color:#38bdf8; border:1px solid rgba(56,189,248,0.45); }
+
+    .qr-panel { background:linear-gradient(160deg,#0b1220,#131c31); border:1.5px solid rgba(56,189,248,0.45); border-radius:12px; padding:14px; display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; }
+    .qr-canvas-box { background:#fff; padding:10px; border-radius:10px; display:inline-block; }
+
+    /* واجهة اللاعب عند مسح QR لتسجيل RPE والاستشفاء */
+    #playerCheckinUI { display:none; position:fixed; inset:0; z-index:9990; background:#070b12; overflow-y:auto; padding:18px 12px; }
+    .checkin-card { max-width:460px; margin:0 auto; background:var(--card-bg); border:1.5px solid var(--primary); border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:13px; box-shadow:0 20px 50px rgba(0,0,0,0.8); }
+    .rpe-scale-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
+    .rpe-btn { padding:10px 4px; border-radius:8px; border:1.5px solid #334155; background:#0b1220; color:#fff; font-weight:900; font-size:15px; cursor:pointer; }
+    .rpe-btn.active { background:var(--primary); border-color:#fff; color:#070b12; transform:scale(1.04); }
+
+    .modal-overlay { display:none; position:fixed; inset:0; background:rgba(2,6,23,0.86); backdrop-filter:blur(5px); z-index:9999; justify-content:center; align-items:center; padding:16px; }
+    .modal-card { background:#111827; border:1px solid rgba(16,185,129,0.5); border-radius:16px; padding:24px; width:100%; max-width:430px; text-align:center; box-shadow:0 20px 55px rgba(0,0,0,0.85); }
+    .modal-card h3 { color:var(--primary); font-size:18px; margin-bottom:10px; }
+    .modal-card p { color:#cbd5e1; font-size:13.5px; line-height:1.7; margin-bottom:14px; }
+    .recovery-meta { background:#070b12; border:1px solid #1f2937; border-radius:10px; padding:12px; margin-bottom:18px; font-size:13px; color:#e2e8f0; line-height:1.9; }
+    .modal-btns { display:flex; gap:10px; flex-wrap:wrap; }
+    .modal-btns button { flex:1; padding:10px 14px; border-radius:8px; border:none; font-weight:800; font-size:13.5px; cursor:pointer; }
+    .btn-resume { background:linear-gradient(135deg,#059669,#10b981); color:#fff; }
+    .btn-fresh { background:#334155; color:#f8fafc; }
+
+    .toast-msg { position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(80px); background:#0f172a; color:#fff; border:1px solid var(--primary); padding:9px 18px; border-radius:999px; font-size:13px; font-weight:700; z-index:9950; opacity:0; transition:0.3s; pointer-events:none; }
+    .toast-msg.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+    @media (max-width:1024px) {
+      body { padding:8px; }
+      .fit-grid-2, .fit-grid-even { grid-template-columns:1fr; }
+      .kpi-strip, .form-row-4 { grid-template-columns:repeat(2,1fr); }
+      .form-row-3 { grid-template-columns:1fr; }
+      .tab-btn { flex:1; justify-content:center; padding:8px 10px; font-size:12px; }
+    }
+
+    @media print {
+      body { background:#fff; padding:0; }
+      body * { visibility:hidden; }
+      #printArea, #printArea * { visibility:visible; }
+      #printArea { position:absolute; left:0; top:0; width:100%; background:#fff; color:#000; padding:18px; direction:rtl; }
+      .print-header { text-align:center; border-bottom:2px solid #000; margin-bottom:14px; padding-bottom:8px; }
+      .print-table { width:100%; border-collapse:collapse; margin:10px 0; font-size:12px; }
+      .print-table th, .print-table td { border:1px solid #334155; padding:6px 8px; text-align:center; color:#000; }
+      .print-table th { background:#e2e8f0 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    }
+  </style>
+
+  <script>
+    document.addEventListener('contextmenu', e => e.preventDefault(), true);
+    document.addEventListener('keydown', e => {
+      const f = ['U','S','P'], d = ['I','J','C'];
+      if (e.key === 'F12' || e.keyCode === 123 || (e.ctrlKey && e.shiftKey && d.includes(e.key.toUpperCase())) || (e.ctrlKey && f.includes(e.key.toUpperCase()))) {
+        e.preventDefault(); e.stopPropagation(); return false;
+      }
+    }, true);
+  </script>
+</head>
+<body>
+
+  <script>
+    const FIT_URL_PARAMS = new URLSearchParams(window.location.search);
+    const FIT_JOIN_ROOM = FIT_URL_PARAMS.get('fitRoom');
+    if (!FIT_JOIN_ROOM) {
+      (function checkSession() {
+        try {
+          const u = JSON.parse(localStorage.getItem('ziada_active_user') || 'null');
+          if (!u || !u.uid) { window.location.href = 'index.html'; return; }
+          const freeUnlocked = window.ZiadaPlan && !ZiadaPlan.isGold() && ZiadaPlan.getConfig().freeUnlockAllTools;
+          if (u.role !== 'admin' && !freeUnlocked && u.permissions && u.permissions.fitnessCoach === false) {
+            alert('ليس لديك صلاحية الدخول لاستوديو المعد البدني.');
+            window.location.href = 'index.html';
+          }
+        } catch (e) { window.location.href = 'index.html'; }
+      })();
+    }
+  </script>
+
+  <!-- واجهة تليفون اللاعب عند مسح QR لتسجيل RPE والاستشفاء -->
+  <div id="playerCheckinUI"></div>
+
+  <!-- منطقة الطباعة PDF -->
+  <div id="printArea" style="display:none;">
+    <div class="print-header">
+      <h1 id="printMainTitle" style="color:#000;">Ziada Analysis | تقرير المعد البدني</h1>
+      <h3 id="printDate" style="color:#334155;"></h3>
+    </div>
+    <div id="printBodyWrap"></div>
+  </div>
+
+  <!-- نافذة استرجاع البيانات -->
+  <div class="modal-overlay" id="recoveryModal">
+    <div class="modal-card">
+      <h3><i class="fa-solid fa-clock-rotate-left"></i> تم العثور على بيانات محفوظة سابقاً</h3>
+      <p>يوجد شغل محفوظ تلقائياً في استوديو المعد البدني. هل تريد استكماله أم البدء بصفحة جديدة؟</p>
+      <div class="recovery-meta" id="recoveryMetaInfo"></div>
+      <div class="modal-btns">
+        <button class="btn-resume" onclick="FitnessApp.restoreSaved()"><i class="fa-solid fa-rotate-left"></i> استكمال القديم</button>
+        <button class="btn-fresh" onclick="FitnessApp.startFresh()"><i class="fa-solid fa-file-circle-plus"></i> بدء جديد</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-msg" id="toastMsg"></div>
+
+  <div class="main-wrapper" id="appUI">
+    <header class="top-nav">
+      <span class="brand-title"><i class="fa-solid fa-heart-pulse"></i> Ziada Analysis | استوديو المعد البدني (Pro Max)</span>
+      <div class="nav-actions">
+        <span class="autosave-badge" id="autosaveBadge"><i class="fa-solid fa-cloud-check"></i> محفوظ تلقائياً</span>
+        <a href="index.html" class="btn-top"><i class="fa-solid fa-house"></i> الرئيسية</a>
+      </div>
+    </header>
+
+    <div class="tabs-container">
+      <button class="tab-btn active" id="tabBtn-load" onclick="FitnessApp.switchTab('load', this)"><i class="fa-solid fa-chart-line"></i> الأحمال والـ QR (RPE / ACWR)</button>
+      <button class="tab-btn" id="tabBtn-tests" onclick="FitnessApp.switchTab('tests', this)"><i class="fa-solid fa-stopwatch"></i> الاختبارات البدنية و MAS</button>
+      <button class="tab-btn" id="tabBtn-gym" onclick="FitnessApp.switchTab('gym', this)"><i class="fa-solid fa-dumbbell"></i> الجيم و 1RM والوقاية</button>
+      <button class="tab-btn" id="tabBtn-body" onclick="FitnessApp.switchTab('body', this)"><i class="fa-solid fa-droplet"></i> القياسات والترطيب</button>
+      <button class="tab-btn" id="tabBtn-rtp" onclick="FitnessApp.switchTab('rtp', this)"><i class="fa-solid fa-kit-medical"></i> الإصابات والعودة للملاعب</button>
+    </div>
+
+    <div id="loadTab" class="tab-content active"></div>
+    <div id="testsTab" class="tab-content"></div>
+    <div id="gymTab" class="tab-content"></div>
+    <div id="bodyTab" class="tab-content"></div>
+    <div id="rtpTab" class="tab-content"></div>
+  </div>
+
+  <!-- ملفات المحرك المقسّمة -->
+  <script src="fitness-core.js"></script>
+  <script src="fitness-load.js"></script>
+  <script src="fitness-tests.js"></script>
+  <script src="fitness-gym.js"></script>
+  <script src="fitness-body-rtp.js"></script>
+</body>
+</html>
