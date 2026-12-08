@@ -1,11 +1,11 @@
-// Ziada Analysis - Fitness Coach: Load Management (RPE, ACWR, QR Check-in & Microcycle)
+// Ziada Analysis - Fitness Coach: Load Management (RPE, ACWR, Permanent Account QR Check-in & Microcycle)
 (function () {
   if (!window.FitnessApp) return;
   const { db, state, escapeHtml, showToast, playTone, onUpdate, scheduleAutoSave, printReport } = window.FitnessApp;
 
   let activeQrRoomId = null;
   let qrRoomUnsub = null;
-  let handledSubmissionIds = new Set();
+  let qrSyncedCount = 0;
 
   // ==========================================
   // 1. واجهة تليفون اللاعب عند مسح QR Code
@@ -120,7 +120,108 @@
   }
 
   // ==========================================
-  // 2. واجهة المعد البدني (تاب الأحمال والـ QR)
+  // 2. نظام الـ QR الثابت لكل حساب
+  // ==========================================
+  function getPermanentFitRoomId() {
+    try {
+      const u = JSON.parse(localStorage.getItem('ziada_active_user') || 'null');
+      if (u && u.uid) {
+        const cleanUid = String(u.uid).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24);
+        return 'FIT_' + cleanUid;
+      }
+    } catch (e) {}
+    let fallback = localStorage.getItem('ziada_fixed_fitness_room');
+    if (!fallback) {
+      fallback = 'FIT_' + Math.random().toString(36).substring(2, 10).toUpperCase();
+      localStorage.setItem('ziada_fixed_fitness_room', fallback);
+    }
+    return fallback;
+  }
+
+  function mergeSubmissionsFromRoom(data, playAlert = false) {
+    const subs = (data && data.submissions && typeof data.submissions === 'object') ? data.submissions : {};
+    const keys = Object.keys(subs).sort((a, b) => (subs[a].sentAt || 0) - (subs[b].sentAt || 0));
+    qrSyncedCount = keys.length;
+
+    const existingIds = new Set((state.loadLogs || []).map(l => l.id));
+    let added = false;
+    let lastAdded = null;
+
+    keys.forEach(k => {
+      if (!existingIds.has(k)) {
+        const s = subs[k];
+        if (!s || !s.playerName) return;
+        state.loadLogs.unshift({
+          id: k,
+          fromQr: true,
+          date: s.date || new Date().toISOString().slice(0, 10),
+          playerName: s.playerName,
+          rpe: Number(s.rpe) || 7,
+          duration: state.sessionDurationMin || 75,
+          sleep: Number(s.sleep) || 8,
+          soreness: Number(s.soreness) || 3,
+          painArea: s.painArea || 'لا يوجد',
+          chronicLoad: 480
+        });
+        existingIds.add(k);
+        added = true;
+        lastAdded = s;
+      }
+    });
+
+    if (added) {
+      if (playAlert && lastAdded) {
+        playTone(1050, 120);
+        showToast(`📥 وصل تقرير: ${lastAdded.playerName} (RPE: ${lastAdded.rpe})`);
+      }
+      renderLoadTab();
+      scheduleAutoSave();
+    } else {
+      const pill = document.getElementById('fitQrStatusPill');
+      if (pill && activeQrRoomId) pill.textContent = `ثابت: ${activeQrRoomId} (${qrSyncedCount})`;
+    }
+  }
+
+  async function initPermanentFitQr(showNotice = false) {
+    if (window.ZiadaPlan && !ZiadaPlan.checkFeature('freeBlockQrRooms', 'غرفة فحص أحمال اللاعبين بالـ QR')) return;
+
+    activeQrRoomId = getPermanentFitRoomId();
+    const roomRef = db.collection('fitness_checkin_rooms').doc(activeQrRoomId);
+
+    renderLoadTab();
+
+    let isFirstSnap = true;
+    if (qrRoomUnsub) qrRoomUnsub();
+    qrRoomUnsub = roomRef.onSnapshot(
+      snap => {
+        if (!snap.exists) return;
+        mergeSubmissionsFromRoom(snap.data(), !isFirstSnap);
+        isFirstSnap = false;
+      },
+      err => {
+        console.error('Fitness QR Snapshot Error:', err);
+        if (showNotice) showToast('خطأ في الاتصال بالغرفة: ' + err.message);
+      }
+    );
+
+    try {
+      await roomRef.set({
+        permanent: true,
+        updatedAt: Date.now()
+      }, { merge: true });
+
+      const snap = await roomRef.get();
+      if (snap.exists) mergeSubmissionsFromRoom(snap.data(), false);
+
+      if (showNotice) showToast(`تمت مزامنة الـ QR الثابت — إجمالي الردود: ${qrSyncedCount} ✓`);
+    } catch (err) {
+      console.error('Fitness QR Init Error:', err);
+      if (showNotice) alert('تأكد من إعدادات Firestore لغرفة fitness_checkin_rooms:\n' + err.message);
+    }
+  }
+
+  // ==========================================
+  // 3. واجهة المعد البدني (تاب الأحمال والـ QR)
   // ==========================================
   function getAcwrBadge(srpe, chronic) {
     const ch = Math.max(100, parseFloat(chronic) || 450);
@@ -227,19 +328,20 @@
         </div>
 
         <div style="display:flex; flex-direction:column; gap:14px;">
-          <!-- كارت QR Check-in للاعبين -->
+          <!-- كارت QR Check-in الثابت لكل حساب -->
           <div class="fit-card">
             <div class="fit-card-title">
-              <span><i class="fa-solid fa-qrcode" style="color:var(--cyan);"></i> فحص ما بعد المران بالـ QR</span>
-              <span class="pill pill-cyan" id="fitQrStatusPill">${activeQrRoomId ? 'نشط: ' + activeQrRoomId : 'غير مفعل'}</span>
+              <span><i class="fa-solid fa-qrcode" style="color:var(--cyan);"></i> الـ QR الثابت لفحص ما بعد المران</span>
+              <span class="pill pill-cyan" id="fitQrStatusPill">${activeQrRoomId ? `ثابت: ${activeQrRoomId} (${qrSyncedCount})` : 'جاري التحميل...'}</span>
             </div>
             <div class="qr-panel">
-              <p style="font-size:12px; color:#cbd5e1;">اعرض الكود للاعبين بعد المران؛ كل لاعب يسجل الـ RPE والاستشفاء من موبايله وتظهر النتيجة فوراً في جدولك!</p>
+              <p style="font-size:12px; color:#cbd5e1;">كود QR ثابت خاص بحسابك لا يتغير — يسجل اللاعبون عليه حتى وأنت مغلق للمنصة وتجد النتائج جاهزة للطباعة فور فتحك.</p>
               <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
                 <button type="button" class="btn-action" style="background:linear-gradient(135deg,#0284c7,#2563eb);" onclick="FitLoad.createQrRoom()">
-                  <i class="fa-solid fa-qrcode"></i> ${activeQrRoomId ? 'تجديد الكود' : 'إنشاء QR للفحص الآن'}
+                  <i class="fa-solid fa-rotate"></i> تحديث ومزامنة الـ QR الثابت
                 </button>
                 ${activeQrRoomId ? `<button type="button" class="btn-chip" onclick="FitLoad.copyQrLink()"><i class="fa-solid fa-copy"></i> نسخ الرابط</button>` : ''}
+                ${activeQrRoomId ? `<button type="button" class="btn-chip" style="border-color:var(--danger); color:#fca5a5;" onclick="FitLoad.clearQrSubmissions()"><i class="fa-solid fa-broom"></i> تفريغ الردود ليوم جديد</button>` : ''}
               </div>
               <div id="fitQrCanvasWrap" class="qr-canvas-box" style="display:${activeQrRoomId ? 'inline-block' : 'none'};"></div>
             </div>
@@ -354,53 +456,29 @@
       scheduleAutoSave();
     },
 
-    async createQrRoom() {
-      if (window.ZiadaPlan && !ZiadaPlan.checkFeature('freeBlockQrRooms', 'إنشاء QR لفحص أحمال اللاعبين')) return;
-      activeQrRoomId = 'FIT-' + Math.floor(1000 + Math.random() * 9000);
-      handledSubmissionIds.clear();
+    createQrRoom() {
+      initPermanentFitQr(true);
+    },
+
+    async clearQrSubmissions() {
+      if (!activeQrRoomId) return;
+      if (!confirm('هل تريد تفريغ ردود الـ QR لبدء مران/يوم جديد؟\n(سيظل نفس الـ QR الثابت شغالاً بدون تغيير)')) return;
       try {
-        await db.collection('fitness_checkin_rooms').doc(activeQrRoomId).set({ createdAt: Date.now(), submissions: {} });
+        await db.collection('fitness_checkin_rooms').doc(activeQrRoomId).update({ submissions: {} });
+        state.loadLogs = (state.loadLogs || []).filter(l => !l.fromQr);
+        qrSyncedCount = 0;
         renderLoadTab();
-        if (qrRoomUnsub) qrRoomUnsub();
-        qrRoomUnsub = db.collection('fitness_checkin_rooms').doc(activeQrRoomId).onSnapshot(snap => {
-          if (!snap.exists) return;
-          const subs = snap.data().submissions || {};
-          let added = false;
-          Object.keys(subs).forEach(k => {
-            if (!handledSubmissionIds.has(k)) {
-              handledSubmissionIds.add(k);
-              const s = subs[k];
-              state.loadLogs.unshift({
-                id: k,
-                date: s.date || new Date().toISOString().slice(0, 10),
-                playerName: s.playerName,
-                rpe: s.rpe,
-                duration: state.sessionDurationMin || 75,
-                sleep: s.sleep,
-                soreness: s.soreness,
-                painArea: s.painArea || 'لا يوجد',
-                chronicLoad: 480
-              });
-              added = true;
-              playTone(1050, 120);
-              showToast(`📥 وصل تقرير: ${s.playerName} (RPE: ${s.rpe})`);
-            }
-          });
-          if (added) {
-            renderLoadTab();
-            scheduleAutoSave();
-          }
-        });
-        showToast(`تم إنشاء غرفة الفحص ${activeQrRoomId} ✓`);
+        scheduleAutoSave();
+        showToast('تم تفريغ ردود الـ QR لبدء يوم جديد ✓');
       } catch (err) {
-        alert('تأكد من إعدادات Firestore لغرفة fitness_checkin_rooms:\n' + err.message);
+        alert('تعذر تفريغ الردود: ' + err.message);
       }
     },
 
     copyQrLink() {
       if (!activeQrRoomId) return;
       const url = `${window.location.href.split('?')[0]}?fitRoom=${activeQrRoomId}`;
-      navigator.clipboard.writeText(url).then(() => showToast('تم نسخ رابط فحص اللاعبين ✓'));
+      navigator.clipboard.writeText(url).then(() => showToast('تم نسخ رابط الـ QR الثابت ✓'));
     },
 
     exportLoadPDF() {
@@ -420,6 +498,12 @@
   };
 
   onUpdate(() => { if (state.currentTab === 'load') renderLoadTab(); });
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderLoadTab);
-  else renderLoadTab();
+
+  function bootLoadTab() {
+    renderLoadTab();
+    initPermanentFitQr(false);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootLoadTab);
+  else bootLoadTab();
 })();
