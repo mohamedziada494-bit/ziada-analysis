@@ -9,13 +9,35 @@
   let dateFilter = 'today'; // 'today' | 'all'
 
   const INTENSITY_PRESETS = [
-    { label: 'إحماء / إطالات (خفيف)', val: 3 },
-    { label: 'تكتيك / كرات ثابتة (متوسط)', val: 5.5 },
-    { label: 'تقسيمة مساحات صغيرة SSG (عالي)', val: 8 },
-    { label: 'سبرنتات / جري متقطع / مباراة (أقصى)', val: 9.5 }
+    { label: 'منخفض', val: 2 },
+    { label: 'خفيف', val: 3.5 },
+    { label: 'متوسط', val: 5.5 },
+    { label: 'عالي', val: 8 },
+    { label: 'أقصى', val: 9.5 }
   ];
 
   const PAIN_AREAS = ['لا يوجد', 'خلفية يمنى', 'خلفية يسرى', 'أمامية', 'ضامة', 'سمانة', 'كاحل', 'ركبة', 'أسفل الظهر'];
+
+  function closestIntensityVal(v) {
+    const num = Number(v);
+    if (!num) return 5.5;
+    let best = INTENSITY_PRESETS[0].val;
+    let minDiff = Math.abs(num - best);
+    INTENSITY_PRESETS.forEach(p => {
+      const d = Math.abs(num - p.val);
+      if (d < minDiff) { minDiff = d; best = p.val; }
+    });
+    return best;
+  }
+
+  function getIntensityWord(avgVal) {
+    if (!avgVal || avgVal <= 0) return '—';
+    if (avgVal <= 2.7) return 'منخفض';
+    if (avgVal <= 4.5) return 'خفيف';
+    if (avgVal <= 6.7) return 'متوسط';
+    if (avgVal <= 8.7) return 'عالي';
+    return 'أقصى';
+  }
 
   function todayStr() {
     return new Date().toISOString().slice(0, 10);
@@ -32,7 +54,7 @@
     }
     if (!Array.isArray(state.todayDrills) || !state.todayDrills.length) {
       state.todayDrills = [
-        { id: 'd1', name: 'إحماء وإطالات حركية', minutes: 15, intensity: 3 },
+        { id: 'd1', name: 'إحماء وإطالات حركية', minutes: 15, intensity: 3.5 },
         { id: 'd2', name: 'تكتيك وتمركز جماعي', minutes: 20, intensity: 5.5 },
         { id: 'd3', name: 'تقسيمة مساحات صغيرة (SSG)', minutes: 25, intensity: 8 },
         { id: 'd4', name: 'سبرنتات وجري متقطع', minutes: 10, intensity: 9.5 }
@@ -73,7 +95,7 @@
         </div>
 
         <div class="field-box">
-          <label>درجة الإجهاد العام / النوم (اختياري):</label>
+          <label>الحالة البدنية العامة (اختياري):</label>
           <select id="chkWellness" class="input-ui">
             <option value="جاهز تماماً">🟢 جاهز تماماً (نوم ممتاز ولا يوجد إرهاق)</option>
             <option value="إرهاق خفيف">🟡 إرهاق عضلي خفيف</option>
@@ -163,7 +185,6 @@
         changed = true;
         lastAdded = s;
 
-        // تحديث شكوى الألم تلقائياً لو اللاعب متسجل في جدول اليوم
         const existingLog = state.loadLogs.find(l => l.date === (s.date || todayStr()) && l.playerName.trim() === s.playerName.trim());
         if (existingLog) {
           existingLog.painArea = s.painArea || 'لا يوجد';
@@ -225,19 +246,29 @@
     let totalLoad = 0;
     drills.forEach(d => {
       const m = Math.max(0, Number(d.minutes) || 0);
-      const inten = Math.max(1, Math.min(10, Number(d.intensity) || 5));
+      const inten = closestIntensityVal(d.intensity);
       totalMin += m;
       totalLoad += m * inten;
     });
     const avgIntensity = totalMin > 0 ? +(totalLoad / totalMin).toFixed(1) : 0;
-    return { totalMin, totalLoad: Math.round(totalLoad), avgIntensity };
+    return { totalMin, totalLoad: Math.round(totalLoad), avgIntensity, avgWord: getIntensityWord(avgIntensity) };
+  }
+
+  function refreshLiveLoadDisplays() {
+    const sess = calcSessionFromDrills();
+    const kpiLoad = document.getElementById('kpiTodayLoad');
+    const kpiDur = document.getElementById('kpiTodayDurInt');
+    const applyBtn = document.getElementById('applySquadLoadBtn');
+    if (kpiLoad) kpiLoad.textContent = `${sess.totalLoad} AU`;
+    if (kpiDur) kpiDur.textContent = `${sess.totalMin} ق • ${sess.avgWord}`;
+    if (applyBtn) applyBtn.innerHTML = `<i class="fa-solid fa-bolt"></i> تطبيق حمل المران (${sess.totalLoad} AU) على الحاضرين الآن`;
   }
 
   function calcAutoChronicLoad(playerName, excludeId = null) {
     const prev = (state.loadLogs || []).filter(l =>
       l.playerName === playerName && l.id !== excludeId && (Number(l.rpe) * Number(l.duration)) > 0
     );
-    if (!prev.length) return 450; // قيمة مبدئية منطقية لأول حصة
+    if (!prev.length) return 450;
     const last28 = prev.slice(0, 28);
     const sum = last28.reduce((acc, l) => acc + (Number(l.rpe) * Number(l.duration)), 0);
     return Math.max(150, Math.round(sum / last28.length));
@@ -271,7 +302,6 @@
     const allLogs = state.loadLogs || [];
     const visibleLogs = dateFilter === 'today' ? allLogs.filter(l => l.date === today) : allLogs;
 
-    const avgSrpe = visibleLogs.length ? Math.round(visibleLogs.reduce((a, b) => a + (Number(b.rpe) * Number(b.duration)), 0) / visibleLogs.length) : 0;
     const highRiskCount = visibleLogs.filter(l => getAcwrBadge(l.rpe * l.duration, l.chronicLoad).ratio > 1.3).length;
     const painAlerts = visibleLogs.filter(l => l.painArea && l.painArea !== 'لا يوجد').length;
 
@@ -279,8 +309,8 @@
 
     tab.innerHTML = `
       <div class="kpi-strip" style="margin-bottom:14px;">
-        <div class="kpi-box"><small>حمل مران اليوم (المدرب)</small><b style="color:var(--primary);">${sess.totalLoad} AU</b></div>
-        <div class="kpi-box"><small>مدة وشدة المران</small><b>${sess.totalMin} ق • ${sess.avgIntensity}/10</b></div>
+        <div class="kpi-box"><small>حمل مران اليوم (المدرب)</small><b id="kpiTodayLoad" style="color:var(--primary);">${sess.totalLoad} AU</b></div>
+        <div class="kpi-box"><small>مدة ومستوى المران</small><b id="kpiTodayDurInt" style="direction:rtl;">${sess.totalMin} ق • ${sess.avgWord}</b></div>
         <div class="kpi-box"><small>تنبيهات ACWR (>1.3)</small><b style="color:${highRiskCount ? 'var(--danger)' : '#4ade80'};">${highRiskCount}</b></div>
         <div class="kpi-box"><small>شكاوى ألم عضلي</small><b style="color:${painAlerts ? 'var(--accent)' : '#4ade80'};">${painAlerts}</b></div>
       </div>
@@ -296,22 +326,25 @@
               <button type="button" class="btn-chip" onclick="FitLoad.addDrill()"><i class="fa-solid fa-plus"></i> إضافة فقرة</button>
             </div>
             <div class="data-table-wrap">
-              <table class="data-table" style="min-width:460px;">
-                <thead><tr><th>فقرة التمرين</th><th>الشدة (1-10)</th><th>المدة (ق)</th><th>الحمل</th><th>حذف</th></tr></thead>
+              <table class="data-table" style="min-width:440px;">
+                <thead><tr><th>فقرة التمرين</th><th>مستوى الشدة</th><th>المدة (ق)</th><th>الحمل</th><th>حذف</th></tr></thead>
                 <tbody>
-                  ${state.todayDrills.map((d, idx) => `
+                  ${state.todayDrills.map((d, idx) => {
+                    const selVal = closestIntensityVal(d.intensity);
+                    const rowLoad = Math.round((Number(d.minutes) || 0) * selVal);
+                    return `
                     <tr>
                       <td><input type="text" class="input-ui" value="${escapeHtml(d.name)}" oninput="FitLoad.updateDrill(${idx},'name',this.value)"></td>
-                      <td style="width:155px;">
-                        <select class="input-ui" onchange="FitLoad.updateDrill(${idx},'intensity',this.value)">
-                          ${INTENSITY_PRESETS.map(p => `<option value="${p.val}" ${Number(d.intensity)===p.val?'selected':''}>${p.label} (${p.val})</option>`).join('')}
+                      <td style="width:115px;">
+                        <select class="input-ui" style="font-weight:800; text-align:center;" onchange="FitLoad.updateDrill(${idx},'intensity',this.value)">
+                          ${INTENSITY_PRESETS.map(p => `<option value="${p.val}" ${selVal===p.val?'selected':''}>${p.label}</option>`).join('')}
                         </select>
                       </td>
                       <td style="width:72px;"><input type="number" min="0" max="120" class="input-ui" style="text-align:center;" value="${d.minutes}" oninput="FitLoad.updateDrill(${idx},'minutes',this.value)"></td>
-                      <td style="font-weight:900; color:var(--cyan);">${Math.round((Number(d.minutes)||0)*(Number(d.intensity)||0))}</td>
+                      <td id="drillLoad_${idx}" style="font-weight:900; color:var(--cyan);">${rowLoad}</td>
                       <td><button type="button" class="btn-chip" style="color:#fca5a5; padding:3px 7px;" onclick="FitLoad.removeDrill(${idx})"><i class="fa-solid fa-trash"></i></button></td>
                     </tr>
-                  `).join('')}
+                  `}).join('')}
                 </tbody>
               </table>
             </div>
@@ -354,7 +387,7 @@
               </table>
             </div>
 
-            <button type="button" class="btn-action" style="width:100%; padding:10px; font-size:14px;" onclick="FitLoad.applySessionToSquad()">
+            <button type="button" id="applySquadLoadBtn" class="btn-action" style="width:100%; padding:10px; font-size:14px;" onclick="FitLoad.applySessionToSquad()">
               <i class="fa-solid fa-bolt"></i> تطبيق حمل المران (${sess.totalLoad} AU) على الحاضرين الآن
             </button>
           </div>
@@ -445,7 +478,7 @@
                       <td><input type="text" class="input-ui" value="${escapeHtml(m.focus)}" oninput="FitLoad.updateMicro(${idx},'focus',this.value)"></td>
                       <td style="width:74px;"><input type="number" step="0.5" min="1" max="10" class="input-ui" style="text-align:center;" value="${m.targetRpe}" oninput="FitLoad.updateMicro(${idx},'targetRpe',this.value)"></td>
                       <td style="width:74px;"><input type="number" min="0" max="150" class="input-ui" style="text-align:center;" value="${m.duration}" oninput="FitLoad.updateMicro(${idx},'duration',this.value)"></td>
-                      <td style="font-weight:800; color:var(--cyan);">${Math.round((Number(m.targetRpe)||0) * (Number(m.duration)||0))}</td>
+                      <td id="microLoad_${idx}" style="font-weight:800; color:var(--cyan);">${Math.round((Number(m.targetRpe)||0) * (Number(m.duration)||0))}</td>
                     </tr>
                   `).join('')}
                 </tbody>
@@ -512,7 +545,10 @@
     updateDrill(idx, field, val) {
       if (!state.todayDrills[idx]) return;
       state.todayDrills[idx][field] = field === 'name' ? val : Number(val);
-      renderLoadTab();
+      const d = state.todayDrills[idx];
+      const cell = document.getElementById(`drillLoad_${idx}`);
+      if (cell) cell.textContent = Math.round((Number(d.minutes) || 0) * closestIntensityVal(d.intensity));
+      refreshLiveLoadDisplays();
       scheduleAutoSave();
     },
 
@@ -558,7 +594,7 @@
       let count = 0;
       state.players.forEach(p => {
         const ratio = state.attendanceMap[p.name] !== undefined ? state.attendanceMap[p.name] : 1;
-        if (ratio <= 0) return; // غائب
+        if (ratio <= 0) return;
 
         const pDur = Math.max(5, Math.round(sess.totalMin * ratio));
         const pRpe = sess.avgIntensity;
@@ -609,6 +645,11 @@
     updateMicro(idx, field, val) {
       if (!state.microcycle[idx]) return;
       state.microcycle[idx][field] = (field === 'focus') ? val : Number(val);
+      const cell = document.getElementById(`microLoad_${idx}`);
+      if (cell) {
+        const m = state.microcycle[idx];
+        cell.textContent = Math.round((Number(m.targetRpe) || 0) * (Number(m.duration) || 0));
+      }
       drawMicrocycleChart();
       scheduleAutoSave();
     },
@@ -621,7 +662,7 @@
       const alerts = logs.filter(l => (l.painArea && l.painArea !== 'لا يوجد') || getAcwrBadge(l.rpe * l.duration, l.chronicLoad).ratio > 1.3);
 
       let txt = `📊 *تقرير الأحمال والجاهزية — ${today}*\n`;
-      txt += `⏱️ مدة المران: ${sess.totalMin} دقيقة | الحمل: ${sess.totalLoad} AU\n`;
+      txt += `⏱️ مدة المران: ${sess.totalMin} دقيقة (${sess.avgWord}) | الحمل: ${sess.totalLoad} AU\n`;
       txt += `👥 عدد الحاضرين: ${logs.length} لاعب\n`;
       if (alerts.length) {
         txt += `\n⚠️ *تنبيهات للمدير الفني (${alerts.length}):*\n`;
