@@ -1,4 +1,4 @@
-// Ziada Analysis - Fitness Coach: Objective Coach Drill Load, Auto ACWR, Pain-Only QR & Microcycle
+// Ziada Analysis - Fitness Coach: Objective Coach Drill Load, Qualitative Load Badges, Formula Box, Auto ACWR & Pain-Only QR
 (function () {
   if (!window.FitnessApp) return;
   const { db, state, escapeHtml, showToast, playTone, onUpdate, scheduleAutoSave, printReport } = window.FitnessApp;
@@ -9,11 +9,11 @@
   let dateFilter = 'today'; // 'today' | 'all'
 
   const INTENSITY_PRESETS = [
-    { label: 'منخفض', val: 2 },
-    { label: 'خفيف', val: 3.5 },
-    { label: 'متوسط', val: 5.5 },
-    { label: 'عالي', val: 8 },
-    { label: 'أقصى', val: 9.5 }
+    { label: 'منخفض', val: 2, color: '#38bdf8' },
+    { label: 'خفيف', val: 3.5, color: '#4ade80' },
+    { label: 'متوسط', val: 5.5, color: '#fbbf24' },
+    { label: 'عالي', val: 8, color: '#fb923c' },
+    { label: 'أقصى', val: 9.5, color: '#f87171' }
   ];
 
   const PAIN_AREAS = ['لا يوجد', 'خلفية يمنى', 'خلفية يسرى', 'أمامية', 'ضامة', 'سمانة', 'كاحل', 'ركبة', 'أسفل الظهر'];
@@ -37,6 +37,32 @@
     if (avgVal <= 6.7) return 'متوسط';
     if (avgVal <= 8.7) return 'عالي';
     return 'أقصى';
+  }
+
+  // تصنيف حمل الفقرة الواحدة (وصف + رقم + لون)
+  function getDrillLoadMeta(load) {
+    const v = Math.round(Number(load) || 0);
+    if (v <= 0) return { label: 'بدون', val: 0, bg: 'rgba(148,163,184,0.14)', color: '#94a3b8', border: 'rgba(148,163,184,0.35)' };
+    if (v <= 40) return { label: 'منخفض', val: v, bg: 'rgba(56,189,248,0.16)', color: '#38bdf8', border: 'rgba(56,189,248,0.45)' };
+    if (v <= 80) return { label: 'خفيف', val: v, bg: 'rgba(16,185,129,0.16)', color: '#4ade80', border: 'rgba(16,185,129,0.45)' };
+    if (v <= 140) return { label: 'متوسط', val: v, bg: 'rgba(245,158,11,0.16)', color: '#fbbf24', border: 'rgba(245,158,11,0.45)' };
+    if (v <= 220) return { label: 'عالي', val: v, bg: 'rgba(249,115,22,0.18)', color: '#fb923c', border: 'rgba(249,115,22,0.5)' };
+    return { label: 'أقصى', val: v, bg: 'rgba(239,68,68,0.18)', color: '#f87171', border: 'rgba(239,68,68,0.5)' };
+  }
+
+  // تصنيف إجمالي حمل المران / اليوم الكامل (وصف + رقم + لون)
+  function getSessionLoadMeta(load) {
+    const v = Math.round(Number(load) || 0);
+    if (v <= 0) return { label: 'راحة', val: 0, bg: 'rgba(148,163,184,0.14)', color: '#94a3b8', border: 'rgba(148,163,184,0.35)' };
+    if (v <= 200) return { label: 'منخفض', val: v, bg: 'rgba(56,189,248,0.16)', color: '#38bdf8', border: 'rgba(56,189,248,0.45)' };
+    if (v <= 350) return { label: 'خفيف', val: v, bg: 'rgba(16,185,129,0.16)', color: '#4ade80', border: 'rgba(16,185,129,0.45)' };
+    if (v <= 550) return { label: 'متوسط', val: v, bg: 'rgba(245,158,11,0.16)', color: '#fbbf24', border: 'rgba(245,158,11,0.45)' };
+    if (v <= 750) return { label: 'عالي', val: v, bg: 'rgba(249,115,22,0.18)', color: '#fb923c', border: 'rgba(249,115,22,0.5)' };
+    return { label: 'أقصى', val: v, bg: 'rgba(239,68,68,0.18)', color: '#f87171', border: 'rgba(239,68,68,0.5)' };
+  }
+
+  function renderLoadBadgeHtml(meta) {
+    return `<span class="pill" style="background:${meta.bg}; color:${meta.color}; border:1px solid ${meta.border}; white-space:nowrap;">${meta.label} <span style="opacity:0.9; font-weight:900;">(${meta.val})</span></span>`;
   }
 
   function todayStr() {
@@ -250,8 +276,10 @@
       totalMin += m;
       totalLoad += m * inten;
     });
+    const roundedLoad = Math.round(totalLoad);
     const avgIntensity = totalMin > 0 ? +(totalLoad / totalMin).toFixed(1) : 0;
-    return { totalMin, totalLoad: Math.round(totalLoad), avgIntensity, avgWord: getIntensityWord(avgIntensity) };
+    const loadMeta = getSessionLoadMeta(roundedLoad);
+    return { totalMin, totalLoad: roundedLoad, avgIntensity, avgWord: getIntensityWord(avgIntensity), loadMeta };
   }
 
   function refreshLiveLoadDisplays() {
@@ -259,9 +287,14 @@
     const kpiLoad = document.getElementById('kpiTodayLoad');
     const kpiDur = document.getElementById('kpiTodayDurInt');
     const applyBtn = document.getElementById('applySquadLoadBtn');
-    if (kpiLoad) kpiLoad.textContent = `${sess.totalLoad} AU`;
+    if (kpiLoad) {
+      kpiLoad.style.color = sess.loadMeta.color;
+      kpiLoad.textContent = `${sess.loadMeta.label} (${sess.totalLoad})`;
+    }
     if (kpiDur) kpiDur.textContent = `${sess.totalMin} ق • ${sess.avgWord}`;
-    if (applyBtn) applyBtn.innerHTML = `<i class="fa-solid fa-bolt"></i> تطبيق حمل المران (${sess.totalLoad} AU) على الحاضرين الآن`;
+    if (applyBtn) {
+      applyBtn.innerHTML = `<i class="fa-solid fa-bolt"></i> تطبيق حمل المران (${sess.loadMeta.label} — ${sess.totalLoad}) على الحاضرين الآن`;
+    }
   }
 
   function calcAutoChronicLoad(playerName, excludeId = null) {
@@ -309,7 +342,7 @@
 
     tab.innerHTML = `
       <div class="kpi-strip" style="margin-bottom:14px;">
-        <div class="kpi-box"><small>حمل مران اليوم (المدرب)</small><b id="kpiTodayLoad" style="color:var(--primary);">${sess.totalLoad} AU</b></div>
+        <div class="kpi-box"><small>حمل مران اليوم (المدرب)</small><b id="kpiTodayLoad" style="direction:rtl; color:${sess.loadMeta.color};">${sess.loadMeta.label} (${sess.totalLoad})</b></div>
         <div class="kpi-box"><small>مدة ومستوى المران</small><b id="kpiTodayDurInt" style="direction:rtl;">${sess.totalMin} ق • ${sess.avgWord}</b></div>
         <div class="kpi-box"><small>تنبيهات ACWR (>1.3)</small><b style="color:${highRiskCount ? 'var(--danger)' : '#4ade80'};">${highRiskCount}</b></div>
         <div class="kpi-box"><small>شكاوى ألم عضلي</small><b style="color:${painAlerts ? 'var(--accent)' : '#4ade80'};">${painAlerts}</b></div>
@@ -325,23 +358,47 @@
               <span><i class="fa-solid fa-stopwatch-20"></i> 1. حساب حمل المران بالفقرات (بإيد المدرب)</span>
               <button type="button" class="btn-chip" onclick="FitLoad.addDrill()"><i class="fa-solid fa-plus"></i> إضافة فقرة</button>
             </div>
+
+            <!-- كارت شرح المعادلة بتصميم بصري واضح -->
+            <div style="background:linear-gradient(135deg, rgba(16,185,129,0.10), rgba(56,189,248,0.08)); border:1px solid rgba(56,189,248,0.32); border-radius:12px; padding:11px 13px; display:flex; flex-direction:column; gap:8px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                <span style="font-size:12px; font-weight:900; color:#38bdf8; display:inline-flex; align-items:center; gap:6px;">
+                  <i class="fa-solid fa-calculator"></i> معادلة حساب الحمل التدريبي:
+                </span>
+                <div style="display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:12px; font-weight:900;">
+                  <span style="background:#0b1220; border:1px solid #334155; color:#fde047; padding:3px 9px; border-radius:7px;">مستوى الشدة</span>
+                  <span style="color:#94a3b8;">×</span>
+                  <span style="background:#0b1220; border:1px solid #334155; color:#38bdf8; padding:3px 9px; border-radius:7px;">المدة (دقيقة)</span>
+                  <span style="color:#94a3b8;">=</span>
+                  <span style="background:rgba(16,185,129,0.18); border:1px solid rgba(16,185,129,0.5); color:#4ade80; padding:3px 10px; border-radius:7px;">الحمل التدريبي (AU)</span>
+                </div>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; border-top:1px dashed rgba(148,163,184,0.22); padding-top:7px; font-size:11px; color:#cbd5e1;">
+                <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                  <span style="color:#94a3b8; font-weight:700;">درجة كل شدة:</span>
+                  ${INTENSITY_PRESETS.map(p => `<span style="background:#070b12; border:1px solid #1e293b; color:${p.color}; padding:1px 7px; border-radius:999px; font-weight:800;">${p.label} = ${p.val}</span>`).join('')}
+                </div>
+                <span style="color:#94a3b8;">مثال: تقسيمة <b style="color:#fb923c;">عالي (8)</b> × 25 ق = <b style="color:#fb923c;">عالي (200)</b></span>
+              </div>
+            </div>
+
             <div class="data-table-wrap">
-              <table class="data-table" style="min-width:440px;">
+              <table class="data-table" style="min-width:460px;">
                 <thead><tr><th>فقرة التمرين</th><th>مستوى الشدة</th><th>المدة (ق)</th><th>الحمل</th><th>حذف</th></tr></thead>
                 <tbody>
                   ${state.todayDrills.map((d, idx) => {
                     const selVal = closestIntensityVal(d.intensity);
-                    const rowLoad = Math.round((Number(d.minutes) || 0) * selVal);
+                    const drillMeta = getDrillLoadMeta((Number(d.minutes) || 0) * selVal);
                     return `
                     <tr>
                       <td><input type="text" class="input-ui" value="${escapeHtml(d.name)}" oninput="FitLoad.updateDrill(${idx},'name',this.value)"></td>
-                      <td style="width:115px;">
+                      <td style="width:112px;">
                         <select class="input-ui" style="font-weight:800; text-align:center;" onchange="FitLoad.updateDrill(${idx},'intensity',this.value)">
                           ${INTENSITY_PRESETS.map(p => `<option value="${p.val}" ${selVal===p.val?'selected':''}>${p.label}</option>`).join('')}
                         </select>
                       </td>
                       <td style="width:72px;"><input type="number" min="0" max="120" class="input-ui" style="text-align:center;" value="${d.minutes}" oninput="FitLoad.updateDrill(${idx},'minutes',this.value)"></td>
-                      <td id="drillLoad_${idx}" style="font-weight:900; color:var(--cyan);">${rowLoad}</td>
+                      <td id="drillLoad_${idx}">${renderLoadBadgeHtml(drillMeta)}</td>
                       <td><button type="button" class="btn-chip" style="color:#fca5a5; padding:3px 7px;" onclick="FitLoad.removeDrill(${idx})"><i class="fa-solid fa-trash"></i></button></td>
                     </tr>
                   `}).join('')}
@@ -376,7 +433,7 @@
                             { v: 0.3, lbl: 'استشفاء 30%', c: '#f59e0b' },
                             { v: 0, lbl: 'غياب', c: '#ef4444' }
                           ].map(opt => `
-                            <button type="button" class="btn-chip" style="padding:3px 8px; font-size:11px; ${ratio===opt.v ? `background:${opt.c}; color:#070b12; border-color:${opt.c}; font-weight:900;` : ''}" onclick="FitLoad.setAttendance('${escapeHtml(p.name)}', ${opt.v})">${opt.lbl}</button>
+                            <button type="button" class="btn-chip" style="padding:3px 8px; font-size:11px; ${ratio===opt.v ? `background:${opt.c}; color:#070b12; border-color:${opt.c}; font-weight:900;` : ''}" onclick="FitLoad.setAttendanceByIdx(${idx}, ${opt.v})">${opt.lbl}</button>
                           `).join('')}
                         </div>
                       </td>
@@ -388,7 +445,7 @@
             </div>
 
             <button type="button" id="applySquadLoadBtn" class="btn-action" style="width:100%; padding:10px; font-size:14px;" onclick="FitLoad.applySessionToSquad()">
-              <i class="fa-solid fa-bolt"></i> تطبيق حمل المران (${sess.totalLoad} AU) على الحاضرين الآن
+              <i class="fa-solid fa-bolt"></i> تطبيق حمل المران (${sess.loadMeta.label} — ${sess.totalLoad}) على الحاضرين الآن
             </button>
           </div>
 
@@ -407,18 +464,19 @@
             <div class="data-table-wrap">
               <table class="data-table">
                 <thead>
-                  <tr><th>اللاعب</th><th>المدة</th><th>الحمل (AU)</th><th>المزمن</th><th>ACWR</th><th>الألم</th><th>القرار</th><th>حذف</th></tr>
+                  <tr><th>اللاعب</th><th>المدة</th><th>الحمل</th><th>المزمن</th><th>ACWR</th><th>الألم</th><th>القرار</th><th>حذف</th></tr>
                 </thead>
                 <tbody>
                   ${visibleLogs.length ? visibleLogs.map((l) => {
                     const realIdx = allLogs.indexOf(l);
                     const srpe = Math.round((Number(l.rpe) || 0) * (Number(l.duration) || 0));
+                    const loadMeta = getSessionLoadMeta(srpe);
                     const acwr = getAcwrBadge(srpe, l.chronicLoad);
                     const ready = getReadinessStatus(acwr.ratio, l.painArea, l.wellness);
                     return `<tr>
                       <td style="font-weight:800; text-align:right;">${escapeHtml(l.playerName)}<div style="font-size:10px; color:var(--text-muted);">${l.date || ''}</div></td>
                       <td>${l.duration} ق</td>
-                      <td style="color:var(--cyan); font-weight:900;">${srpe}</td>
+                      <td>${renderLoadBadgeHtml(loadMeta)}</td>
                       <td style="color:var(--text-muted);">${l.chronicLoad}</td>
                       <td><span class="pill ${acwr.cls}">${acwr.ratio}</span></td>
                       <td>
@@ -469,18 +527,20 @@
             </div>
             <canvas id="microcycleCanvas" width="520" height="175" style="width:100%; height:auto; background:#070b12; border-radius:10px; border:1px solid #1e293b;"></canvas>
             <div class="data-table-wrap">
-              <table class="data-table" style="min-width:420px;">
+              <table class="data-table" style="min-width:440px;">
                 <thead><tr><th>اليوم</th><th>الهدف البدني</th><th>الشدة</th><th>المدة (ق)</th><th>الحمل</th></tr></thead>
                 <tbody>
-                  ${(state.microcycle || []).map((m, idx) => `
+                  ${(state.microcycle || []).map((m, idx) => {
+                    const mLoadMeta = getSessionLoadMeta((Number(m.targetRpe) || 0) * (Number(m.duration) || 0));
+                    return `
                     <tr>
                       <td style="font-weight:900; color:var(--primary);">${escapeHtml(m.day)}</td>
                       <td><input type="text" class="input-ui" value="${escapeHtml(m.focus)}" oninput="FitLoad.updateMicro(${idx},'focus',this.value)"></td>
-                      <td style="width:74px;"><input type="number" step="0.5" min="1" max="10" class="input-ui" style="text-align:center;" value="${m.targetRpe}" oninput="FitLoad.updateMicro(${idx},'targetRpe',this.value)"></td>
-                      <td style="width:74px;"><input type="number" min="0" max="150" class="input-ui" style="text-align:center;" value="${m.duration}" oninput="FitLoad.updateMicro(${idx},'duration',this.value)"></td>
-                      <td id="microLoad_${idx}" style="font-weight:800; color:var(--cyan);">${Math.round((Number(m.targetRpe)||0) * (Number(m.duration)||0))}</td>
+                      <td style="width:70px;"><input type="number" step="0.5" min="1" max="10" class="input-ui" style="text-align:center;" value="${m.targetRpe}" oninput="FitLoad.updateMicro(${idx},'targetRpe',this.value)"></td>
+                      <td style="width:70px;"><input type="number" min="0" max="150" class="input-ui" style="text-align:center;" value="${m.duration}" oninput="FitLoad.updateMicro(${idx},'duration',this.value)"></td>
+                      <td id="microLoad_${idx}">${renderLoadBadgeHtml(mLoadMeta)}</td>
                     </tr>
-                  `).join('')}
+                  `}).join('')}
                 </tbody>
               </table>
             </div>
@@ -547,7 +607,10 @@
       state.todayDrills[idx][field] = field === 'name' ? val : Number(val);
       const d = state.todayDrills[idx];
       const cell = document.getElementById(`drillLoad_${idx}`);
-      if (cell) cell.textContent = Math.round((Number(d.minutes) || 0) * closestIntensityVal(d.intensity));
+      if (cell) {
+        const meta = getDrillLoadMeta((Number(d.minutes) || 0) * closestIntensityVal(d.intensity));
+        cell.innerHTML = renderLoadBadgeHtml(meta);
+      }
       refreshLiveLoadDisplays();
       scheduleAutoSave();
     },
@@ -576,8 +639,10 @@
       scheduleAutoSave();
     },
 
-    setAttendance(name, ratio) {
-      state.attendanceMap[name] = ratio;
+    setAttendanceByIdx(idx, ratio) {
+      const p = state.players[idx];
+      if (!p) return;
+      state.attendanceMap[p.name] = ratio;
       renderLoadTab();
       scheduleAutoSave();
     },
@@ -621,7 +686,7 @@
 
       renderLoadTab();
       scheduleAutoSave();
-      showToast(`تم تسجيل حمل المران لـ ${count} لاعب بنجاح ✓`);
+      showToast(`تم تسجيل حمل المران (${sess.loadMeta.label} — ${sess.totalLoad}) لـ ${count} لاعب ✓`);
     },
 
     updateLogPain(idx, painVal) {
@@ -648,7 +713,8 @@
       const cell = document.getElementById(`microLoad_${idx}`);
       if (cell) {
         const m = state.microcycle[idx];
-        cell.textContent = Math.round((Number(m.targetRpe) || 0) * (Number(m.duration) || 0));
+        const meta = getSessionLoadMeta((Number(m.targetRpe) || 0) * (Number(m.duration) || 0));
+        cell.innerHTML = renderLoadBadgeHtml(meta);
       }
       drawMicrocycleChart();
       scheduleAutoSave();
@@ -662,7 +728,7 @@
       const alerts = logs.filter(l => (l.painArea && l.painArea !== 'لا يوجد') || getAcwrBadge(l.rpe * l.duration, l.chronicLoad).ratio > 1.3);
 
       let txt = `📊 *تقرير الأحمال والجاهزية — ${today}*\n`;
-      txt += `⏱️ مدة المران: ${sess.totalMin} دقيقة (${sess.avgWord}) | الحمل: ${sess.totalLoad} AU\n`;
+      txt += `⏱️ مدة المران: ${sess.totalMin} دقيقة (${sess.avgWord}) | الحمل: ${sess.loadMeta.label} (${sess.totalLoad})\n`;
       txt += `👥 عدد الحاضرين: ${logs.length} لاعب\n`;
       if (alerts.length) {
         txt += `\n⚠️ *تنبيهات للمدير الفني (${alerts.length}):*\n`;
@@ -707,13 +773,14 @@
       const logs = dateFilter === 'today' ? (state.loadLogs || []).filter(l => l.date === today) : (state.loadLogs || []);
       const rows = logs.map(l => {
         const srpe = Math.round(l.rpe * l.duration);
+        const loadMeta = getSessionLoadMeta(srpe);
         const acwr = getAcwrBadge(srpe, l.chronicLoad);
         const ready = getReadinessStatus(acwr.ratio, l.painArea, l.wellness);
-        return `<tr><td><b>${escapeHtml(l.playerName)}</b></td><td>${l.duration} ق</td><td><b>${srpe}</b></td><td>${l.chronicLoad}</td><td>${acwr.ratio} (${acwr.label})</td><td>${escapeHtml(l.painArea || 'لا يوجد')}</td><td>${ready.text}</td></tr>`;
+        return `<tr><td><b>${escapeHtml(l.playerName)}</b></td><td>${l.duration} ق</td><td><b>${loadMeta.label} (${loadMeta.val})</b></td><td>${l.chronicLoad}</td><td>${acwr.ratio} (${acwr.label})</td><td>${escapeHtml(l.painArea || 'لا يوجد')}</td><td>${ready.text}</td></tr>`;
       }).join('');
       const html = `
         <table class="print-table">
-          <thead><tr><th>اللاعب</th><th>المدة</th><th>الحمل (AU)</th><th>المزمن</th><th>ACWR</th><th>الألم</th><th>القرار</th></tr></thead>
+          <thead><tr><th>اللاعب</th><th>المدة</th><th>الحمل</th><th>المزمن</th><th>ACWR</th><th>الألم</th><th>القرار</th></tr></thead>
           <tbody>${rows || '<tr><td colspan="7">لا توجد سجلات</td></tr>'}</tbody>
         </table>
       `;
