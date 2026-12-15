@@ -1,4 +1,4 @@
-// Ziada Analysis - Fitness Coach: Load Management (RPE, ACWR, Permanent Account QR Check-in & Microcycle)
+// Ziada Analysis - Fitness Coach: Objective Coach Drill Load, Auto ACWR, Pain-Only QR & Microcycle
 (function () {
   if (!window.FitnessApp) return;
   const { db, state, escapeHtml, showToast, playTone, onUpdate, scheduleAutoSave, printReport } = window.FitnessApp;
@@ -6,23 +6,57 @@
   let activeQrRoomId = null;
   let qrRoomUnsub = null;
   let qrSyncedCount = 0;
+  let dateFilter = 'today'; // 'today' | 'all'
+
+  const INTENSITY_PRESETS = [
+    { label: 'إحماء / إطالات (خفيف)', val: 3 },
+    { label: 'تكتيك / كرات ثابتة (متوسط)', val: 5.5 },
+    { label: 'تقسيمة مساحات صغيرة SSG (عالي)', val: 8 },
+    { label: 'سبرنتات / جري متقطع / مباراة (أقصى)', val: 9.5 }
+  ];
+
+  const PAIN_AREAS = ['لا يوجد', 'خلفية يمنى', 'خلفية يسرى', 'أمامية', 'ضامة', 'سمانة', 'كاحل', 'ركبة', 'أسفل الظهر'];
+
+  function todayStr() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function ensureDefaults() {
+    if (!Array.isArray(state.players) || !state.players.length) {
+      state.players = [
+        { id: 'p1', name: 'أحمد حسن #10', pos: 'وسط' },
+        { id: 'p2', name: 'محمود طارق #9', pos: 'مهاجم' },
+        { id: 'p3', name: 'كريم وليد #6', pos: 'وسط' },
+        { id: 'p4', name: 'يوسف سامي #4', pos: 'مدافع' }
+      ];
+    }
+    if (!Array.isArray(state.todayDrills) || !state.todayDrills.length) {
+      state.todayDrills = [
+        { id: 'd1', name: 'إحماء وإطالات حركية', minutes: 15, intensity: 3 },
+        { id: 'd2', name: 'تكتيك وتمركز جماعي', minutes: 20, intensity: 5.5 },
+        { id: 'd3', name: 'تقسيمة مساحات صغيرة (SSG)', minutes: 25, intensity: 8 },
+        { id: 'd4', name: 'سبرنتات وجري متقطع', minutes: 10, intensity: 9.5 }
+      ];
+    }
+    if (!state.attendanceMap || typeof state.attendanceMap !== 'object') {
+      state.attendanceMap = {};
+    }
+    if (!Array.isArray(state.loadLogs)) state.loadLogs = [];
+  }
 
   // ==========================================
-  // 1. واجهة تليفون اللاعب عند مسح QR Code
+  // 1. واجهة تليفون اللاعب (QR فحص الألم السريع في 5 ثواني)
   // ==========================================
   function initPlayerCheckinView() {
     document.getElementById('appUI').style.display = 'none';
     const ui = document.getElementById('playerCheckinUI');
     ui.style.display = 'block';
 
-    let selectedRpe = 7;
-    const painAreas = ['لا يوجد', 'خلفية يمنى', 'خلفية يسرى', 'أمامية', 'ضامة', 'سمانة', 'كاحل', 'ركبة', 'أسفل الظهر'];
-
     ui.innerHTML = `
       <div class="checkin-card">
         <div style="text-align:center;">
-          <div style="font-size:36px;">⚽📋</div>
-          <h2 style="color:var(--primary); font-size:19px;">تسجيل حمل المران والاستشفاء</h2>
+          <div style="font-size:36px;">🩺⚽</div>
+          <h2 style="color:var(--primary); font-size:19px;">فحص الجاهزية والألم العضلي (5 ثوانٍ)</h2>
           <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">غرفة الكابتن: <b style="color:var(--accent); direction:ltr;">${escapeHtml(FIT_JOIN_ROOM)}</b></p>
         </div>
 
@@ -32,53 +66,29 @@
         </div>
 
         <div class="field-box">
-          <label>درجة صعوبة وإجهاد المران اليوم (RPE من 1 إلى 10):</label>
-          <div class="rpe-scale-grid" id="chkRpeGrid">
-            ${[1,2,3,4,5,6,7,8,9,10].map(n => `<button type="button" class="rpe-btn ${n===7?'active':''}" data-rpe="${n}">${n}</button>`).join('')}
-          </div>
-          <small id="chkRpeDesc" style="color:var(--accent); font-weight:700; text-align:center;">7 — مجهود قوي</small>
-        </div>
-
-        <div class="form-row-2">
-          <div class="field-box">
-            <label>جودة النوم (1-10):</label>
-            <input type="number" id="chkSleep" class="input-ui" value="8" min="1" max="10">
-          </div>
-          <div class="field-box">
-            <label>إجهاد العضلات (1-10):</label>
-            <input type="number" id="chkSoreness" class="input-ui" value="3" min="1" max="10">
-          </div>
+          <label>هل تشعر بأي شد أو ألم عضلي اليوم؟</label>
+          <select id="chkPainArea" class="input-ui">
+            ${PAIN_AREAS.map(a => `<option value="${a}">${a}</option>`).join('')}
+          </select>
         </div>
 
         <div class="field-box">
-          <label>هل يوجد شد أو ألم عضلي؟</label>
-          <select id="chkPainArea" class="input-ui">
-            ${painAreas.map(a => `<option value="${a}">${a}</option>`).join('')}
+          <label>درجة الإجهاد العام / النوم (اختياري):</label>
+          <select id="chkWellness" class="input-ui">
+            <option value="جاهز تماماً">🟢 جاهز تماماً (نوم ممتاز ولا يوجد إرهاق)</option>
+            <option value="إرهاق خفيف">🟡 إرهاق عضلي خفيف</option>
+            <option value="إرهاق شديد">🔴 إرهاق شديد / قلة نوم</option>
           </select>
         </div>
 
         <button type="button" id="chkSubmitBtn" class="btn-action" style="width:100%; padding:12px; font-size:15px;">
-          <i class="fa-solid fa-paper-plane"></i> إرسال التقرير للمعد البدني
+          <i class="fa-solid fa-paper-plane"></i> إرسال للمعد البدني
         </button>
         <div id="chkSuccessMsg" style="display:none; text-align:center; color:#4ade80; font-weight:800; font-size:14px; padding:10px; background:rgba(16,185,129,0.12); border-radius:10px;">
-          ✓ تم إرسال بياناتك بنجاح! شكراً يا بطل.
+          ✓ تم استلام حالتك بنجاح! شكراً يا بطل.
         </div>
       </div>
     `;
-
-    const rpeLabels = {
-      1:'1 — راحة تامة', 2:'2 — سهل جداً', 3:'3 — خفيف', 4:'4 — متوسط خفيف', 5:'5 — متوسط',
-      6:'6 — فوق المتوسط', 7:'7 — مجهود قوي', 8:'8 — شاق جداً', 9:'9 — شبه أقصى', 10:'10 — أقصى مجهود'
-    };
-
-    ui.querySelectorAll('.rpe-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        selectedRpe = parseInt(btn.dataset.rpe, 10);
-        ui.querySelectorAll('.rpe-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('chkRpeDesc').textContent = rpeLabels[selectedRpe] || '';
-      });
-    });
 
     document.getElementById('chkSubmitBtn').addEventListener('click', async () => {
       const name = document.getElementById('chkPlayerName').value.trim();
@@ -87,15 +97,13 @@
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري الإرسال...';
 
-      const subId = 'sub_' + Date.now() + '_' + Math.floor(Math.random() * 999);
+      const subId = 'pain_' + Date.now() + '_' + Math.floor(Math.random() * 999);
       const payload = {
         id: subId,
-        date: new Date().toISOString().slice(0, 10),
+        date: todayStr(),
         playerName: name,
-        rpe: selectedRpe,
-        sleep: Math.min(10, Math.max(1, parseInt(document.getElementById('chkSleep').value, 10) || 7)),
-        soreness: Math.min(10, Math.max(1, parseInt(document.getElementById('chkSoreness').value, 10) || 3)),
         painArea: document.getElementById('chkPainArea').value || 'لا يوجد',
+        wellness: document.getElementById('chkWellness').value || 'جاهز تماماً',
         sentAt: Date.now()
       };
 
@@ -108,7 +116,7 @@
       } catch (err) {
         alert('تعذر الإرسال (تأكد من الاتصال بالإنترنت): ' + err.message);
         btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> إرسال التقرير للمعد البدني';
+        btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> إرسال للمعد البدني';
       }
     });
   }
@@ -120,7 +128,7 @@
   }
 
   // ==========================================
-  // 2. نظام الـ QR الثابت لكل حساب
+  // 2. نظام الـ QR الثابت (استقبال شكاوى الألم)
   // ==========================================
   function getPermanentFitRoomId() {
     try {
@@ -143,36 +151,31 @@
     const keys = Object.keys(subs).sort((a, b) => (subs[a].sentAt || 0) - (subs[b].sentAt || 0));
     qrSyncedCount = keys.length;
 
-    const existingIds = new Set((state.loadLogs || []).map(l => l.id));
-    let added = false;
+    if (!state.qrPainReports || typeof state.qrPainReports !== 'object') state.qrPainReports = {};
+    let changed = false;
     let lastAdded = null;
 
     keys.forEach(k => {
-      if (!existingIds.has(k)) {
-        const s = subs[k];
-        if (!s || !s.playerName) return;
-        state.loadLogs.unshift({
-          id: k,
-          fromQr: true,
-          date: s.date || new Date().toISOString().slice(0, 10),
-          playerName: s.playerName,
-          rpe: Number(s.rpe) || 7,
-          duration: state.sessionDurationMin || 75,
-          sleep: Number(s.sleep) || 8,
-          soreness: Number(s.soreness) || 3,
-          painArea: s.painArea || 'لا يوجد',
-          chronicLoad: 480
-        });
-        existingIds.add(k);
-        added = true;
+      const s = subs[k];
+      if (!s || !s.playerName) return;
+      if (!state.qrPainReports[k]) {
+        state.qrPainReports[k] = s;
+        changed = true;
         lastAdded = s;
+
+        // تحديث شكوى الألم تلقائياً لو اللاعب متسجل في جدول اليوم
+        const existingLog = state.loadLogs.find(l => l.date === (s.date || todayStr()) && l.playerName.trim() === s.playerName.trim());
+        if (existingLog) {
+          existingLog.painArea = s.painArea || 'لا يوجد';
+          existingLog.wellness = s.wellness || 'جاهز تماماً';
+        }
       }
     });
 
-    if (added) {
+    if (changed) {
       if (playAlert && lastAdded) {
         playTone(1050, 120);
-        showToast(`📥 وصل تقرير: ${lastAdded.playerName} (RPE: ${lastAdded.rpe})`);
+        showToast(`🩺 وصل فحص: ${lastAdded.playerName} (${lastAdded.painArea})`);
       }
       renderLoadTab();
       scheduleAutoSave();
@@ -183,11 +186,10 @@
   }
 
   async function initPermanentFitQr(showNotice = false) {
-    if (window.ZiadaPlan && !ZiadaPlan.checkFeature('freeBlockQrRooms', 'غرفة فحص أحمال اللاعبين بالـ QR')) return;
+    if (window.ZiadaPlan && !ZiadaPlan.checkFeature('freeBlockQrRooms', 'غرفة فحص اللاعبين بالـ QR')) return;
 
     activeQrRoomId = getPermanentFitRoomId();
     const roomRef = db.collection('fitness_checkin_rooms').doc(activeQrRoomId);
-
     renderLoadTab();
 
     let isFirstSnap = true;
@@ -205,24 +207,42 @@
     );
 
     try {
-      await roomRef.set({
-        permanent: true,
-        updatedAt: Date.now()
-      }, { merge: true });
-
+      await roomRef.set({ permanent: true, updatedAt: Date.now() }, { merge: true });
       const snap = await roomRef.get();
       if (snap.exists) mergeSubmissionsFromRoom(snap.data(), false);
-
-      if (showNotice) showToast(`تمت مزامنة الـ QR الثابت — إجمالي الردود: ${qrSyncedCount} ✓`);
+      if (showNotice) showToast(`تمت مزامنة الـ QR الثابت — إجمالي الفحوصات: ${qrSyncedCount} ✓`);
     } catch (err) {
       console.error('Fitness QR Init Error:', err);
-      if (showNotice) alert('تأكد من إعدادات Firestore لغرفة fitness_checkin_rooms:\n' + err.message);
     }
   }
 
   // ==========================================
-  // 3. واجهة المعد البدني (تاب الأحمال والـ QR)
+  // 3. حسابات الحمل الموضوعي والـ ACWR التلقائي
   // ==========================================
+  function calcSessionFromDrills() {
+    const drills = state.todayDrills || [];
+    let totalMin = 0;
+    let totalLoad = 0;
+    drills.forEach(d => {
+      const m = Math.max(0, Number(d.minutes) || 0);
+      const inten = Math.max(1, Math.min(10, Number(d.intensity) || 5));
+      totalMin += m;
+      totalLoad += m * inten;
+    });
+    const avgIntensity = totalMin > 0 ? +(totalLoad / totalMin).toFixed(1) : 0;
+    return { totalMin, totalLoad: Math.round(totalLoad), avgIntensity };
+  }
+
+  function calcAutoChronicLoad(playerName, excludeId = null) {
+    const prev = (state.loadLogs || []).filter(l =>
+      l.playerName === playerName && l.id !== excludeId && (Number(l.rpe) * Number(l.duration)) > 0
+    );
+    if (!prev.length) return 450; // قيمة مبدئية منطقية لأول حصة
+    const last28 = prev.slice(0, 28);
+    const sum = last28.reduce((acc, l) => acc + (Number(l.rpe) * Number(l.duration)), 0);
+    return Math.max(150, Math.round(sum / last28.length));
+  }
+
   function getAcwrBadge(srpe, chronic) {
     const ch = Math.max(100, parseFloat(chronic) || 450);
     const ratio = +(srpe / ch).toFixed(2);
@@ -232,118 +252,180 @@
     return { ratio, cls: 'pill-red', label: 'خطر إصابة' };
   }
 
+  function getReadinessStatus(acwrRatio, painArea, wellness) {
+    if (painArea && painArea !== 'لا يوجد') return { cls: 'pill-red', text: '🔴 فحص طبي' };
+    if (acwrRatio > 1.4 || wellness === 'إرهاق شديد') return { cls: 'pill-amber', text: '🟡 تخفيف حمل' };
+    return { cls: 'pill-green', text: '🟢 جاهز' };
+  }
+
+  // ==========================================
+  // 4. عرض واجهة تابة الأحمال المطورة
+  // ==========================================
   function renderLoadTab() {
+    ensureDefaults();
     const tab = document.getElementById('loadTab');
     if (!tab) return;
 
-    const logs = state.loadLogs || [];
-    const avgRpe = logs.length ? (logs.reduce((a, b) => a + (Number(b.rpe) || 0), 0) / logs.length).toFixed(1) : '0.0';
-    const avgSrpe = logs.length ? Math.round(logs.reduce((a, b) => a + (Number(b.rpe) * Number(b.duration)), 0) / logs.length) : 0;
-    const highRiskCount = logs.filter(l => getAcwrBadge(l.rpe * l.duration, l.chronicLoad).ratio > 1.3).length;
-    const painAlerts = logs.filter(l => l.painArea && l.painArea !== 'لا يوجد').length;
+    const today = todayStr();
+    const sess = calcSessionFromDrills();
+    const allLogs = state.loadLogs || [];
+    const visibleLogs = dateFilter === 'today' ? allLogs.filter(l => l.date === today) : allLogs;
 
-    const playerOptions = (state.players || []).map(p => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`).join('');
+    const avgSrpe = visibleLogs.length ? Math.round(visibleLogs.reduce((a, b) => a + (Number(b.rpe) * Number(b.duration)), 0) / visibleLogs.length) : 0;
+    const highRiskCount = visibleLogs.filter(l => getAcwrBadge(l.rpe * l.duration, l.chronicLoad).ratio > 1.3).length;
+    const painAlerts = visibleLogs.filter(l => l.painArea && l.painArea !== 'لا يوجد').length;
+
+    const painReportsList = Object.values(state.qrPainReports || {}).filter(r => r.date === today);
 
     tab.innerHTML = `
       <div class="kpi-strip" style="margin-bottom:14px;">
-        <div class="kpi-box"><small>متوسط RPE اليوم</small><b>${avgRpe} / 10</b></div>
-        <div class="kpi-box"><small>متوسط الحمل (sRPE)</small><b style="color:var(--primary);">${avgSrpe} AU</b></div>
+        <div class="kpi-box"><small>حمل مران اليوم (المدرب)</small><b style="color:var(--primary);">${sess.totalLoad} AU</b></div>
+        <div class="kpi-box"><small>مدة وشدة المران</small><b>${sess.totalMin} ق • ${sess.avgIntensity}/10</b></div>
         <div class="kpi-box"><small>تنبيهات ACWR (>1.3)</small><b style="color:${highRiskCount ? 'var(--danger)' : '#4ade80'};">${highRiskCount}</b></div>
         <div class="kpi-box"><small>شكاوى ألم عضلي</small><b style="color:${painAlerts ? 'var(--accent)' : '#4ade80'};">${painAlerts}</b></div>
       </div>
 
       <div class="fit-grid-2">
-        <div class="fit-card">
-          <div class="fit-card-title">
-            <span><i class="fa-solid fa-plus-circle"></i> تسجيل حمل لاعب (sRPE & ACWR)</span>
-            <button type="button" class="btn-chip" style="border-color:var(--accent); color:var(--accent);" onclick="FitLoad.exportLoadPDF()">
-              <i class="fa-solid fa-file-pdf"></i> تقرير الأحمال PDF
+        <!-- العمود الأيمن: حاسبة فقرات المران + التوزيع على الفريق + السجل -->
+        <div style="display:flex; flex-direction:column; gap:14px;">
+
+          <!-- 1. حاسبة حمل المران بالفقرات -->
+          <div class="fit-card">
+            <div class="fit-card-title">
+              <span><i class="fa-solid fa-stopwatch-20"></i> 1. حساب حمل المران بالفقرات (بإيد المدرب)</span>
+              <button type="button" class="btn-chip" onclick="FitLoad.addDrill()"><i class="fa-solid fa-plus"></i> إضافة فقرة</button>
+            </div>
+            <div class="data-table-wrap">
+              <table class="data-table" style="min-width:460px;">
+                <thead><tr><th>فقرة التمرين</th><th>الشدة (1-10)</th><th>المدة (ق)</th><th>الحمل</th><th>حذف</th></tr></thead>
+                <tbody>
+                  ${state.todayDrills.map((d, idx) => `
+                    <tr>
+                      <td><input type="text" class="input-ui" value="${escapeHtml(d.name)}" oninput="FitLoad.updateDrill(${idx},'name',this.value)"></td>
+                      <td style="width:155px;">
+                        <select class="input-ui" onchange="FitLoad.updateDrill(${idx},'intensity',this.value)">
+                          ${INTENSITY_PRESETS.map(p => `<option value="${p.val}" ${Number(d.intensity)===p.val?'selected':''}>${p.label} (${p.val})</option>`).join('')}
+                        </select>
+                      </td>
+                      <td style="width:72px;"><input type="number" min="0" max="120" class="input-ui" style="text-align:center;" value="${d.minutes}" oninput="FitLoad.updateDrill(${idx},'minutes',this.value)"></td>
+                      <td style="font-weight:900; color:var(--cyan);">${Math.round((Number(d.minutes)||0)*(Number(d.intensity)||0))}</td>
+                      <td><button type="button" class="btn-chip" style="color:#fca5a5; padding:3px 7px;" onclick="FitLoad.removeDrill(${idx})"><i class="fa-solid fa-trash"></i></button></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 2. توزيع الحمل على قائمة الفريق بضغطة زر -->
+          <div class="fit-card">
+            <div class="fit-card-title">
+              <span><i class="fa-solid fa-users-gear"></i> 2. توزيع حمل اليوم على اللاعبين</span>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <input type="text" id="newSquadPlayerInput" class="input-ui" style="width:155px; padding:4px 8px;" placeholder="اسم لاعب جديد...">
+                <button type="button" class="btn-chip" onclick="FitLoad.addSquadPlayer()"><i class="fa-solid fa-user-plus"></i> إضافة</button>
+              </div>
+            </div>
+
+            <div class="data-table-wrap">
+              <table class="data-table" style="min-width:460px;">
+                <thead><tr><th>اللاعب</th><th>نسبة المشاركة اليوم</th><th>حذف</th></tr></thead>
+                <tbody>
+                  ${state.players.map((p, idx) => {
+                    const ratio = state.attendanceMap[p.name] !== undefined ? state.attendanceMap[p.name] : 1;
+                    return `<tr>
+                      <td style="font-weight:800; text-align:right;">${escapeHtml(p.name)}</td>
+                      <td>
+                        <div style="display:flex; gap:4px; justify-content:center; flex-wrap:wrap;">
+                          ${[
+                            { v: 1, lbl: 'كامل 100%', c: '#10b981' },
+                            { v: 0.5, lbl: 'جزئي 50%', c: '#38bdf8' },
+                            { v: 0.3, lbl: 'استشفاء 30%', c: '#f59e0b' },
+                            { v: 0, lbl: 'غياب', c: '#ef4444' }
+                          ].map(opt => `
+                            <button type="button" class="btn-chip" style="padding:3px 8px; font-size:11px; ${ratio===opt.v ? `background:${opt.c}; color:#070b12; border-color:${opt.c}; font-weight:900;` : ''}" onclick="FitLoad.setAttendance('${escapeHtml(p.name)}', ${opt.v})">${opt.lbl}</button>
+                          `).join('')}
+                        </div>
+                      </td>
+                      <td><button type="button" class="btn-chip" style="color:#fca5a5; padding:3px 7px;" onclick="FitLoad.removeSquadPlayer(${idx})"><i class="fa-solid fa-xmark"></i></button></td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            <button type="button" class="btn-action" style="width:100%; padding:10px; font-size:14px;" onclick="FitLoad.applySessionToSquad()">
+              <i class="fa-solid fa-bolt"></i> تطبيق حمل المران (${sess.totalLoad} AU) على الحاضرين الآن
             </button>
           </div>
 
-          <div class="form-row-3">
-            <div class="field-box">
-              <label>اللاعب:</label>
-              <input type="text" id="flPlayerName" list="flPlayersDatalist" class="input-ui" placeholder="اختر أو اكتب الاسم">
-              <datalist id="flPlayersDatalist">${playerOptions}</datalist>
+          <!-- 3. جدول سجل الأحمال والجاهزية -->
+          <div class="fit-card">
+            <div class="fit-card-title">
+              <span><i class="fa-solid fa-clipboard-check"></i> 3. سجل الأحمال والجاهزية (ACWR)</span>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn-chip ${dateFilter==='today'?'active':''}" onclick="FitLoad.setDateFilter('today')">اليوم فقط</button>
+                <button type="button" class="btn-chip ${dateFilter==='all'?'active':''}" onclick="FitLoad.setDateFilter('all')">كل السجل</button>
+                <button type="button" class="btn-chip" style="border-color:#22c55e; color:#4ade80;" onclick="FitLoad.copyWhatsAppSummary()"><i class="fa-brands fa-whatsapp"></i> ملخص للمدير الفني</button>
+                <button type="button" class="btn-chip" style="border-color:var(--accent); color:var(--accent);" onclick="FitLoad.exportLoadPDF()"><i class="fa-solid fa-file-pdf"></i> PDF</button>
+              </div>
             </div>
-            <div class="field-box">
-              <label>درجة الإجهاد RPE (1-10):</label>
-              <input type="number" id="flRpe" class="input-ui" value="7" min="1" max="10" step="0.5">
-            </div>
-            <div class="field-box">
-              <label>مدة المران (دقيقة):</label>
-              <input type="number" id="flDuration" class="input-ui" value="${state.sessionDurationMin || 75}" min="10" max="180">
-            </div>
-          </div>
 
-          <div class="form-row-4">
-            <div class="field-box"><label>النوم (1-10):</label><input type="number" id="flSleep" class="input-ui" value="8" min="1" max="10"></div>
-            <div class="field-box"><label>إجهاد العضلات:</label><input type="number" id="flSoreness" class="input-ui" value="3" min="1" max="10"></div>
-            <div class="field-box"><label>الحمل المزمن (28 يوم):</label><input type="number" id="flChronic" class="input-ui" value="480" min="100"></div>
-            <div class="field-box">
-              <label>مكان الألم:</label>
-              <select id="flPain" class="input-ui">
-                <option value="لا يوجد">لا يوجد</option>
-                <option value="خلفية يمنى">خلفية يمنى</option>
-                <option value="خلفية يسرى">خلفية يسرى</option>
-                <option value="أمامية">أمامية</option>
-                <option value="ضامة">ضامة</option>
-                <option value="سمانة">سمانة</option>
-                <option value="كاحل">كاحل</option>
-                <option value="ركبة">ركبة</option>
-              </select>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>اللاعب</th><th>المدة</th><th>الحمل (AU)</th><th>المزمن</th><th>ACWR</th><th>الألم</th><th>القرار</th><th>حذف</th></tr>
+                </thead>
+                <tbody>
+                  ${visibleLogs.length ? visibleLogs.map((l) => {
+                    const realIdx = allLogs.indexOf(l);
+                    const srpe = Math.round((Number(l.rpe) || 0) * (Number(l.duration) || 0));
+                    const acwr = getAcwrBadge(srpe, l.chronicLoad);
+                    const ready = getReadinessStatus(acwr.ratio, l.painArea, l.wellness);
+                    return `<tr>
+                      <td style="font-weight:800; text-align:right;">${escapeHtml(l.playerName)}<div style="font-size:10px; color:var(--text-muted);">${l.date || ''}</div></td>
+                      <td>${l.duration} ق</td>
+                      <td style="color:var(--cyan); font-weight:900;">${srpe}</td>
+                      <td style="color:var(--text-muted);">${l.chronicLoad}</td>
+                      <td><span class="pill ${acwr.cls}">${acwr.ratio}</span></td>
+                      <td>
+                        <select class="input-ui" style="padding:3px 5px; font-size:11px; color:${l.painArea && l.painArea!=='لا يوجد'?'#fbbf24':'#cbd5e1'};" onchange="FitLoad.updateLogPain(${realIdx}, this.value)">
+                          ${PAIN_AREAS.map(a => `<option value="${a}" ${(l.painArea||'لا يوجد')===a?'selected':''}>${a}</option>`).join('')}
+                        </select>
+                      </td>
+                      <td><span class="pill ${ready.cls}">${ready.text}</span></td>
+                      <td><button type="button" class="btn-chip" style="color:#fca5a5; padding:3px 7px;" onclick="FitLoad.deleteLog(${realIdx})"><i class="fa-solid fa-trash"></i></button></td>
+                    </tr>`;
+                  }).join('') : '<tr><td colspan="8" style="color:var(--text-muted); padding:16px;">اضغط «تطبيق حمل المران» أعلاه لتسجيل أحمال اليوم تلقائياً.</td></tr>'}
+                </tbody>
+              </table>
             </div>
-          </div>
-
-          <button type="button" class="btn-action" onclick="FitLoad.addManualLog()">
-            <i class="fa-solid fa-check"></i> إضافة السجل وحساب ACWR
-          </button>
-
-          <div class="data-table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>اللاعب</th><th>RPE</th><th>المدة</th><th>sRPE</th><th>ACWR</th><th>النوم/العضلات</th><th>الألم</th><th>حذف</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${logs.length ? logs.map((l, idx) => {
-                  const srpe = Math.round((Number(l.rpe) || 0) * (Number(l.duration) || 0));
-                  const acwr = getAcwrBadge(srpe, l.chronicLoad);
-                  return `<tr>
-                    <td style="font-weight:800; text-align:right;">${escapeHtml(l.playerName)}</td>
-                    <td><b>${l.rpe}</b></td>
-                    <td>${l.duration} ق</td>
-                    <td style="color:var(--cyan); font-weight:900;">${srpe}</td>
-                    <td><span class="pill ${acwr.cls}">${acwr.ratio} (${acwr.label})</span></td>
-                    <td>${l.sleep || '-'} / ${l.soreness || '-'}</td>
-                    <td style="color:${l.painArea !== 'لا يوجد' ? '#fbbf24' : '#94a3b8'}; font-weight:700;">${escapeHtml(l.painArea || 'لا يوجد')}</td>
-                    <td><button type="button" class="btn-chip" style="color:#fca5a5; padding:3px 7px;" onclick="FitLoad.deleteLog(${idx})"><i class="fa-solid fa-trash"></i></button></td>
-                  </tr>`;
-                }).join('') : '<tr><td colspan="8" style="color:var(--text-muted); padding:16px;">لا توجد سجلات بعد.</td></tr>'}
-              </tbody>
-            </table>
           </div>
         </div>
 
+        <!-- العمود الأيسر: QR فحص الألم + مخطط الأسبوع -->
         <div style="display:flex; flex-direction:column; gap:14px;">
-          <!-- كارت QR Check-in الثابت لكل حساب -->
           <div class="fit-card">
             <div class="fit-card-title">
-              <span><i class="fa-solid fa-qrcode" style="color:var(--cyan);"></i> الـ QR الثابت لفحص ما بعد المران</span>
+              <span><i class="fa-solid fa-qrcode" style="color:var(--cyan);"></i> الـ QR الثابت لفحص الألم (اختياري)</span>
               <span class="pill pill-cyan" id="fitQrStatusPill">${activeQrRoomId ? `ثابت: ${activeQrRoomId} (${qrSyncedCount})` : 'جاري التحميل...'}</span>
             </div>
             <div class="qr-panel">
-              <p style="font-size:12px; color:#cbd5e1;">كود QR ثابت خاص بحسابك لا يتغير — يسجل اللاعبون عليه حتى وأنت مغلق للمنصة وتجد النتائج جاهزة للطباعة فور فتحك.</p>
+              <p style="font-size:12px; color:#cbd5e1;">اللاعب يمسح الكود في 5 ثوانٍ للإبلاغ فقط لو عنده <b>شد أو ألم عضلي</b> — أما الحمل فيُحسب بدقة من فقرات تمرينك أنت.</p>
               <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
                 <button type="button" class="btn-action" style="background:linear-gradient(135deg,#0284c7,#2563eb);" onclick="FitLoad.createQrRoom()">
-                  <i class="fa-solid fa-rotate"></i> تحديث ومزامنة الـ QR الثابت
+                  <i class="fa-solid fa-rotate"></i> مزامنة الـ QR
                 </button>
                 ${activeQrRoomId ? `<button type="button" class="btn-chip" onclick="FitLoad.copyQrLink()"><i class="fa-solid fa-copy"></i> نسخ الرابط</button>` : ''}
-                ${activeQrRoomId ? `<button type="button" class="btn-chip" style="border-color:var(--danger); color:#fca5a5;" onclick="FitLoad.clearQrSubmissions()"><i class="fa-solid fa-broom"></i> تفريغ الردود ليوم جديد</button>` : ''}
+                ${activeQrRoomId ? `<button type="button" class="btn-chip" style="border-color:var(--danger); color:#fca5a5;" onclick="FitLoad.clearQrSubmissions()"><i class="fa-solid fa-broom"></i> تفريغ اليوم</button>` : ''}
               </div>
               <div id="fitQrCanvasWrap" class="qr-canvas-box" style="display:${activeQrRoomId ? 'inline-block' : 'none'};"></div>
+              ${painReportsList.length ? `
+                <div style="width:100%; text-align:right; background:#070b12; border:1px solid #1e293b; border-radius:8px; padding:8px; font-size:11.5px;">
+                  <b style="color:var(--accent);">فحوصات اليوم الواردة (${painReportsList.length}):</b>
+                  ${painReportsList.map(r => `<div style="margin-top:4px; color:#e2e8f0;">• <b>${escapeHtml(r.playerName)}</b>: <span style="color:${r.painArea!=='لا يوجد'?'#f87171':'#4ade80'};">${escapeHtml(r.painArea)}</span> (${escapeHtml(r.wellness || '')})</div>`).join('')}
+                </div>
+              ` : ''}
             </div>
           </div>
 
@@ -355,7 +437,7 @@
             <canvas id="microcycleCanvas" width="520" height="175" style="width:100%; height:auto; background:#070b12; border-radius:10px; border:1px solid #1e293b;"></canvas>
             <div class="data-table-wrap">
               <table class="data-table" style="min-width:420px;">
-                <thead><tr><th>اليوم</th><th>الهدف البدني</th><th>RPE مستهدف</th><th>المدة (ق)</th><th>الحمل</th></tr></thead>
+                <thead><tr><th>اليوم</th><th>الهدف البدني</th><th>الشدة</th><th>المدة (ق)</th><th>الحمل</th></tr></thead>
                 <tbody>
                   ${(state.microcycle || []).map((m, idx) => `
                     <tr>
@@ -384,7 +466,7 @@
     box.innerHTML = '';
     box.style.display = 'inline-block';
     const joinUrl = `${window.location.href.split('?')[0]}?fitRoom=${roomId}`;
-    new QRCode(box, { text: joinUrl, width: 150, height: 150, colorDark: '#020617', colorLight: '#ffffff' });
+    new QRCode(box, { text: joinUrl, width: 145, height: 145, colorDark: '#020617', colorLight: '#ffffff' });
   }
 
   function drawMicrocycleChart() {
@@ -421,32 +503,107 @@
   }
 
   window.FitLoad = {
-    addManualLog() {
-      const name = document.getElementById('flPlayerName').value.trim();
-      if (!name) return alert('اختر أو اكتب اسم اللاعب أولاً!');
-      const rpe = parseFloat(document.getElementById('flRpe').value) || 7;
-      const dur = parseInt(document.getElementById('flDuration').value, 10) || 75;
-      state.sessionDurationMin = dur;
-      state.loadLogs.unshift({
-        id: 'l_' + Date.now(),
-        date: new Date().toISOString().slice(0, 10),
-        playerName: name,
-        rpe,
-        duration: dur,
-        sleep: parseInt(document.getElementById('flSleep').value, 10) || 8,
-        soreness: parseInt(document.getElementById('flSoreness').value, 10) || 3,
-        painArea: document.getElementById('flPain').value || 'لا يوجد',
-        chronicLoad: parseInt(document.getElementById('flChronic').value, 10) || 480
-      });
+    addDrill() {
+      state.todayDrills.push({ id: 'd_' + Date.now(), name: 'فقرة تدريبية جديدة', minutes: 15, intensity: 5.5 });
       renderLoadTab();
       scheduleAutoSave();
-      showToast(`تم تسجيل حمل ${name} ✓`);
+    },
+
+    updateDrill(idx, field, val) {
+      if (!state.todayDrills[idx]) return;
+      state.todayDrills[idx][field] = field === 'name' ? val : Number(val);
+      renderLoadTab();
+      scheduleAutoSave();
+    },
+
+    removeDrill(idx) {
+      state.todayDrills.splice(idx, 1);
+      renderLoadTab();
+      scheduleAutoSave();
+    },
+
+    addSquadPlayer() {
+      const inp = document.getElementById('newSquadPlayerInput');
+      const name = (inp?.value || '').trim();
+      if (!name) return showToast('اكتب اسم اللاعب أولاً');
+      if (!state.players.some(p => p.name === name)) {
+        state.players.push({ id: 'p_' + Date.now(), name, pos: 'لاعب' });
+      }
+      renderLoadTab();
+      scheduleAutoSave();
+      showToast(`تمت إضافة ${name} لقائمة الفريق ✓`);
+    },
+
+    removeSquadPlayer(idx) {
+      state.players.splice(idx, 1);
+      renderLoadTab();
+      scheduleAutoSave();
+    },
+
+    setAttendance(name, ratio) {
+      state.attendanceMap[name] = ratio;
+      renderLoadTab();
+      scheduleAutoSave();
+    },
+
+    applySessionToSquad() {
+      const sess = calcSessionFromDrills();
+      if (sess.totalMin <= 0) return alert('أضف فقرات المران ومدتها أولاً!');
+      const today = todayStr();
+      const painByPlayer = {};
+      Object.values(state.qrPainReports || {}).forEach(r => {
+        if (r.date === today) painByPlayer[r.playerName.trim()] = r;
+      });
+
+      let count = 0;
+      state.players.forEach(p => {
+        const ratio = state.attendanceMap[p.name] !== undefined ? state.attendanceMap[p.name] : 1;
+        if (ratio <= 0) return; // غائب
+
+        const pDur = Math.max(5, Math.round(sess.totalMin * ratio));
+        const pRpe = sess.avgIntensity;
+        const logId = `coach_${today}_${p.name}`;
+        const chronic = calcAutoChronicLoad(p.name, logId);
+        const qrInfo = painByPlayer[p.name.trim()];
+
+        const existingIdx = state.loadLogs.findIndex(l => l.id === logId);
+        const entry = {
+          id: logId,
+          date: today,
+          playerName: p.name,
+          rpe: pRpe,
+          duration: pDur,
+          chronicLoad: chronic,
+          painArea: qrInfo ? qrInfo.painArea : (existingIdx >= 0 ? state.loadLogs[existingIdx].painArea : 'لا يوجد'),
+          wellness: qrInfo ? qrInfo.wellness : 'جاهز تماماً'
+        };
+
+        if (existingIdx >= 0) state.loadLogs[existingIdx] = entry;
+        else state.loadLogs.unshift(entry);
+        count++;
+      });
+
+      renderLoadTab();
+      scheduleAutoSave();
+      showToast(`تم تسجيل حمل المران لـ ${count} لاعب بنجاح ✓`);
+    },
+
+    updateLogPain(idx, painVal) {
+      if (!state.loadLogs[idx]) return;
+      state.loadLogs[idx].painArea = painVal;
+      renderLoadTab();
+      scheduleAutoSave();
     },
 
     deleteLog(idx) {
       state.loadLogs.splice(idx, 1);
       renderLoadTab();
       scheduleAutoSave();
+    },
+
+    setDateFilter(mode) {
+      dateFilter = mode;
+      renderLoadTab();
     },
 
     updateMicro(idx, field, val) {
@@ -456,44 +613,70 @@
       scheduleAutoSave();
     },
 
+    copyWhatsAppSummary() {
+      const today = todayStr();
+      const logs = (state.loadLogs || []).filter(l => l.date === today);
+      if (!logs.length) return showToast('لا توجد سجلات لليوم لنسخها');
+      const sess = calcSessionFromDrills();
+      const alerts = logs.filter(l => (l.painArea && l.painArea !== 'لا يوجد') || getAcwrBadge(l.rpe * l.duration, l.chronicLoad).ratio > 1.3);
+
+      let txt = `📊 *تقرير الأحمال والجاهزية — ${today}*\n`;
+      txt += `⏱️ مدة المران: ${sess.totalMin} دقيقة | الحمل: ${sess.totalLoad} AU\n`;
+      txt += `👥 عدد الحاضرين: ${logs.length} لاعب\n`;
+      if (alerts.length) {
+        txt += `\n⚠️ *تنبيهات للمدير الفني (${alerts.length}):*\n`;
+        alerts.forEach(l => {
+          const acwr = getAcwrBadge(l.rpe * l.duration, l.chronicLoad).ratio;
+          const reason = l.painArea && l.painArea !== 'لا يوجد' ? `ألم (${l.painArea})` : `حمل مرتفع (ACWR: ${acwr})`;
+          txt += `• ${l.playerName} — ${reason}\n`;
+        });
+      } else {
+        txt += `\n✅ جميع اللاعبين في منطقة الأمان وجاهزون تماماً.`;
+      }
+      navigator.clipboard.writeText(txt).then(() => showToast('تم نسخ ملخص الواتساب للمدير الفني ✓'));
+    },
+
     createQrRoom() {
       initPermanentFitQr(true);
     },
 
     async clearQrSubmissions() {
       if (!activeQrRoomId) return;
-      if (!confirm('هل تريد تفريغ ردود الـ QR لبدء مران/يوم جديد؟\n(سيظل نفس الـ QR الثابت شغالاً بدون تغيير)')) return;
+      if (!confirm('هل تريد تفريغ فحوصات الـ QR لبدء يوم جديد؟')) return;
       try {
         await db.collection('fitness_checkin_rooms').doc(activeQrRoomId).update({ submissions: {} });
-        state.loadLogs = (state.loadLogs || []).filter(l => !l.fromQr);
+        state.qrPainReports = {};
         qrSyncedCount = 0;
         renderLoadTab();
         scheduleAutoSave();
-        showToast('تم تفريغ ردود الـ QR لبدء يوم جديد ✓');
+        showToast('تم تفريغ فحوصات اليوم ✓');
       } catch (err) {
-        alert('تعذر تفريغ الردود: ' + err.message);
+        alert('تعذر التفريغ: ' + err.message);
       }
     },
 
     copyQrLink() {
       if (!activeQrRoomId) return;
       const url = `${window.location.href.split('?')[0]}?fitRoom=${activeQrRoomId}`;
-      navigator.clipboard.writeText(url).then(() => showToast('تم نسخ رابط الـ QR الثابت ✓'));
+      navigator.clipboard.writeText(url).then(() => showToast('تم نسخ رابط فحص الألم ✓'));
     },
 
     exportLoadPDF() {
-      const rows = (state.loadLogs || []).map(l => {
+      const today = todayStr();
+      const logs = dateFilter === 'today' ? (state.loadLogs || []).filter(l => l.date === today) : (state.loadLogs || []);
+      const rows = logs.map(l => {
         const srpe = Math.round(l.rpe * l.duration);
         const acwr = getAcwrBadge(srpe, l.chronicLoad);
-        return `<tr><td><b>${escapeHtml(l.playerName)}</b></td><td>${l.rpe}</td><td>${l.duration} ق</td><td><b>${srpe}</b></td><td>${acwr.ratio} (${acwr.label})</td><td>${l.sleep} / ${l.soreness}</td><td>${escapeHtml(l.painArea)}</td></tr>`;
+        const ready = getReadinessStatus(acwr.ratio, l.painArea, l.wellness);
+        return `<tr><td><b>${escapeHtml(l.playerName)}</b></td><td>${l.duration} ق</td><td><b>${srpe}</b></td><td>${l.chronicLoad}</td><td>${acwr.ratio} (${acwr.label})</td><td>${escapeHtml(l.painArea || 'لا يوجد')}</td><td>${ready.text}</td></tr>`;
       }).join('');
       const html = `
         <table class="print-table">
-          <thead><tr><th>اللاعب</th><th>RPE</th><th>المدة</th><th>sRPE</th><th>ACWR</th><th>النوم/العضلات</th><th>الألم</th></tr></thead>
+          <thead><tr><th>اللاعب</th><th>المدة</th><th>الحمل (AU)</th><th>المزمن</th><th>ACWR</th><th>الألم</th><th>القرار</th></tr></thead>
           <tbody>${rows || '<tr><td colspan="7">لا توجد سجلات</td></tr>'}</tbody>
         </table>
       `;
-      printReport('تقرير الأحمال اليومية والاستشفاء (RPE & ACWR)', html, 'تقرير الأحمال البدنية PDF');
+      printReport('تقرير الأحمال الموضوعية والجاهزية (Coach Load & ACWR)', html, 'تقرير الأحمال البدنية PDF');
     }
   };
 
