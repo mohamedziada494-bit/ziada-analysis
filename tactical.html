@@ -69,11 +69,61 @@
     .seek-bar::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:16px; height:16px; border-radius:50%; background:var(--primary); cursor:pointer; box-shadow:0 0 8px rgba(56,189,248,0.8); }
     .btn-ctrl { background:#1f2937; color:#fff; border:1px solid #334155; padding:6px 10px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:700; display:inline-flex; align-items:center; gap:4px; }
     .btn-ctrl:hover { background:#334155; border-color:var(--primary); }
+    .btn-ctrl.fs-active { background:linear-gradient(135deg,#0284c7,#2563eb); border-color:var(--primary); color:#fff; }
     .speed-chip { background:#1e293b; color:#cbd5e1; border:1px solid #334155; padding:4px 7px; border-radius:5px; font-size:11px; font-weight:800; cursor:pointer; }
     .speed-chip.active { background:var(--accent); color:#070b12; border-color:var(--accent); }
     .studio-launch-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:linear-gradient(135deg,#1e1b4b,#312e81); border:1px solid #6366f1; padding:12px 18px; border-radius:10px; }
     .btn-open-studio { background:linear-gradient(135deg,#ec4899,#8b5cf6); color:#fff; border:none; padding:10px 20px; border-radius:8px; font-weight:800; font-size:13.5px; cursor:pointer; display:inline-flex; align-items:center; gap:8px; box-shadow:0 0 15px rgba(236,72,153,0.45); transition:0.2s; }
     .btn-open-studio:hover { transform:scale(1.03); }
+
+    /* وضع ملء الشاشة للمحلل + درج الحالات المنزلق من اليمين */
+    .video-viewport.analyst-fs,
+    .video-viewport:fullscreen {
+      position:fixed !important; inset:0 !important; width:100vw !important; height:100vh !important;
+      max-width:none !important; max-height:none !important; min-height:0 !important;
+      border-radius:0 !important; border:none !important; z-index:9600 !important; background:#000 !important;
+    }
+    .fs-hover-zone {
+      display:none; position:fixed; top:0; right:0; width:28px; height:100vh; z-index:9620;
+      background:linear-gradient(to left, rgba(56,189,248,0.16), transparent);
+      cursor:pointer;
+    }
+    .video-viewport.analyst-fs .fs-hover-zone,
+    .video-viewport:fullscreen .fs-hover-zone { display:block; }
+
+    .fs-drawer {
+      display:none; position:fixed; top:0; right:0; width:min(350px, 88vw); height:100vh; z-index:9640;
+      background:rgba(11,18,32,0.96); backdrop-filter:blur(12px); border-left:1.5px solid rgba(56,189,248,0.45);
+      box-shadow:-12px 0 40px rgba(0,0,0,0.75); padding:14px; flex-direction:column; gap:10px;
+      transform:translateX(105%); transition:transform 0.24s cubic-bezier(0.22,1,0.36,1);
+      overflow-y:auto;
+    }
+    .video-viewport.analyst-fs .fs-drawer,
+    .video-viewport:fullscreen .fs-drawer { display:flex; }
+    .video-viewport.analyst-fs .fs-drawer.open,
+    .video-viewport:fullscreen .fs-drawer.open { transform:translateX(0); }
+
+    .fs-drawer-head { display:flex; align-items:center; justify-content:space-between; gap:8px; border-bottom:1px solid var(--border-color); padding-bottom:8px; }
+    .fs-drawer-title { font-size:13px; font-weight:900; color:var(--primary); display:flex; align-items:center; gap:7px; }
+    .fs-drawer-close { background:#1f2937; color:#fca5a5; border:1px solid rgba(239,68,68,0.45); padding:5px 10px; border-radius:7px; font-size:12px; font-weight:800; cursor:pointer; }
+    .fs-drawer-hint { font-size:11px; color:var(--text-muted); background:#070b12; border:1px solid var(--border-color); border-radius:8px; padding:7px 9px; line-height:1.5; }
+    .fs-mini-controls {
+      display:none; position:fixed; bottom:18px; left:50%; transform:translateX(-50%); z-index:9630;
+      background:rgba(11,18,32,0.88); backdrop-filter:blur(8px); border:1px solid rgba(56,189,248,0.35);
+      border-radius:999px; padding:7px 14px; gap:8px; align-items:center; flex-wrap:wrap;
+      opacity:0.25; transition:opacity 0.2s;
+    }
+    .fs-mini-controls:hover { opacity:1; }
+    .video-viewport.analyst-fs .fs-mini-controls,
+    .video-viewport:fullscreen .fs-mini-controls { display:flex; }
+
+    .fs-toast {
+      display:none; position:fixed; top:18px; left:50%; transform:translateX(-50%); z-index:9660;
+      background:rgba(15,23,42,0.94); color:#fff; border:1.5px solid var(--success);
+      padding:9px 20px; border-radius:999px; font-size:13px; font-weight:800;
+      box-shadow:0 10px 30px rgba(0,0,0,0.65); pointer-events:none;
+    }
+    .fs-toast.show { display:block; }
 
     .export-side-panel { background:var(--card-bg); border:1px solid var(--border-color); border-radius:12px; padding:13px; display:flex; flex-direction:column; gap:10px; max-height:85vh; overflow-y:auto; }
     .export-box-title { font-size:13.5px; font-weight:800; color:#10b981; border-bottom:1px solid var(--border-color); padding-bottom:7px; display:flex; align-items:center; gap:8px; }
@@ -247,7 +297,7 @@
 
         <div class="panel-heading"><span><i class="fa-solid fa-scissors"></i> أزرار الحالات التكتيكية</span><small id="currentModeLabel" style="color:var(--primary);">تلقائي 5ث قبل/بعد</small></div>
 
-        <div class="tags-list">
+        <div class="tags-list" id="mainTagsList">
           <button class="btn-tag tag-att" onclick="handleTagClick('إجراءات الهجوم', 'tag-att', this)"><span>إجراءات الهجوم <b class="count-badge" data-cat="إجراءات الهجوم">(0)</b></span> <i class="fa-solid fa-angles-left"></i></button>
           <button class="btn-tag tag-ind" onclick="handleTagClick('حالات فردية', 'tag-ind', this)"><span>حالات فردية <b class="count-badge" data-cat="حالات فردية">(0)</b></span> <i class="fa-solid fa-user-ninja"></i></button>
           <button class="btn-tag tag-def" onclick="handleTagClick('إجراءات الدفاع', 'tag-def', this)"><span>إجراءات الدفاع <b class="count-badge" data-cat="إجراءات الدفاع">(0)</b></span> <i class="fa-solid fa-shield-halved"></i></button>
@@ -280,7 +330,37 @@
           <span id="videoFileNameLabel" style="font-size:12px; color:var(--text-muted); font-weight:700;">لم يتم اختيار فيديو</span>
         </div>
 
-        <div class="video-viewport"><video id="matchVideo" playsinline></video></div>
+        <div class="video-viewport" id="mainVideoViewport">
+          <video id="matchVideo" playsinline></video>
+
+          <div class="fs-hover-zone" id="fsHoverZone" title="قرّب لفتح الحالات"></div>
+          <div class="fs-toast" id="fsToast"></div>
+
+          <aside class="fs-drawer" id="fsDrawer" onclick="event.stopPropagation()">
+            <div class="fs-drawer-head">
+              <div class="fs-drawer-title"><i class="fa-solid fa-scissors"></i><span>الحالات التكتيكية (سريع)</span></div>
+              <button class="fs-drawer-close" onclick="toggleFsDrawer(false)"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="mode-switch-card" style="margin-bottom:0;">
+              <div class="mode-buttons-row">
+                <button class="btn-mode active" id="fsModeAutoBtn" onclick="setCaptureMode('auto')"><i class="fa-solid fa-clock-rotate-left"></i><span>تلقائي</span></button>
+                <button class="btn-mode" id="fsModeManualBtn" onclick="setCaptureMode('manual')"><i class="fa-solid fa-stopwatch"></i><span>يدوي</span></button>
+              </div>
+            </div>
+            <div class="fs-drawer-hint">حرّك السهم لأقصى اليمين لإظهار القائمة. اضغط على أي حالة للقص مباشرة بدون تصغير الشاشة.</div>
+            <div class="tags-list" id="fsTagsList"></div>
+            <div id="fsCustomTagsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+          </aside>
+
+          <div class="fs-mini-controls" onclick="event.stopPropagation()">
+            <button class="btn-ctrl" onclick="seekRelative(-5)">-5ث</button>
+            <button class="btn-ctrl" id="fsPlayBtn" onclick="togglePlay()"><i class="fa-solid fa-play"></i></button>
+            <button class="btn-ctrl" onclick="seekRelative(5)">+5ث</button>
+            <span class="time-txt" id="fsTimeDisp" style="min-width:auto;">00:00</span>
+            <button class="btn-ctrl" onclick="toggleFsDrawer()"><i class="fa-solid fa-bars"></i> الحالات</button>
+            <button class="btn-ctrl" style="border-color:var(--danger); color:#fca5a5;" onclick="exitAnalystFullscreen()"><i class="fa-solid fa-compress"></i> خروج</button>
+          </div>
+        </div>
 
         <div class="video-controls-row">
           <span class="time-txt" id="currentTimeDisp">00:00 / 00:00</span>
@@ -290,6 +370,7 @@
           <button class="btn-ctrl" onclick="stepMainFrame(1)" title="فريم للأمام"><i class="fa-solid fa-forward-step"></i></button>
           <button class="btn-ctrl" onclick="seekRelative(5)">+5ث</button>
           <button class="btn-ctrl" id="mainPlayBtn" onclick="togglePlay()"><i class="fa-solid fa-play"></i> تشغيل</button>
+          <button class="btn-ctrl" id="analystFsBtn" onclick="toggleAnalystFullscreen()" title="ملء الشاشة للمحلل مع قائمة الحالات المنزلقة"><i class="fa-solid fa-expand"></i> تكبير للمحلل</button>
           <div style="display:flex; gap:3px;">
             <button class="speed-chip" onclick="setMainSpeed(0.5, this)">0.5x</button>
             <button class="speed-chip active" onclick="setMainSpeed(1, this)">1x</button>
@@ -521,17 +602,20 @@
       actions.forEach(act => {
         const row = document.createElement('div'); row.className = 'custom-action-row';
         const btn = document.createElement('button'); btn.className = 'btn-tag tag-custom';
+        btn.setAttribute('data-cat-btn', act.name);
         btn.innerHTML = `<span>${escapeHtml(act.name)} <b class="count-badge" data-cat="${escapeHtml(act.name)}">(0)</b></span> <i class="fa-solid fa-star"></i>`;
         btn.onclick = () => handleTagClick(act.name, 'tag-custom', btn);
         const delBtn = document.createElement('button'); delBtn.className = 'btn-del-custom'; delBtn.title = 'حذف هذا الإجراء';
         delBtn.innerHTML = '<i class="fa-solid fa-trash-can"></i>'; delBtn.onclick = () => deleteCustomAction(act.id);
         row.appendChild(btn); row.appendChild(delBtn); container.appendChild(row);
       });
+      syncFullscreenDrawerTags();
       updateCounters();
     }
 
     const AUTOSAVE_KEY = 'ziada_autosave_tactical_v1';
     const video = document.getElementById('matchVideo'), studioVideo = document.getElementById('studioPlayerVideo');
+    const mainViewport = document.getElementById('mainVideoViewport'), fsDrawer = document.getElementById('fsDrawer'), fsHoverZone = document.getElementById('fsHoverZone'), fsToast = document.getElementById('fsToast');
     const studioViewport = document.getElementById('studioViewport'), sCanvas = document.getElementById('studioInteractiveCanvas'), sCtx = sCanvas.getContext('2d');
     const floatingToolbar = document.getElementById('shapeFloatingToolbar'), btnShapeMove = document.getElementById('btnShapeMove'), btnShapeEdit = document.getElementById('btnShapeEdit'), btnShapeTrack = document.getElementById('btnShapeTrack');
     const freezeBadge = document.getElementById('freezeBadge'), freezeTimerText = document.getElementById('freezeTimerText'), trackingBadge = document.getElementById('trackingBadge');
@@ -544,6 +628,137 @@
     let isFreezeActive = false, freezeTimer = null, activeFreezingTime = null, triggeredPausesInPlay = new Set();
     let editingClipTarget = null, loadedVideoName = '', pendingSeekAfterLoad = null, lastSavedVideoTime = 0, autosaveTimer = null;
     let isExportRunning = false, exportCancelRequested = false, studioPlayRafId = null;
+    let isAnalystFsFallback = false, fsDrawerHideTimer = null;
+
+    function isAnalystFullscreen() {
+      return document.fullscreenElement === mainViewport || document.webkitFullscreenElement === mainViewport || isAnalystFsFallback;
+    }
+
+    function toggleFsDrawer(forceState) {
+      if (typeof forceState === 'boolean') fsDrawer.classList.toggle('open', forceState);
+      else fsDrawer.classList.toggle('open');
+    }
+
+    function syncFullscreenDrawerTags() {
+      const mainList = document.getElementById('mainTagsList');
+      const fsList = document.getElementById('fsTagsList');
+      const fsCustom = document.getElementById('fsCustomTagsList');
+      if (!mainList || !fsList || !fsCustom) return;
+
+      fsList.innerHTML = '';
+      mainList.querySelectorAll('.btn-tag').forEach(origBtn => {
+        const badge = origBtn.querySelector('.count-badge');
+        const cat = badge ? badge.getAttribute('data-cat') : '';
+        const icon = origBtn.querySelector('i:last-child')?.className || 'fa-solid fa-scissors';
+        const clone = document.createElement('button');
+        clone.className = origBtn.className.replace('recording-active', '').trim();
+        if (activeManualRecording && activeManualRecording.category === cat) clone.classList.add('recording-active');
+        clone.setAttribute('data-cat-btn', cat);
+        clone.innerHTML = `<span>${escapeHtml(cat)} <b class="count-badge" data-cat="${escapeHtml(cat)}">(0)</b></span> <i class="${icon}"></i>`;
+        clone.onclick = () => handleTagClick(cat, origBtn.className, clone);
+        fsList.appendChild(clone);
+      });
+
+      fsCustom.innerHTML = '';
+      document.querySelectorAll('#customActionsContainer .custom-action-row .btn-tag').forEach(origBtn => {
+        const badge = origBtn.querySelector('.count-badge');
+        const cat = badge ? badge.getAttribute('data-cat') : '';
+        const clone = document.createElement('button');
+        clone.className = origBtn.className.replace('recording-active', '').trim();
+        if (activeManualRecording && activeManualRecording.category === cat) clone.classList.add('recording-active');
+        clone.setAttribute('data-cat-btn', cat);
+        clone.innerHTML = `<span>${escapeHtml(cat)} <b class="count-badge" data-cat="${escapeHtml(cat)}">(0)</b></span> <i class="fa-solid fa-star"></i>`;
+        clone.onclick = () => handleTagClick(cat, 'tag-custom', clone);
+        fsCustom.appendChild(clone);
+      });
+
+      document.getElementById('fsModeAutoBtn')?.classList.toggle('active', captureMode === 'auto');
+      document.getElementById('fsModeManualBtn')?.classList.toggle('active', captureMode === 'manual');
+      updateCounters();
+    }
+
+    async function toggleAnalystFullscreen() {
+      if (isAnalystFullscreen()) {
+        await exitAnalystFullscreen();
+        return;
+      }
+      syncFullscreenDrawerTags();
+      try {
+        if (mainViewport.requestFullscreen) await mainViewport.requestFullscreen();
+        else if (mainViewport.webkitRequestFullscreen) mainViewport.webkitRequestFullscreen();
+        else { isAnalystFsFallback = true; mainViewport.classList.add('analyst-fs'); }
+      } catch (e) {
+        isAnalystFsFallback = true;
+        mainViewport.classList.add('analyst-fs');
+      }
+      updateAnalystFsButton();
+      toggleFsDrawer(false);
+      showToast('قرّب الماوس لليمين لإظهار الحالات • Esc للخروج');
+    }
+
+    async function exitAnalystFullscreen() {
+      toggleFsDrawer(false);
+      isAnalystFsFallback = false;
+      mainViewport.classList.remove('analyst-fs');
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else if (document.webkitFullscreenElement) await document.webkitExitFullscreen();
+      } catch (e) {}
+      updateAnalystFsButton();
+    }
+
+    function updateAnalystFsButton() {
+      const btn = document.getElementById('analystFsBtn');
+      const active = isAnalystFullscreen();
+      if (btn) {
+        btn.classList.toggle('fs-active', active);
+        btn.innerHTML = active
+          ? '<i class="fa-solid fa-compress"></i> تصغير'
+          : '<i class="fa-solid fa-expand"></i> تكبير للمحلل';
+      }
+    }
+
+    function onFullscreenChange() {
+      const active = document.fullscreenElement === mainViewport || document.webkitFullscreenElement === mainViewport;
+      mainViewport.classList.toggle('analyst-fs', active || isAnalystFsFallback);
+      if (!active && !isAnalystFsFallback) toggleFsDrawer(false);
+      updateAnalystFsButton();
+    }
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+
+    fsHoverZone.addEventListener('mouseenter', () => {
+      clearTimeout(fsDrawerHideTimer);
+      if (isAnalystFullscreen()) toggleFsDrawer(true);
+    });
+    fsHoverZone.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isAnalystFullscreen()) toggleFsDrawer();
+    });
+    mainViewport.addEventListener('mousemove', (e) => {
+      if (!isAnalystFullscreen()) return;
+      const distFromRight = window.innerWidth - e.clientX;
+      if (distFromRight <= 32) {
+        clearTimeout(fsDrawerHideTimer);
+        toggleFsDrawer(true);
+      } else if (fsDrawer.classList.contains('open') && distFromRight > 380) {
+        clearTimeout(fsDrawerHideTimer);
+        fsDrawerHideTimer = setTimeout(() => {
+          if (!activeManualRecording) toggleFsDrawer(false);
+        }, 420);
+      }
+    });
+    fsDrawer.addEventListener('mouseenter', () => clearTimeout(fsDrawerHideTimer));
+    fsDrawer.addEventListener('mouseleave', () => {
+      if (!isAnalystFullscreen() || activeManualRecording) return;
+      clearTimeout(fsDrawerHideTimer);
+      fsDrawerHideTimer = setTimeout(() => toggleFsDrawer(false), 450);
+    });
+    mainViewport.addEventListener('touchstart', (e) => {
+      if (!isAnalystFullscreen()) return;
+      const touch = e.touches[0];
+      if (touch && (window.innerWidth - touch.clientX) <= 36) toggleFsDrawer(true);
+    }, { passive: true });
 
     const TRACK_W = 320, TRACK_H = 180;
     const trackCanvas = document.createElement('canvas');
@@ -769,7 +984,12 @@
       studioPlayRafId = requestAnimationFrame(tick);
     }
 
-    function showToast(msg) { const t = document.getElementById('toastMsg'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 2600); }
+    function showToast(msg) {
+      const t = document.getElementById('toastMsg'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 2600);
+      if (isAnalystFullscreen() && fsToast) {
+        fsToast.textContent = msg; fsToast.classList.add('show'); clearTimeout(fsToast._timer); fsToast._timer = setTimeout(() => fsToast.classList.remove('show'), 2200);
+      }
+    }
     function formatTime(s) { if (isNaN(s) || !isFinite(s) || s < 0) return '00:00'; return `${Math.floor(s/60).toString().padStart(2,'0')}:${Math.floor(s%60).toString().padStart(2,'0')}`; }
 
     function loadMatchVideo(e) {
@@ -783,7 +1003,10 @@
     }
 
     function updateTimeDisplay() {
-      timeDisp.innerText = `${formatTime(video.currentTime)} / ${formatTime(video.duration || 0)}`;
+      const disp = `${formatTime(video.currentTime)} / ${formatTime(video.duration || 0)}`;
+      timeDisp.innerText = disp;
+      const fsTime = document.getElementById('fsTimeDisp');
+      if (fsTime) fsTime.innerText = formatTime(video.currentTime);
       if (!isSeekingMain && video.duration) seekSlider.value = (video.currentTime / video.duration) * 100;
       if (Math.abs(video.currentTime - lastSavedVideoTime) >= 4) { lastSavedVideoTime = video.currentTime; scheduleAutoSave(); }
     }
@@ -800,14 +1023,22 @@
     function stepMainFrame(dir) { if (!video.duration) return; video.pause(); video.currentTime = Math.max(0, Math.min(video.duration, video.currentTime + dir*0.04)); }
     function setMainSpeed(rate, btnEl) { video.playbackRate = rate; document.querySelectorAll('.speed-chip').forEach(b => b.classList.remove('active')); if (btnEl) btnEl.classList.add('active'); }
     function togglePlay() { if (video.src) video.paused ? video.play() : video.pause(); }
-    video.addEventListener('play', () => { mainPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i> إيقاف'; });
-    video.addEventListener('pause', () => { mainPlayBtn.innerHTML = '<i class="fa-solid fa-play"></i> تشغيل'; });
+    video.addEventListener('play', () => {
+      mainPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i> إيقاف';
+      const fp = document.getElementById('fsPlayBtn'); if (fp) fp.innerHTML = '<i class="fa-solid fa-pause"></i>';
+    });
+    video.addEventListener('pause', () => {
+      mainPlayBtn.innerHTML = '<i class="fa-solid fa-play"></i> تشغيل';
+      const fp = document.getElementById('fsPlayBtn'); if (fp) fp.innerHTML = '<i class="fa-solid fa-play"></i>';
+    });
 
     function setCaptureMode(mode) {
       if (activeManualRecording) stopManualRecording();
       captureMode = mode;
       document.getElementById('modeAutoBtn').classList.toggle('active', mode === 'auto');
       document.getElementById('modeManualBtn').classList.toggle('active', mode === 'manual');
+      document.getElementById('fsModeAutoBtn')?.classList.toggle('active', mode === 'auto');
+      document.getElementById('fsModeManualBtn')?.classList.toggle('active', mode === 'manual');
       document.getElementById('currentModeLabel').innerText = mode === 'auto' ? 'تلقائي 5ث قبل/بعد' : 'يدوي: اضغط للبدء ثم للإنهاء';
       scheduleAutoSave();
     }
@@ -831,20 +1062,27 @@
 
     function startManualRecording(catName, badgeClass, btnEl) {
       activeManualRecording = { category: catName, badgeClass, btn: btnEl, originalHtml: btnEl.innerHTML, startTime: video.currentTime };
-      btnEl.classList.add('recording-active');
-      btnEl.innerHTML = '<span><i class="fa-solid fa-circle-dot"></i> جاري التسجيل...</span> <i class="fa-solid fa-stop"></i>';
+      document.querySelectorAll(`.btn-tag[data-cat-btn="${CSS.escape(catName)}"]`).forEach(b => {
+        b.classList.add('recording-active');
+        b.innerHTML = '<span><i class="fa-solid fa-circle-dot"></i> جاري التسجيل...</span> <i class="fa-solid fa-stop"></i>';
+      });
       if (video.paused) video.play();
     }
 
     function stopManualRecording() {
       if (!activeManualRecording) return;
       const end = video.currentTime, start = activeManualRecording.startTime;
-      activeManualRecording.btn.classList.remove('recording-active');
-      activeManualRecording.btn.innerHTML = activeManualRecording.originalHtml;
+      const cat = activeManualRecording.category;
+      const origHtml = activeManualRecording.originalHtml;
+      document.querySelectorAll(`.btn-tag[data-cat-btn="${CSS.escape(cat)}"]`).forEach(b => {
+        b.classList.remove('recording-active');
+        b.innerHTML = (b === activeManualRecording.btn && origHtml) ? origHtml : `<span>${escapeHtml(cat)} <b class="count-badge" data-cat="${escapeHtml(cat)}">(0)</b></span> <i class="fa-solid fa-stop"></i>`;
+      });
       const s = Math.min(start, end), e = Math.max(start, end);
-      if (e - s < 0.4) { showToast('المدة قصيرة جداً، تم تمديدها لـ 3 ثوانٍ'); saveNewClip(activeManualRecording.category, activeManualRecording.badgeClass, s, Math.min(video.duration || s + 3, s + 3)); }
-      else { saveNewClip(activeManualRecording.category, activeManualRecording.badgeClass, s, e); showToast(`تم حفظ: ${activeManualRecording.category} ✓`); }
+      if (e - s < 0.4) { showToast('المدة قصيرة جداً، تم تمديدها لـ 3 ثوانٍ'); saveNewClip(cat, activeManualRecording.badgeClass, s, Math.min(video.duration || s + 3, s + 3)); }
+      else { saveNewClip(cat, activeManualRecording.badgeClass, s, e); showToast(`تم حفظ: ${cat} ✓`); }
       activeManualRecording = null;
+      syncFullscreenDrawerTags();
     }
 
     function saveNewClip(catName, badgeClass, start, end) {
@@ -1573,7 +1811,8 @@
         else if (e.key === 'ArrowRight') { e.preventDefault(); stepStudioFrame(1); }
         else if (e.key === 'ArrowLeft') { e.preventDefault(); stepStudioFrame(-1); }
       } else if (video.src) {
-        if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+        if (e.key === 'Escape' && isAnalystFsFallback) { e.preventDefault(); exitAnalystFullscreen(); }
+        else if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
         else if (e.key === 'ArrowRight') { e.preventDefault(); seekRelative(5); }
         else if (e.key === 'ArrowLeft') { e.preventDefault(); seekRelative(-5); }
       }
@@ -1958,7 +2197,6 @@
       });
     }
 
-    // دالة ذكية للتشفير مع إعادة محاولة تلقائية بالمعالج البرمجي لتفادي توقف كارت الشاشة بعد فيديوهين
     async function encodeClipsResilient(clipList, rVideo, baseOpts, env) {
       if (env.hasMuxer && env.primaryH264 && !env.forceSoftware) {
         try {
@@ -2023,7 +2261,6 @@
       setTimeout(() => URL.revokeObjectURL(dlUrl), 15000);
     }
 
-    // تنزيل حالة واحدة بمفردها من زر "تنزيل" أسفل اللقطة
     async function exportSingleClipById(clipId) {
       if (window.ZiadaPlan && !ZiadaPlan.checkExport('video', 'تنزيل لقطة تكتيكية منفردة HD')) return;
       if (isExportRunning) return showToast('يوجد تصدير قيد التشغيل حالياً...');
@@ -2089,7 +2326,6 @@
       }
     }
 
-    // محرك التصدير الرئيسي (فيديو مجمّع / تصنيف مجمّع / فولدرات حسب التصنيف)
     async function runExportEngine() {
       if (window.ZiadaPlan && !ZiadaPlan.checkExport('video', 'تصدير فيديو التحليل التكتيكي HD')) return;
       if (isExportRunning) return;
@@ -2170,7 +2406,6 @@
           statusMsg.innerText = `تم التصدير بنجاح (${ext.toUpperCase()} قياسي) 🚀`;
           showToast(`تم تصدير الفيديو (${ext.toUpperCase()}) بنجاح ✓`);
         } else {
-          // تصدير كل حالة منفصلة داخل فولدرات حسب التصنيف
           const matchFolderName = sanitizeFileName(matchTitle || `Ziada_Clips_${new Date().toISOString().slice(0, 10)}`);
           const catCounters = {};
           const catDirCache = {};
@@ -2250,7 +2485,6 @@
       }
     }
 
-    // الحفظ التلقائي واسترجاع المشروع
     function collectTacticalState() {
       return {
         savedAt: new Date().toISOString(), matchTitle: document.getElementById('matchTitleInput').value || '',
@@ -2308,6 +2542,7 @@
 
     function startFreshProject() { localStorage.removeItem(AUTOSAVE_KEY); pendingRecoveryState = null; document.getElementById('recoveryModal').style.display = 'none'; showToast('تم بدء مشروع تحليل جديد'); }
 
+    syncFullscreenDrawerTags();
     renderClipsList(); updateExportUI(); updateCounters();
   </script>
 </body>
