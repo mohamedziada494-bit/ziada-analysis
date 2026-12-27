@@ -76,7 +76,7 @@
     .btn-open-studio { background:linear-gradient(135deg,#ec4899,#8b5cf6); color:#fff; border:none; padding:10px 20px; border-radius:8px; font-weight:800; font-size:13.5px; cursor:pointer; display:inline-flex; align-items:center; gap:8px; box-shadow:0 0 15px rgba(236,72,153,0.45); transition:0.2s; }
     .btn-open-studio:hover { transform:scale(1.03); }
 
-    /* وضع ملء الشاشة للمحلل + درج الحالات المنزلق من اليمين */
+    /* وضع ملء الشاشة للمحلل + درج الحالات الشفاف المنزلق من اليمين */
     .video-viewport.analyst-fs,
     .video-viewport:fullscreen {
       position:fixed !important; inset:0 !important; width:100vw !important; height:100vh !important;
@@ -92,24 +92,35 @@
     .video-viewport:fullscreen .fs-hover-zone { display:block; }
 
     .fs-drawer {
-      display:none; position:fixed; top:0; right:0; width:min(350px, 88vw); height:100vh; z-index:9640;
-      background:rgba(11,18,32,0.96); backdrop-filter:blur(12px); border-left:1.5px solid rgba(56,189,248,0.45);
-      box-shadow:-12px 0 40px rgba(0,0,0,0.75); padding:14px; flex-direction:column; gap:10px;
+      display:none; position:fixed; top:0; right:0; width:min(320px, 84vw); height:100vh; z-index:9640;
+      background:rgba(7, 11, 18, 0.35);
+      backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+      border-left:1px solid rgba(56, 189, 248, 0.28);
+      box-shadow:-8px 0 28px rgba(0, 0, 0, 0.35);
+      padding:12px; flex-direction:column; gap:8px;
       transform:translateX(105%); transition:transform 0.24s cubic-bezier(0.22,1,0.36,1);
       overflow-y:auto;
     }
+    .fs-drawer::-webkit-scrollbar { width:5px; }
+    .fs-drawer::-webkit-scrollbar-track { background:transparent; }
+    .fs-drawer::-webkit-scrollbar-thumb { background:rgba(56, 189, 248, 0.35); border-radius:999px; }
+    .fs-drawer .mode-switch-card,
+    .fs-drawer .fs-drawer-hint { background:rgba(7, 11, 18, 0.42); border-color:rgba(148, 163, 184, 0.22); }
+    .fs-drawer .btn-mode { background:rgba(31, 41, 55, 0.48); border-color:rgba(148, 163, 184, 0.22); }
+    .fs-drawer .btn-tag { background:rgba(15, 23, 42, 0.45); border-color:rgba(255, 255, 255, 0.14); padding:7px 10px; font-size:11.5px; text-shadow:0 1px 4px rgba(0, 0, 0, 0.9); }
+    .fs-drawer .btn-tag:hover { background:rgba(15, 23, 42, 0.80); }
     .video-viewport.analyst-fs .fs-drawer,
     .video-viewport:fullscreen .fs-drawer { display:flex; }
     .video-viewport.analyst-fs .fs-drawer.open,
     .video-viewport:fullscreen .fs-drawer.open { transform:translateX(0); }
 
-    .fs-drawer-head { display:flex; align-items:center; justify-content:space-between; gap:8px; border-bottom:1px solid var(--border-color); padding-bottom:8px; }
-    .fs-drawer-title { font-size:13px; font-weight:900; color:var(--primary); display:flex; align-items:center; gap:7px; }
-    .fs-drawer-close { background:#1f2937; color:#fca5a5; border:1px solid rgba(239,68,68,0.45); padding:5px 10px; border-radius:7px; font-size:12px; font-weight:800; cursor:pointer; }
-    .fs-drawer-hint { font-size:11px; color:var(--text-muted); background:#070b12; border:1px solid var(--border-color); border-radius:8px; padding:7px 9px; line-height:1.5; }
+    .fs-drawer-head { display:flex; align-items:center; justify-content:space-between; gap:8px; border-bottom:1px solid rgba(148, 163, 184, 0.22); padding-bottom:8px; }
+    .fs-drawer-title { font-size:13px; font-weight:900; color:var(--primary); display:flex; align-items:center; gap:7px; text-shadow:0 1px 4px rgba(0,0,0,0.8); }
+    .fs-drawer-close { background:rgba(31,41,55,0.65); color:#fca5a5; border:1px solid rgba(239,68,68,0.45); padding:5px 10px; border-radius:7px; font-size:12px; font-weight:800; cursor:pointer; }
+    .fs-drawer-hint { font-size:11px; color:var(--text-muted); border-radius:8px; padding:7px 9px; line-height:1.5; }
     .fs-mini-controls {
       display:none; position:fixed; bottom:18px; left:50%; transform:translateX(-50%); z-index:9630;
-      background:rgba(11,18,32,0.88); backdrop-filter:blur(8px); border:1px solid rgba(56,189,248,0.35);
+      background:rgba(11,18,32,0.75); backdrop-filter:blur(8px); border:1px solid rgba(56,189,248,0.35);
       border-radius:999px; padding:7px 14px; gap:8px; align-items:center; flex-wrap:wrap;
       opacity:0.25; transition:opacity 0.2s;
     }
@@ -119,7 +130,7 @@
 
     .fs-toast {
       display:none; position:fixed; top:18px; left:50%; transform:translateX(-50%); z-index:9660;
-      background:rgba(15,23,42,0.94); color:#fff; border:1.5px solid var(--success);
+      background:rgba(15,23,42,0.9); color:#fff; border:1.5px solid var(--success);
       padding:9px 20px; border-radius:999px; font-size:13px; font-weight:800;
       box-shadow:0 10px 30px rgba(0,0,0,0.65); pointer-events:none;
     }
@@ -543,7 +554,6 @@
   </div>
 
   <canvas id="exportRenderCanvas" style="display:none;"></canvas>
-
   <script>
     const firebaseConfig = {
       apiKey: "AIzaSyCvhDAm6YtDvmj6D7q-SyJakij9gDSe3o4",
@@ -741,7 +751,7 @@
       if (distFromRight <= 32) {
         clearTimeout(fsDrawerHideTimer);
         toggleFsDrawer(true);
-      } else if (fsDrawer.classList.contains('open') && distFromRight > 380) {
+      } else if (fsDrawer.classList.contains('open') && distFromRight > 360) {
         clearTimeout(fsDrawerHideTimer);
         fsDrawerHideTimer = setTimeout(() => {
           if (!activeManualRecording) toggleFsDrawer(false);
