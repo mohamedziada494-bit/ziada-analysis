@@ -117,11 +117,70 @@
     .btn-group { display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
     .control-btn { background:#1f2937; color:#fff; border:1px solid #334155; padding:5px 9px; border-radius:6px; cursor:pointer; font-weight:700; font-size:11.5px; display:inline-flex; align-items:center; gap:4px; }
     .control-btn:hover { border-color:var(--cyan); color:var(--cyan); }
+    .control-btn.fs-active { background:linear-gradient(135deg,#059669,#10b981); border-color:var(--primary); color:#fff; }
     .speed-btn { background:#1e293b; color:#cbd5e1; border:1px solid #334155; padding:4px 7px; border-radius:5px; font-size:11px; font-weight:800; cursor:pointer; }
     .speed-btn.active { background:var(--accent); color:#070b12; border-color:var(--accent); }
     .upload-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#070b12; padding:8px 11px; border-radius:8px; border:1px solid var(--border-color); }
     .upload-label { display:inline-flex; align-items:center; gap:7px; background:linear-gradient(135deg,#059669,#10b981); color:#fff; padding:6px 13px; border-radius:7px; font-size:12.5px; font-weight:800; cursor:pointer; }
     .live-status-banner { display:none; background:rgba(56,189,248,0.14); border:1px solid var(--cyan); color:var(--cyan); padding:8px 12px; border-radius:8px; font-weight:800; font-size:12.5px; align-items:center; justify-content:center; gap:8px; }
+
+    /* وضع ملء الشاشة للمحلل + درج الحالات الشفاف (يوقف الفيديو عند الفتح ويشغله عند الإغلاق) */
+    .video-container.analyst-fs,
+    .video-container:fullscreen {
+      position:fixed !important; inset:0 !important; width:100vw !important; height:100vh !important;
+      max-width:none !important; max-height:none !important; min-height:0 !important;
+      border-radius:0 !important; border:none !important; z-index:2600 !important; background:#000 !important;
+    }
+    .fs-hover-zone {
+      display:none; position:fixed; top:0; right:0; width:28px; height:100vh; z-index:2620;
+      background:linear-gradient(to left, rgba(16,185,129,0.18), transparent); cursor:pointer;
+    }
+    .video-container.analyst-fs .fs-hover-zone,
+    .video-container:fullscreen .fs-hover-zone { display:block; }
+
+    .fs-drawer {
+      display:none; position:fixed; top:0; right:0; width:min(310px, 84vw); height:100vh; z-index:2640;
+      background:rgba(7, 11, 18, 0.35);
+      backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+      border-left:1px solid rgba(16, 185, 129, 0.32);
+      box-shadow:-8px 0 28px rgba(0, 0, 0, 0.35);
+      padding:12px; flex-direction:column; gap:6px;
+      transform:translateX(105%); transition:transform 0.24s cubic-bezier(0.22,1,0.36,1);
+      overflow-y:auto;
+    }
+    .video-container.analyst-fs .fs-drawer,
+    .video-container:fullscreen .fs-drawer { display:flex; }
+    .video-container.analyst-fs .fs-drawer.open,
+    .video-container:fullscreen .fs-drawer.open { transform:translateX(0); }
+    .fs-drawer::-webkit-scrollbar { width:5px; }
+    .fs-drawer::-webkit-scrollbar-track { background:transparent; }
+    .fs-drawer::-webkit-scrollbar-thumb { background:rgba(16, 185, 129, 0.4); border-radius:999px; }
+
+    .fs-drawer-head { display:flex; align-items:center; justify-content:space-between; gap:8px; border-bottom:1px solid rgba(148,163,184,0.22); padding-bottom:7px; }
+    .fs-drawer-title { font-size:13px; font-weight:900; color:#34d399; display:flex; align-items:center; gap:7px; text-shadow:0 1px 4px rgba(0,0,0,0.85); }
+    .fs-drawer-close { background:rgba(31,41,55,0.65); color:#fca5a5; border:1px solid rgba(239,68,68,0.45); padding:4px 10px; border-radius:7px; font-size:12px; font-weight:800; cursor:pointer; }
+    .fs-drawer .mode-toggle-box { background:rgba(7, 11, 18, 0.48); border-color:rgba(16, 185, 129, 0.4); }
+    .fs-drawer .clip-btn { background:rgba(15, 23, 42, 0.48); border-color:rgba(255,255,255,0.14); padding:7px 10px; font-size:11.5px; text-shadow:0 1px 4px rgba(0,0,0,0.9); }
+    .fs-drawer .clip-btn:hover { background:rgba(15, 23, 42, 0.82); border-color:var(--primary); }
+    .fs-drawer .clip-btn.sub-btn { background:rgba(15, 23, 42, 0.42); }
+
+    .fs-mini-controls {
+      display:none; position:fixed; bottom:18px; left:50%; transform:translateX(-50%); z-index:2630;
+      background:rgba(11,18,32,0.78); backdrop-filter:blur(8px); border:1px solid rgba(16,185,129,0.38);
+      border-radius:999px; padding:7px 14px; gap:8px; align-items:center; flex-wrap:wrap;
+      opacity:0.25; transition:opacity 0.2s;
+    }
+    .fs-mini-controls:hover { opacity:1; }
+    .video-container.analyst-fs .fs-mini-controls,
+    .video-container:fullscreen .fs-mini-controls { display:flex; }
+
+    .fs-toast {
+      display:none; position:fixed; top:18px; left:50%; transform:translateX(-50%); z-index:2660;
+      background:rgba(15,23,42,0.92); color:#fff; border:1.5px solid var(--primary);
+      padding:8px 18px; border-radius:999px; font-size:13px; font-weight:800;
+      box-shadow:0 10px 30px rgba(0,0,0,0.65); pointer-events:none;
+    }
+    .fs-toast.show { display:block; }
 
     /* لوحة تصدير تقارير الحارس (فيديو + PDF) */
     .export-panel { background:var(--card-bg); border:1px solid var(--border-color); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:8px; }
@@ -394,38 +453,67 @@
       </div>
 
       <div class="analysis-workspace">
-        <aside class="clipping-panel">
+        <aside class="clipping-panel" id="gkMainClippingPanel">
           <div class="tools-title">التقطيع السريع (Tagging)</div>
           <div class="mode-toggle-box">
-            <label><input type="radio" name="clipMode" value="auto" checked> ✂️ تلقائي (5ث قبل و 5ث بعد)</label>
-            <label><input type="radio" name="clipMode" value="manual"> 🔴 يدوي (بدء / إنهاء مفتوح)</label>
+            <label><input type="radio" name="clipMode" value="auto" checked onchange="syncClipModeRadios(this.value)"> ✂️ تلقائي (5ث قبل و 5ث بعد)</label>
+            <label><input type="radio" name="clipMode" value="manual" onchange="syncClipModeRadios(this.value)"> 🔴 يدوي (بدء / إنهاء مفتوح)</label>
           </div>
           <div class="cat-title">عرضيات (Crosses)</div>
-          <button class="clip-btn sub-btn" onclick="handleTagClick(this, 'عرضيات - كروس')">كروس <i class="fa-solid fa-share"></i></button>
-          <button class="clip-btn sub-btn" onclick="handleTagClick(this, 'عرضيات - كورنر')">كورنر <i class="fa-solid fa-flag"></i></button>
-          <button class="clip-btn sub-btn" onclick="handleTagClick(this, 'عرضيات - فاولات')">فاولات <i class="fa-solid fa-bullseye"></i></button>
+          <button class="clip-btn sub-btn" data-gk-tag="عرضيات - كروس" onclick="handleTagClick(this, 'عرضيات - كروس')">كروس <i class="fa-solid fa-share"></i></button>
+          <button class="clip-btn sub-btn" data-gk-tag="عرضيات - كورنر" onclick="handleTagClick(this, 'عرضيات - كورنر')">كورنر <i class="fa-solid fa-flag"></i></button>
+          <button class="clip-btn sub-btn" data-gk-tag="عرضيات - فاولات" onclick="handleTagClick(this, 'عرضيات - فاولات')">فاولات <i class="fa-solid fa-bullseye"></i></button>
           <hr style="border-color:#374151; margin:3px 0;">
-          <button class="clip-btn" onclick="handleTagClick(this, 'تصويب')">تصويب <i class="fa-solid fa-bullseye"></i></button>
-          <button class="clip-btn" onclick="handleTagClick(this, 'رد الفعل')">رد الفعل <i class="fa-solid fa-bolt"></i></button>
-          <button class="clip-btn" onclick="handleTagClick(this, 'انفراد / 1 ضد 1')">انفراد / 1 ضد 1 <i class="fa-solid fa-shield-halved"></i></button>
-          <button class="clip-btn" onclick="handleTagClick(this, 'قفل زاوية وتمركز')">قفل زاوية وتمركز <i class="fa-solid fa-compass-drafting"></i></button>
-          <button class="clip-btn" onclick="handleTagClick(this, 'اللعب بالرجلين')">اللعب بالرجلين <i class="fa-solid fa-shoe-prints"></i></button>
-          <button class="clip-btn" onclick="handleTagClick(this, 'اللعب باليدين')">اللعب باليدين <i class="fa-solid fa-hands"></i></button>
-          <button class="clip-btn" onclick="handleTagClick(this, 'التواصل مع الدفاع')">التواصل مع الدفاع <i class="fa-solid fa-walkie-talkie"></i></button>
-          <button class="clip-btn" onclick="handleTagClick(this, 'ركلات المرمى')">ركلات المرمى <i class="fa-solid fa-futbol"></i></button>
-          <button class="clip-btn" onclick="handleTagClick(this, 'المساندة والدعم')">المساندة والدعم <i class="fa-solid fa-handshake"></i></button>
-          <button class="clip-btn" style="border-color:rgba(239,68,68,0.45);" onclick="handleTagClick(this, 'هدف في مرماه')">هدف في مرماه <i class="fa-solid fa-triangle-exclamation" style="color:var(--danger);"></i></button>
+          <button class="clip-btn" data-gk-tag="تصويب" onclick="handleTagClick(this, 'تصويب')">تصويب <i class="fa-solid fa-bullseye"></i></button>
+          <button class="clip-btn" data-gk-tag="رد الفعل" onclick="handleTagClick(this, 'رد الفعل')">رد الفعل <i class="fa-solid fa-bolt"></i></button>
+          <button class="clip-btn" data-gk-tag="انفراد / 1 ضد 1" onclick="handleTagClick(this, 'انفراد / 1 ضد 1')">انفراد / 1 ضد 1 <i class="fa-solid fa-shield-halved"></i></button>
+          <button class="clip-btn" data-gk-tag="قفل زاوية وتمركز" onclick="handleTagClick(this, 'قفل زاوية وتمركز')">قفل زاوية وتمركز <i class="fa-solid fa-compass-drafting"></i></button>
+          <button class="clip-btn" data-gk-tag="اللعب بالرجلين" onclick="handleTagClick(this, 'اللعب بالرجلين')">اللعب بالرجلين <i class="fa-solid fa-shoe-prints"></i></button>
+          <button class="clip-btn" data-gk-tag="اللعب باليدين" onclick="handleTagClick(this, 'اللعب باليدين')">اللعب باليدين <i class="fa-solid fa-hands"></i></button>
+          <button class="clip-btn" data-gk-tag="التواصل مع الدفاع" onclick="handleTagClick(this, 'التواصل مع الدفاع')">التواصل مع الدفاع <i class="fa-solid fa-walkie-talkie"></i></button>
+          <button class="clip-btn" data-gk-tag="ركلات المرمى" onclick="handleTagClick(this, 'ركلات المرمى')">ركلات المرمى <i class="fa-solid fa-futbol"></i></button>
+          <button class="clip-btn" data-gk-tag="المساندة والدعم" onclick="handleTagClick(this, 'المساندة والدعم')">المساندة والدعم <i class="fa-solid fa-handshake"></i></button>
+          <button class="clip-btn" data-gk-tag="هدف في مرماه" style="border-color:rgba(239,68,68,0.45);" onclick="handleTagClick(this, 'هدف في مرماه')">هدف في مرماه <i class="fa-solid fa-triangle-exclamation" style="color:var(--danger);"></i></button>
         </aside>
 
         <main class="video-area">
           <div class="live-status-banner" id="liveStatusBanner"><i class="fa-solid fa-circle-notch fa-spin"></i><span id="liveStatusText">جاري التقطيع...</span></div>
-          <div class="video-container"><video id="gkVideo" controls playsinline crossorigin="anonymous"></video></div>
+
+          <div class="video-container" id="gkVideoContainer">
+            <video id="gkVideo" controls playsinline crossorigin="anonymous"></video>
+
+            <div class="fs-hover-zone" id="gkFsHoverZone" title="قرّب لفتح حالات الحارس"></div>
+            <div class="fs-toast" id="gkFsToast"></div>
+
+            <aside class="fs-drawer" id="gkFsDrawer" onclick="event.stopPropagation()">
+              <div class="fs-drawer-head">
+                <div class="fs-drawer-title"><i class="fa-solid fa-scissors"></i><span>حالات الحارس (سريع)</span></div>
+                <button class="fs-drawer-close" onclick="toggleGkFsDrawer(false)"><i class="fa-solid fa-xmark"></i></button>
+              </div>
+              <div class="mode-toggle-box" style="margin-bottom:2px;">
+                <label><input type="radio" name="fsClipMode" value="auto" checked onchange="syncClipModeRadios(this.value)"> ✂️ تلقائي (5ث قبل/بعد)</label>
+                <label><input type="radio" name="fsClipMode" value="manual" onchange="syncClipModeRadios(this.value)"> 🔴 يدوي (بدء/إنهاء)</label>
+              </div>
+              <div id="gkFsTagsList" style="display:flex; flex-direction:column; gap:5px;"></div>
+            </aside>
+
+            <div class="fs-mini-controls" onclick="event.stopPropagation()">
+              <button class="control-btn" onclick="skip(-5)">-5ث</button>
+              <button class="control-btn" id="gkFsPlayBtn" onclick="toggleGkPlay()"><i class="fa-solid fa-play"></i></button>
+              <button class="control-btn" onclick="skip(5)">+5ث</button>
+              <span id="gkFsTimeDisp" style="font-size:12px; font-weight:800; color:var(--cyan); direction:ltr;">00:00</span>
+              <button class="control-btn" onclick="toggleGkFsDrawer()"><i class="fa-solid fa-bars"></i> الحالات</button>
+              <button class="control-btn" style="border-color:var(--danger); color:#fca5a5;" onclick="exitGkAnalystFullscreen()"><i class="fa-solid fa-compress"></i> خروج</button>
+            </div>
+          </div>
+
           <div class="var-controls-bar">
             <div class="btn-group">
               <button class="control-btn" onclick="skip(-5)">-5ث</button>
               <button class="control-btn" onclick="stepGkFrame(-1)"><i class="fa-solid fa-backward-step"></i> فريم</button>
               <button class="control-btn" onclick="stepGkFrame(1)">فريم <i class="fa-solid fa-forward-step"></i></button>
               <button class="control-btn" onclick="skip(5)">+5ث</button>
+              <button class="control-btn" id="gkAnalystFsBtn" onclick="toggleGkAnalystFullscreen()" title="ملء الشاشة للمحلل مع القائمة الشفافة"><i class="fa-solid fa-expand"></i> تكبير للمحلل</button>
             </div>
             <div class="btn-group">
               <span style="font-size:11px; color:var(--text-muted); font-weight:700;">السرعة:</span>
@@ -569,17 +657,27 @@
       </aside>
     </div>
   </div>
-
   <script>
     const DB_NAME = 'ZiadaGKStudioDB', STORE_NAME = 'projects', PROJECT_KEY = 'gk_active_project_v2';
     let currentTab = 'training', currentPitchView = 'penalty', showAngleClosing = false;
     let itemIdCounter = 0, selectedElement = null, frames = [], animPlaying = false, animStopReq = false;
     const pitchArea = document.getElementById('pitchArea'), angleSvg = document.getElementById('angleOverlaySvg'), video = document.getElementById('gkVideo');
+    const gkVideoContainer = document.getElementById('gkVideoContainer'), gkFsDrawer = document.getElementById('gkFsDrawer'), gkFsHoverZone = document.getElementById('gkFsHoverZone'), gkFsToast = document.getElementById('gkFsToast');
     let gkEventsLog = [], loadedVideoName = '', pendingSeekAfterLoad = null, lastSavedVideoTime = 0;
     let manualRecorder = null, manualChunks = [], manualStartTime = 0, activeManualTag = null, isAutoClipping = false, autosaveTimer = null;
     let isGkExporting = false, gkExportCancel = false;
+    let isGkFsFallback = false, gkFsHideTimer = null, pausedByGkDrawer = false;
 
-    function showToast(msg) { const t = document.getElementById('toastMsg'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 2200); }
+    function isGkAnalystFullscreen() {
+      return document.fullscreenElement === gkVideoContainer || document.webkitFullscreenElement === gkVideoContainer || isGkFsFallback;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toastMsg'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+      if (isGkAnalystFullscreen() && gkFsToast) {
+        gkFsToast.textContent = msg; gkFsToast.classList.add('show'); clearTimeout(gkFsToast._timer); gkFsToast._timer = setTimeout(() => gkFsToast.classList.remove('show'), 2000);
+      }
+    }
     function clampPercent(val) { return Math.max(3, Math.min(97, val)); }
     function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
     function formatTime(sec) { const s = Math.max(0, sec||0); return `${Math.floor(s/60).toString().padStart(2,'0')}:${Math.floor(s%60).toString().padStart(2,'0')}`; }
@@ -593,6 +691,126 @@
       if (tabId === 'training') renderAngleClosingOverlay();
       scheduleAutoSave();
     }
+
+    // ==========================================
+    // وضع ملء الشاشة للمحلل + الدرج الشفاف (يوقف الفيديو عند الفتح ويشغله عند الإغلاق)
+    // ==========================================
+    function syncClipModeRadios(val) {
+      document.querySelectorAll('input[name="clipMode"], input[name="fsClipMode"]').forEach(r => { r.checked = (r.value === val); });
+    }
+
+    function syncGkFullscreenDrawerTags() {
+      const src = document.getElementById('gkMainClippingPanel'), dst = document.getElementById('gkFsTagsList');
+      if (!src || !dst) return;
+      dst.innerHTML = '';
+      src.querySelectorAll('.cat-title, .clip-btn').forEach(el => {
+        const clone = el.cloneNode(true);
+        if (clone.classList.contains('clip-btn')) {
+          const tag = clone.dataset.gkTag;
+          clone.onclick = () => {
+            handleTagClick(clone, tag);
+            if (document.querySelector('input[name="clipMode"]:checked')?.value === 'auto') toggleGkFsDrawer(false);
+          };
+        }
+        dst.appendChild(clone);
+      });
+    }
+
+    function toggleGkFsDrawer(forceState) {
+      const wasOpen = gkFsDrawer.classList.contains('open');
+      const nextOpen = (typeof forceState === 'boolean') ? forceState : !wasOpen;
+      if (nextOpen === wasOpen) return;
+      gkFsDrawer.classList.toggle('open', nextOpen);
+
+      if (nextOpen) {
+        if (video.src && !video.paused && !isAutoClipping && !activeManualTag) {
+          video.pause();
+          pausedByGkDrawer = true;
+        }
+      } else {
+        if (video.src && pausedByGkDrawer && !isAutoClipping && !activeManualTag) {
+          pausedByGkDrawer = false;
+          video.play().catch(() => {});
+        }
+      }
+    }
+
+    function toggleGkPlay() {
+      if (!video.src) return;
+      pausedByGkDrawer = false;
+      video.paused ? video.play().catch(() => {}) : video.pause();
+    }
+
+    async function toggleGkAnalystFullscreen() {
+      if (isGkAnalystFullscreen()) { await exitGkAnalystFullscreen(); return; }
+      syncGkFullscreenDrawerTags();
+      try {
+        if (gkVideoContainer.requestFullscreen) await gkVideoContainer.requestFullscreen();
+        else if (gkVideoContainer.webkitRequestFullscreen) gkVideoContainer.webkitRequestFullscreen();
+        else { isGkFsFallback = true; gkVideoContainer.classList.add('analyst-fs'); }
+      } catch (e) {
+        isGkFsFallback = true; gkVideoContainer.classList.add('analyst-fs');
+      }
+      updateGkFsBtn();
+      toggleGkFsDrawer(false);
+      showToast('قرّب الماوس لليمين لإظهار الحالات • Esc للخروج');
+    }
+
+    async function exitGkAnalystFullscreen() {
+      toggleGkFsDrawer(false);
+      isGkFsFallback = false;
+      gkVideoContainer.classList.remove('analyst-fs');
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else if (document.webkitFullscreenElement) await document.webkitExitFullscreen();
+      } catch (e) {}
+      updateGkFsBtn();
+    }
+
+    function updateGkFsBtn() {
+      const btn = document.getElementById('gkAnalystFsBtn');
+      const active = isGkAnalystFullscreen();
+      if (btn) {
+        btn.classList.toggle('fs-active', active);
+        btn.innerHTML = active ? '<i class="fa-solid fa-compress"></i> تصغير' : '<i class="fa-solid fa-expand"></i> تكبير للمحلل';
+      }
+    }
+
+    function onGkFsChange() {
+      const active = document.fullscreenElement === gkVideoContainer || document.webkitFullscreenElement === gkVideoContainer;
+      gkVideoContainer.classList.toggle('analyst-fs', active || isGkFsFallback);
+      if (!active && !isGkFsFallback) toggleGkFsDrawer(false);
+      updateGkFsBtn();
+    }
+    document.addEventListener('fullscreenchange', onGkFsChange);
+    document.addEventListener('webkitfullscreenchange', onGkFsChange);
+
+    gkFsHoverZone.addEventListener('mouseenter', () => { clearTimeout(gkFsHideTimer); if (isGkAnalystFullscreen()) toggleGkFsDrawer(true); });
+    gkFsHoverZone.addEventListener('click', e => { e.stopPropagation(); if (isGkAnalystFullscreen()) toggleGkFsDrawer(); });
+    gkVideoContainer.addEventListener('mousemove', e => {
+      if (!isGkAnalystFullscreen()) return;
+      const dist = window.innerWidth - e.clientX;
+      if (dist <= 32) { clearTimeout(gkFsHideTimer); toggleGkFsDrawer(true); }
+      else if (gkFsDrawer.classList.contains('open') && dist > 340) {
+        clearTimeout(gkFsHideTimer);
+        gkFsHideTimer = setTimeout(() => { if (!activeManualTag) toggleGkFsDrawer(false); }, 380);
+      }
+    });
+    gkFsDrawer.addEventListener('mouseenter', () => clearTimeout(gkFsHideTimer));
+    gkFsDrawer.addEventListener('mouseleave', () => {
+      if (!isGkAnalystFullscreen() || activeManualTag) return;
+      clearTimeout(gkFsHideTimer);
+      gkFsHideTimer = setTimeout(() => toggleGkFsDrawer(false), 380);
+    });
+    gkVideoContainer.addEventListener('touchstart', e => {
+      if (!isGkAnalystFullscreen()) return;
+      const t = e.touches[0];
+      if (t && (window.innerWidth - t.clientX) <= 36) toggleGkFsDrawer(true);
+    }, { passive: true });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && isGkFsFallback) { e.preventDefault(); exitGkAnalystFullscreen(); }
+    });
 
     // ==========================================
     // مكتبة أدوات الحراس (مع الجون الصغير وأدوات إضافية)
@@ -628,7 +846,6 @@
       const posts = getGoalPostCoords();
       const lx = posts.leftX * 10, rx = posts.rightX * 10, gy = posts.y * 6.2;
 
-      // قوس تمركز وزوايا القفل الثابتة في وضع "منطقة الجزاء + زوايا القفل"
       if (currentPitchView === 'angles') {
         html += `<path d="M ${lx} ${gy} Q 500 ${gy + 165} ${rx} ${gy}" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="9 6"/>`;
         html += `<line x1="500" y1="${gy}" x2="500" y2="570" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-dasharray="6 6"/>`;
@@ -636,14 +853,12 @@
         html += `<line x1="${rx}" y1="${gy}" x2="820" y2="355" stroke="rgba(250,204,21,0.35)" stroke-width="2" stroke-dasharray="8 6"/>`;
       }
 
-      // خطوط تتبع الكرة الحية لقفل الزاوية
       if (showAngleClosing || currentPitchView === 'angles') {
         const ballEl = pitchArea.querySelector('.drill-item[data-type="ball"]');
         if (ballEl) {
           const bx = (parseFloat(ballEl.style.left) || 50) * 10, by = (parseFloat(ballEl.style.top) || 50) * 6.2;
           html += `<polygon points="${lx},${gy} ${rx},${gy} ${bx},${by}" fill="rgba(250,204,21,0.20)" stroke="#facc15" stroke-width="2.5"/>`;
           html += `<line x1="500" y1="${gy}" x2="${bx}" y2="${by}" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="10 6"/>`;
-          // نقطة التمركز المثالية على خط منتصف الزاوية
           const optX = 500 + (bx - 500) * 0.28, optY = gy + (by - gy) * 0.28;
           html += `<circle cx="${optX}" cy="${optY}" r="9" fill="rgba(16,185,129,0.85)" stroke="#fff" stroke-width="2"/>`;
         }
@@ -958,7 +1173,12 @@
     function skip(sec) { if (video.src) video.currentTime = Math.max(0, Math.min(video.duration||99999, video.currentTime + sec)); }
     function stepGkFrame(dir) { if (video.src) { video.pause(); skip(dir*0.04); } }
     function setGkSpeed(rate, btnEl) { video.playbackRate = rate; document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active')); if (btnEl) btnEl.classList.add('active'); }
-    video.addEventListener('timeupdate', () => { if (Math.abs(video.currentTime - lastSavedVideoTime) >= 4) { lastSavedVideoTime = video.currentTime; scheduleAutoSave(); } });
+    video.addEventListener('timeupdate', () => {
+      const fsT = document.getElementById('gkFsTimeDisp'); if (fsT) fsT.textContent = formatTime(video.currentTime);
+      if (Math.abs(video.currentTime - lastSavedVideoTime) >= 4) { lastSavedVideoTime = video.currentTime; scheduleAutoSave(); }
+    });
+    video.addEventListener('play', () => { const b = document.getElementById('gkFsPlayBtn'); if (b) b.innerHTML = '<i class="fa-solid fa-pause"></i>'; });
+    video.addEventListener('pause', () => { const b = document.getElementById('gkFsPlayBtn'); if (b) b.innerHTML = '<i class="fa-solid fa-play"></i>'; });
 
     function handleTagClick(btn, eventType) {
       if (!video.src) return alert('الرجاء اختيار فيديو المباراة أولاً!');
@@ -969,10 +1189,17 @@
         clipVideoAuto(eventType);
       } else {
         if (activeManualTag === eventType) {
-          stopManualClip(eventType); btn.classList.remove('recording-btn'); btn.innerHTML = btn.dataset.originalHtml; activeManualTag = null;
+          stopManualClip(eventType);
+          document.querySelectorAll(`.clip-btn[data-gk-tag="${CSS.escape(eventType)}"]`).forEach(b => {
+            b.classList.remove('recording-btn');
+            if (b.dataset.originalHtml) b.innerHTML = b.dataset.originalHtml;
+          });
+          activeManualTag = null;
         } else if (!activeManualTag) {
           if (window.ZiadaPlan && !ZiadaPlan.checkLimit('maxLiveClips', gkEventsLog.length, 'لقطات حراس مرمى')) return;
-          btn.dataset.originalHtml = btn.innerHTML; btn.classList.add('recording-btn'); btn.innerHTML = 'إيقاف وحفظ اللقطة ⏹️';
+          document.querySelectorAll(`.clip-btn[data-gk-tag="${CSS.escape(eventType)}"]`).forEach(b => {
+            b.dataset.originalHtml = b.innerHTML; b.classList.add('recording-btn'); b.innerHTML = 'إيقاف وحفظ اللقطة ⏹️';
+          });
           activeManualTag = eventType; startManualClip();
         } else alert('يرجى إيقاف تسجيل الحالة الحالية أولاً!');
       }
@@ -1005,6 +1232,7 @@
             gkEventsLog.push({ id:'clip_'+Date.now(), timeSec:origTime, time:formatTime(origTime), type:eventType, rating:'ممتاز', notes:'', shapes:[], snapshotUrl:'', ext:recorder._usedExt, videoBlob:finalBlob, videoUrl:URL.createObjectURL(finalBlob) });
             updateGkStats(); renderGkLog(); scheduleAutoSave(); banner.style.display = 'none'; isAutoClipping = false;
             showToast(`تم حفظ لقطة (${eventType}) ✓`);
+            if (isGkAnalystFullscreen() && !gkFsDrawer.classList.contains('open')) video.play().catch(() => {});
           };
           if (!recorder._isMp4 && typeof ysFixWebmDuration === 'function') ysFixWebmDuration(rawBlob, dur, finish); else finish(rawBlob);
         };
@@ -1606,6 +1834,8 @@
       showToast('تم استرجاع مشروع حراس المرمى بالكامل ✓');
     }
     async function startFreshProject() { await dbDel(); pendingRecovery = null; document.getElementById('recoveryModal').style.display = 'none'; showToast('تم بدء مشروع جديد'); }
+
+    syncGkFullscreenDrawerTags();
   </script>
 </body>
 </html>
