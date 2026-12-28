@@ -41,9 +41,12 @@
     .btn-ai-auto:hover { transform:translateY(-1px); filter:brightness(1.08); }
 
     .tags-buttons-grid { display:flex; flex-direction:column; gap:6px; }
-    .vertical-tagging-panel button.tag-btn { width:100%; padding:8.5px 10px; border:none; border-radius:7px; font-weight:800; cursor:pointer; font-size:12px; transition:0.2s; display:flex; align-items:center; justify-content:space-between; }
-    .vertical-tagging-panel button.tag-btn:hover { filter:brightness(1.1); }
-    .vertical-tagging-panel button.tag-btn:active { transform:scale(0.97); }
+    .vertical-tagging-panel button.tag-btn,
+    .fs-drawer button.tag-btn { width:100%; padding:8.5px 10px; border:none; border-radius:7px; font-weight:800; cursor:pointer; font-size:12px; transition:0.2s; display:flex; align-items:center; justify-content:space-between; }
+    .vertical-tagging-panel button.tag-btn:hover,
+    .fs-drawer button.tag-btn:hover { filter:brightness(1.1); }
+    .vertical-tagging-panel button.tag-btn:active,
+    .fs-drawer button.tag-btn:active { transform:scale(0.97); }
     .key-badge { background:rgba(0,0,0,0.28); padding:1px 6px; border-radius:4px; font-size:10px; font-weight:800; margin-right:4px; }
 
     .btn-pass-ok { background:#1f6feb; color:#fff; } .btn-pass-bad { background:#da3633; color:#fff; } .btn-receive { background:#8957e5; color:#fff; }
@@ -53,7 +56,7 @@
     .btn-setpiece { background:#0f766e; color:#fff; } .btn-gk { background:#0891b2; color:#fff; } .btn-throwin { background:#4d7c0f; color:#fff; }
 
     .video-main-area { display:flex; flex-direction:column; gap:10px; min-width:0; }
-    .video-container { width:100%; background:#000; border-radius:10px; overflow:hidden; border:1px solid #1e293b; }
+    .video-container { position:relative; width:100%; background:#000; border-radius:10px; overflow:hidden; border:1px solid #1e293b; }
     video { width:100%; height:52vh; min-height:250px; max-height:56vh; background:#000; outline:none; object-fit:contain; display:block; }
     .video-timeline-wrapper { display:flex; align-items:center; gap:10px; background:var(--panel-bg); padding:8px 14px; border-radius:8px; border:1px solid var(--border); }
     .time-display { font-size:12.5px; font-weight:800; color:var(--primary); direction:ltr; min-width:52px; text-align:center; font-variant-numeric:tabular-nums; }
@@ -63,10 +66,57 @@
     .video-advanced-tools { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; background:var(--panel-bg); border:1px solid var(--border); padding:8px 12px; border-radius:8px; gap:8px; }
     .tool-group { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
     .tool-label { font-size:11.5px; color:var(--muted); font-weight:700; }
-    .btn-vtool { background:#1f2937; color:#e2e8f0; border:1px solid #334155; padding:5px 10px; border-radius:6px; font-size:11.5px; font-weight:700; cursor:pointer; transition:0.2s; }
+    .btn-vtool { background:#1f2937; color:#e2e8f0; border:1px solid #334155; padding:5px 10px; border-radius:6px; font-size:11.5px; font-weight:700; cursor:pointer; transition:0.2s; display:inline-flex; align-items:center; gap:5px; }
     .btn-vtool:hover { background:#334155; color:#fff; }
-    .btn-vtool.active { background:var(--primary); color:#070b12; border-color:var(--primary); }
+    .btn-vtool.active, .btn-vtool.fs-active { background:var(--primary); color:#070b12; border-color:var(--primary); }
     .video-status-bar { font-size:12.5px; font-weight:700; color:var(--primary); text-align:center; }
+
+    /* وضع ملء الشاشة للمحلل + درج الرصد الشفاف المنزلق من اليمين */
+    .video-container.analyst-fs {
+      position:fixed !important; inset:0 !important; width:100vw !important; height:100vh !important;
+      max-width:none !important; max-height:none !important; border-radius:0 !important; border:none !important;
+      z-index:900 !important; background:#000 !important; display:flex; justify-content:center; align-items:center;
+    }
+    .video-container.analyst-fs video {
+      width:100% !important; height:100% !important; max-height:100vh !important; min-height:0 !important;
+    }
+    .fs-hover-zone {
+      display:none; position:fixed; top:0; right:0; width:28px; height:100vh; z-index:920;
+      background:linear-gradient(to left, rgba(56,189,248,0.16), transparent); cursor:pointer;
+    }
+    .video-container.analyst-fs .fs-hover-zone { display:block; }
+
+    .fs-drawer {
+      display:none; position:fixed; top:0; right:0; width:min(310px, 84vw); height:100vh; z-index:940;
+      background:rgba(7, 11, 18, 0.35);
+      backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+      border-left:1px solid rgba(56, 189, 248, 0.28);
+      box-shadow:-8px 0 28px rgba(0, 0, 0, 0.35);
+      padding:12px; flex-direction:column; gap:7px;
+      transform:translateX(105%); transition:transform 0.24s cubic-bezier(0.22,1,0.36,1);
+      overflow-y:auto;
+    }
+    .video-container.analyst-fs .fs-drawer { display:flex; }
+    .video-container.analyst-fs .fs-drawer.open { transform:translateX(0); }
+    .fs-drawer::-webkit-scrollbar { width:5px; }
+    .fs-drawer::-webkit-scrollbar-track { background:transparent; }
+    .fs-drawer::-webkit-scrollbar-thumb { background:rgba(56, 189, 248, 0.35); border-radius:999px; }
+
+    .fs-drawer-head { display:flex; align-items:center; justify-content:space-between; gap:8px; border-bottom:1px solid rgba(148,163,184,0.22); padding-bottom:7px; }
+    .fs-drawer-title { font-size:13px; font-weight:900; color:var(--primary); display:flex; align-items:center; gap:7px; text-shadow:0 1px 4px rgba(0,0,0,0.85); }
+    .fs-drawer-close { background:rgba(31,41,55,0.65); color:#fca5a5; border:1px solid rgba(239,68,68,0.45); padding:4px 10px; border-radius:7px; font-size:12px; font-weight:800; cursor:pointer; }
+    .fs-drawer select { background:rgba(7, 11, 18, 0.62); border-color:rgba(56,189,248,0.35); font-size:12px; padding:6px 8px; }
+    .fs-drawer button.tag-btn { opacity:0.86; padding:7.5px 10px; font-size:11.5px; text-shadow:0 1px 3px rgba(0,0,0,0.75); }
+    .fs-drawer button.tag-btn:hover { opacity:1; }
+
+    .fs-mini-controls {
+      display:none; position:fixed; bottom:18px; left:50%; transform:translateX(-50%); z-index:930;
+      background:rgba(11,18,32,0.75); backdrop-filter:blur(8px); border:1px solid rgba(56,189,248,0.35);
+      border-radius:999px; padding:7px 14px; gap:8px; align-items:center; flex-wrap:wrap;
+      opacity:0.25; transition:opacity 0.2s;
+    }
+    .fs-mini-controls:hover { opacity:1; }
+    .video-container.analyst-fs .fs-mini-controls { display:flex; }
 
     .bottom-operations-grid { display:grid; grid-template-columns:1.15fr 1fr; gap:12px; align-items:start; }
     .operations-sub-bar { display:flex; flex-direction:column; gap:7px; }
@@ -236,7 +286,7 @@
         <div class="free-quota-box" id="freeActionsQuota"></div>
 
         <div class="panel-title"><i class="fa-solid fa-hand-pointer"></i> الرصد اليدوي (مع اختصارات)</div>
-        <div class="tags-buttons-grid">
+        <div class="tags-buttons-grid" id="mainTagsGrid">
           <button class="tag-btn btn-pass-ok" onclick="openPitchModal('باص صحيح')"><span><span class="key-badge">1</span> باص صح</span> <i class="fa-solid fa-arrow-up-right-from-square"></i></button>
           <button class="tag-btn btn-pass-bad" onclick="openPitchModal('باص خاطئ')"><span><span class="key-badge">2</span> باص خطأ</span> <i class="fa-solid fa-arrow-down-right-from-square"></i></button>
           <button class="tag-btn btn-receive" onclick="openReceiveChoiceModal()"><span><span class="key-badge">3</span> استلام كورة</span> <i class="fa-regular fa-futbol"></i></button>
@@ -255,7 +305,29 @@
       </aside>
 
       <main class="video-main-area">
-        <div class="video-container"><video id="matchVideo" playsinline controls></video></div>
+        <div class="video-container" id="mainVideoContainer">
+          <video id="matchVideo" playsinline controls></video>
+
+          <div class="fs-hover-zone" id="fsHoverZone" title="قرّب لفتح الرصد الفردي"></div>
+
+          <aside class="fs-drawer" id="fsDrawer" onclick="event.stopPropagation()">
+            <div class="fs-drawer-head">
+              <div class="fs-drawer-title"><i class="fa-solid fa-hand-pointer"></i><span>الرصد الفردي (سريع)</span></div>
+              <button class="fs-drawer-close" onclick="toggleFsDrawer(false)"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <select id="fsPlayerSelect" onchange="pSelect.value=this.value; renderCurrentPlayerView(); scheduleAutoSave();"></select>
+            <div class="tags-buttons-grid" id="fsTagsList"></div>
+          </aside>
+
+          <div class="fs-mini-controls" onclick="event.stopPropagation()">
+            <button class="btn-vtool" onclick="seekVideo(-5)">-5ث</button>
+            <button class="btn-vtool" id="fsPlayBtn" onclick="togglePlayPause()"><i class="fa-solid fa-play"></i></button>
+            <button class="btn-vtool" onclick="seekVideo(5)">+5ث</button>
+            <span class="time-display" id="fsTimeDisp" style="min-width:auto;">00:00</span>
+            <button class="btn-vtool" onclick="toggleFsDrawer()"><i class="fa-solid fa-bars"></i> الأحداث</button>
+            <button class="btn-vtool" style="border-color:var(--danger); color:#fca5a5;" onclick="exitAnalystFullscreen()"><i class="fa-solid fa-compress"></i> خروج</button>
+          </div>
+        </div>
 
         <div class="video-timeline-wrapper">
           <span class="time-display" id="currentTimeText">00:00</span>
@@ -273,6 +345,7 @@
             <button class="btn-vtool" onclick="stepFrame(1)" title="فريم للأمام"><i class="fa-solid fa-forward-step"></i></button>
             <button class="btn-vtool" onclick="seekVideo(1)">+1ث</button>
             <button class="btn-vtool" onclick="seekVideo(5)">+5ث</button>
+            <button class="btn-vtool" id="analystFsBtn" onclick="toggleAnalystFullscreen()" title="ملء الشاشة للمحلل مع قائمة الرصد الشفافة"><i class="fa-solid fa-expand"></i> تكبير للمحلل</button>
           </div>
           <div class="tool-group">
             <span class="tool-label">السرعة:</span>
@@ -388,7 +461,6 @@
       </div>
     </div>
   </div>
-
   <!-- مودال إعداد الفريق والمباراة -->
   <div class="modal-overlay" id="teamSetupModal" onclick="if(event.target === this) closeTeamSetupModal()">
     <div class="modal-content wide">
@@ -509,7 +581,6 @@
     </div>
   </div>
 
-  <!-- مودال الركلات الثابتة -->
   <div class="modal-overlay" id="setPieceChoiceModal" onclick="if(event.target === this) closeSetPieceChoiceModal()">
     <div class="modal-content">
       <h3 style="color:#14b8a6; margin-bottom:10px;"><i class="fa-solid fa-flag"></i> تسجيل ركلة ثابتة</h3>
@@ -522,7 +593,6 @@
     </div>
   </div>
 
-  <!-- مودال حارس المرمى -->
   <div class="modal-overlay" id="gkChoiceModal" onclick="if(event.target === this) closeGkChoiceModal()">
     <div class="modal-content">
       <h3 style="color:#06b6d4; margin-bottom:10px;"><i class="fa-solid fa-hands"></i> إجراءات حارس المرمى</h3>
@@ -551,11 +621,12 @@
     let matchConfig = { myTeam:'فريقنا', opponent:'المنافس', primaryKitColor:'#1e3a8a', secondaryKitColor:'#ffffff', formation:'4-3-3', starters:[], subs:[] };
 
     const video = document.getElementById('matchVideo'), statusText = document.getElementById('videoStatus'), modal = document.getElementById('pitchModal');
+    const mainVideoContainer = document.getElementById('mainVideoContainer'), fsDrawer = document.getElementById('fsDrawer'), fsHoverZone = document.getElementById('fsHoverZone'), fsPlayerSelect = document.getElementById('fsPlayerSelect');
     const receiveChoiceModal = document.getElementById('receiveChoiceModal'), duelChoiceModal = document.getElementById('duelChoiceModal'), crossChoiceModal = document.getElementById('crossChoiceModal'), dribbleChoiceModal = document.getElementById('dribbleChoiceModal'), setPieceChoiceModal = document.getElementById('setPieceChoiceModal'), gkChoiceModal = document.getElementById('gkChoiceModal'), teamSetupModal = document.getElementById('teamSetupModal'), aiAutoModal = document.getElementById('aiAutoModal');
     const modalCanvas = document.getElementById('modalCanvas'), modalCtx = modalCanvas.getContext('2d'), activeCanvas = document.getElementById('activePitchCanvas'), activeCtx = activeCanvas.getContext('2d');
     const pSelect = document.getElementById('playerSelect'), modalPSelect = document.getElementById('modalPlayerSelect'), dribblePSelect = document.getElementById('dribblePlayerSelect');
     const btnPlayPause = document.getElementById('btnPlayPause'), seekSlider = document.getElementById('videoSeekSlider'), currentTimeText = document.getElementById('currentTimeText'), totalTimeText = document.getElementById('totalTimeText');
-    let isSeeking = false;
+    let isSeeking = false, isAnalystFs = false, fsDrawerHideTimer = null;
 
     const LINE_EVENT_TYPES = new Set(['باص صحيح', 'باص خاطئ', 'كروس صحيح', 'كروس خاطئ', 'ركنية (كورنر)', 'كرة ثابتة', 'رمية تماس']);
     function isLineEventType(type) { return LINE_EVENT_TYPES.has(type); }
@@ -565,8 +636,98 @@
     function safePlayVideo() { if (video.src && video.readyState >= 2) video.play().catch(() => {}); }
     function formatTime(s) { if (isNaN(s) || !isFinite(s) || s < 0) return '00:00'; return `${Math.floor(s/60).toString().padStart(2,'0')}:${Math.floor(s%60).toString().padStart(2,'0')}`; }
 
+    // ==========================================
+    // وضع ملء الشاشة للمحلل + درج الرصد الشفاف
+    // ==========================================
+    function toggleFsDrawer(forceState) {
+      if (typeof forceState === 'boolean') fsDrawer.classList.toggle('open', forceState);
+      else fsDrawer.classList.toggle('open');
+    }
+
+    function syncFullscreenDrawerTags() {
+      const src = document.getElementById('mainTagsGrid'), dst = document.getElementById('fsTagsList');
+      if (!src || !dst) return;
+      dst.innerHTML = src.innerHTML;
+      dst.querySelectorAll('button.tag-btn').forEach(btn => {
+        const origClick = btn.getAttribute('onclick');
+        btn.setAttribute('onclick', `toggleFsDrawer(false); ${origClick}`);
+      });
+    }
+
+    async function toggleAnalystFullscreen() {
+      if (isAnalystFs) { await exitAnalystFullscreen(); return; }
+      syncFullscreenDrawerTags();
+      if (fsPlayerSelect) fsPlayerSelect.value = pSelect.value;
+      isAnalystFs = true;
+      mainVideoContainer.classList.add('analyst-fs');
+      try {
+        if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+        else if (document.documentElement.webkitRequestFullscreen) document.documentElement.webkitRequestFullscreen();
+      } catch (e) {}
+      updateAnalystFsButton();
+      toggleFsDrawer(false);
+      showToast('قرّب الماوس لليمين لفتح الرصد الفردي • Esc للخروج');
+    }
+
+    async function exitAnalystFullscreen() {
+      toggleFsDrawer(false);
+      isAnalystFs = false;
+      mainVideoContainer.classList.remove('analyst-fs');
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else if (document.webkitFullscreenElement) await document.webkitExitFullscreen();
+      } catch (e) {}
+      updateAnalystFsButton();
+    }
+
+    function updateAnalystFsButton() {
+      const btn = document.getElementById('analystFsBtn');
+      if (!btn) return;
+      btn.classList.toggle('fs-active', isAnalystFs);
+      btn.innerHTML = isAnalystFs ? '<i class="fa-solid fa-compress"></i> تصغير' : '<i class="fa-solid fa-expand"></i> تكبير للمحلل';
+    }
+
+    function onFsChange() {
+      if (!document.fullscreenElement && !document.webkitFullscreenElement && isAnalystFs) {
+        isAnalystFs = false;
+        mainVideoContainer.classList.remove('analyst-fs');
+        toggleFsDrawer(false);
+        updateAnalystFsButton();
+      }
+    }
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
+
+    fsHoverZone.addEventListener('mouseenter', () => { clearTimeout(fsDrawerHideTimer); if (isAnalystFs) toggleFsDrawer(true); });
+    fsHoverZone.addEventListener('click', (e) => { e.stopPropagation(); if (isAnalystFs) toggleFsDrawer(); });
+    mainVideoContainer.addEventListener('mousemove', (e) => {
+      if (!isAnalystFs) return;
+      const distFromRight = window.innerWidth - e.clientX;
+      if (distFromRight <= 32) { clearTimeout(fsDrawerHideTimer); toggleFsDrawer(true); }
+      else if (fsDrawer.classList.contains('open') && distFromRight > 340) {
+        clearTimeout(fsDrawerHideTimer);
+        fsDrawerHideTimer = setTimeout(() => toggleFsDrawer(false), 420);
+      }
+    });
+    fsDrawer.addEventListener('mouseenter', () => clearTimeout(fsDrawerHideTimer));
+    fsDrawer.addEventListener('mouseleave', () => {
+      if (!isAnalystFs) return;
+      clearTimeout(fsDrawerHideTimer);
+      fsDrawerHideTimer = setTimeout(() => toggleFsDrawer(false), 420);
+    });
+    mainVideoContainer.addEventListener('touchstart', (e) => {
+      if (!isAnalystFs) return;
+      const touch = e.touches[0];
+      if (touch && (window.innerWidth - touch.clientX) <= 36) toggleFsDrawer(true);
+    }, { passive: true });
+
     video.addEventListener('timeupdate', () => {
-      if (!isSeeking && video.duration) { seekSlider.value = (video.currentTime / video.duration) * 100; currentTimeText.innerText = formatTime(video.currentTime); }
+      if (!isSeeking && video.duration) {
+        seekSlider.value = (video.currentTime / video.duration) * 100;
+        const tStr = formatTime(video.currentTime);
+        currentTimeText.innerText = tStr;
+        const fsT = document.getElementById('fsTimeDisp'); if (fsT) fsT.innerText = tStr;
+      }
       if (Math.abs(video.currentTime - lastSavedVideoTime) >= 4) { lastSavedVideoTime = video.currentTime; scheduleAutoSave(); }
     });
     video.addEventListener('loadedmetadata', () => {
@@ -582,8 +743,14 @@
     seekSlider.addEventListener('touchend', () => { isSeeking = false; });
 
     function togglePlayPause() { if (!video.src) return; video.paused ? safePlayVideo() : video.pause(); }
-    video.addEventListener('play', () => { btnPlayPause.innerHTML = '<i class="fa-solid fa-pause"></i> إيقاف'; });
-    video.addEventListener('pause', () => { btnPlayPause.innerHTML = '<i class="fa-solid fa-play"></i> تشغيل'; });
+    video.addEventListener('play', () => {
+      btnPlayPause.innerHTML = '<i class="fa-solid fa-pause"></i> إيقاف';
+      const fp = document.getElementById('fsPlayBtn'); if (fp) fp.innerHTML = '<i class="fa-solid fa-pause"></i>';
+    });
+    video.addEventListener('pause', () => {
+      btnPlayPause.innerHTML = '<i class="fa-solid fa-play"></i> تشغيل';
+      const fp = document.getElementById('fsPlayBtn'); if (fp) fp.innerHTML = '<i class="fa-solid fa-play"></i>';
+    });
     function seekVideo(s) { if (video.src) video.currentTime = Math.max(0, Math.min(video.duration||99999, video.currentTime + s)); }
     function stepFrame(d) { if (video.src) { video.pause(); seekVideo(d * 0.04); } }
     function jumpToVideoTime(t) { if (!video.src) return alert('اختر ملف الفيديو أولاً لمشاهدة اللقطة.'); video.currentTime = Math.max(0, t - 2); safePlayVideo(); statusText.innerText = `مشاهدة اللقطة عند: ${formatTime(t)}`; statusText.style.color = '#38bdf8'; video.scrollIntoView({ behavior:'smooth', block:'center' }); }
@@ -613,6 +780,7 @@
     function rebuildPlayerDropdowns(preserve = null) {
       const prev = preserve || pSelect.value;
       pSelect.innerHTML = ''; modalPSelect.innerHTML = ''; dribblePSelect.innerHTML = '';
+      if (fsPlayerSelect) fsPlayerSelect.innerHTML = '';
       const allOpt = document.createElement('option'); allOpt.value = '__ALL__'; allOpt.innerText = `📊 الفريق بالكامل (${matchConfig.myTeam})`; pSelect.appendChild(allOpt);
       const makeGroups = () => {
         const g1 = document.createElement('optgroup'); g1.label = `--- التشكيل الأساسي (${matchConfig.starters.length}) - ${matchConfig.myTeam} ---`;
@@ -624,8 +792,13 @@
       const [a1, a2] = makeGroups(); pSelect.appendChild(a1); pSelect.appendChild(a2);
       const [b1, b2] = makeGroups(); modalPSelect.appendChild(b1); modalPSelect.appendChild(b2);
       const [c1, c2] = makeGroups(); dribblePSelect.appendChild(c1); dribblePSelect.appendChild(c2);
+      if (fsPlayerSelect) {
+        const allOpt2 = document.createElement('option'); allOpt2.value = '__ALL__'; allOpt2.innerText = `📊 الفريق بالكامل`; fsPlayerSelect.appendChild(allOpt2);
+        const [d1, d2] = makeGroups(); fsPlayerSelect.appendChild(d1); fsPlayerSelect.appendChild(d2);
+      }
       if (prev && [...pSelect.options].some(o => o.value === prev)) pSelect.value = prev;
       else if (matchConfig.starters.length) pSelect.value = matchConfig.starters[0];
+      if (fsPlayerSelect) fsPlayerSelect.value = pSelect.value;
     }
 
     function saveTeamSetup(isUserClick = false) {
@@ -806,7 +979,7 @@
 
     function saveAndFinishEvent() {
       if (!canAddNewEvent()) { modal.style.display = 'none'; currentEvent = null; return; }
-      if (pSelect.value !== '__ALL__') pSelect.value = currentEvent.player;
+      if (pSelect.value !== '__ALL__') { pSelect.value = currentEvent.player; if (fsPlayerSelect) fsPlayerSelect.value = pSelect.value; }
       eventsData.push(currentEvent); eventsData.sort((a, b) => a.time - b.time);
       modal.style.display = 'none'; showToast(`تم تسجيل: ${currentEvent.type} ✓`);
       currentEvent = null; renderCurrentPlayerView(); scheduleAutoSave(); safePlayVideo();
@@ -817,6 +990,7 @@
       const modals = [modal, receiveChoiceModal, duelChoiceModal, crossChoiceModal, dribbleChoiceModal, setPieceChoiceModal, gkChoiceModal, teamSetupModal, aiAutoModal];
       const anyOpen = modals.some(m => m.style.display === 'flex');
       if (e.key === 'Escape' && anyOpen) { modals.forEach(m => m.style.display = 'none'); currentEvent = null; return; }
+      if (e.key === 'Escape' && isAnalystFs) { e.preventDefault(); exitAnalystFullscreen(); return; }
       if (anyOpen || e.ctrlKey || e.metaKey || e.altKey) return;
       const k = e.key.toLowerCase();
       if (e.code === 'Space' && video.src) { e.preventDefault(); togglePlayPause(); }
@@ -878,6 +1052,7 @@
     function renderCurrentPlayerView() {
       updateFreeQuotaBadge();
       const sel = pSelect.value || '__ALL__', isTeamAll = (sel === '__ALL__');
+      if (fsPlayerSelect && fsPlayerSelect.value !== sel) fsPlayerSelect.value = sel;
       document.getElementById('dispPlayerTitle').innerText = isTeamAll ? `التقرير الجماعي الشامل للفريق: ${matchConfig.myTeam}` : `التقرير الفني والبدني: ${sel}`;
       drawVerticalPitch(activeCtx, activeCanvas.width, activeCanvas.height);
 
@@ -1063,6 +1238,7 @@
     function startFreshProject() { localStorage.removeItem(AUTOSAVE_KEY); pendingRecoveryState = null; document.getElementById('recoveryModal').style.display = 'none'; showToast('تم بدء مشروع تحليل فردي جديد'); }
 
     saveTeamSetup(false);
+    syncFullscreenDrawerTags();
     checkSavedProject();
   </script>
 </body>
