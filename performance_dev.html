@@ -6,6 +6,7 @@
   <title>Ziada Analysis - مطور الأداء (Pro Max)</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/fix-webm-duration@1.0.6/fix-webm-duration.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -327,7 +328,7 @@
   <div class="modal-overlay" id="exportProgressModal">
     <div class="modal-card">
       <h3><i class="fa-solid fa-film fa-beat"></i> جاري تصدير فيديو التمرين Full HD</h3>
-      <p>تسجيل مباشر بسرعة 60 إطار/ثانية وبأعلى نقاء...</p>
+      <p>تصدير MP4 قياسي بجودة عالية وبأعلى نقاء...</p>
       <div class="progress-track"><div class="progress-fill" id="exportProgressFill"></div></div>
       <div id="exportPercentText" style="font-weight:800; color:var(--cyan); font-size:15px;">0%</div>
     </div>
@@ -751,7 +752,6 @@
       </div>
     </div>
   </div>
-
   <script>
     const firebaseConfig = {
       apiKey: "AIzaSyCvhDAm6YtDvmj6D7q-SyJakij9gDSe3o4",
@@ -1266,81 +1266,204 @@
       setTimeout(() => { window.print(); document.getElementById('printArea').style.display = 'none'; document.getElementById('appUI').style.display = 'block'; resizeCanvas(); renderTacticalLinks(); }, 300);
     }
 
-    // أولوية قصوى لـ MP4 H.264 لضمان التشغيل المباشر في معرض التليفون وواتساب
-    function getBestExportMime() {
-      const mimes = [
-        'video/mp4;codecs=avc1.42E01E',
-        'video/mp4;codecs=avc1.4d002a',
-        'video/mp4;codecs=h264',
-        'video/mp4',
-        'video/webm;codecs=vp8',
-        'video/webm;codecs=vp9',
-        'video/webm'
-      ];
+    // محرك تصدير MP4 قياسي فريم بفريم (WebCodecs + mp4-muxer) مع احتياطي WebM آمن
+    async function ensurePerfMp4Muxer() {
+      if (window.Mp4Muxer && window.Mp4Muxer.Muxer) return true;
+      return new Promise(resolve => {
+        const s = document.createElement('script');
+        s.src = 'https://unpkg.com/mp4-muxer@5.1.3/build/mp4-muxer.min.js';
+        s.onload = () => resolve(!!(window.Mp4Muxer && window.Mp4Muxer.Muxer));
+        s.onerror = () => resolve(false);
+        document.head.appendChild(s);
+      });
+    }
+
+    async function findPerfH264Config(width, height, bitrate, fps) {
+      if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') return null;
+      const codecs = ['avc1.4d002a', 'avc1.64002a', 'avc1.420028', 'avc1.42E028', 'avc1.42001f'];
+      for (const accel of ['no-preference', 'prefer-software']) {
+        for (const codec of codecs) {
+          const cfg = { codec, width, height, bitrate, framerate: fps, hardwareAcceleration: accel, avc: { format: 'avc' } };
+          try {
+            const res = await VideoEncoder.isConfigSupported(cfg);
+            if (res && res.supported) return cfg;
+          } catch (e) {}
+        }
+      }
+      return null;
+    }
+
+    function getBestWebmMime() {
+      const mimes = ['video/webm;codecs=vp8', 'video/webm;codecs=vp9', 'video/webm'];
       return mimes.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
     }
 
     async function exportVideo() {
       if (window.ZiadaPlan && !ZiadaPlan.checkExport('video', 'فيديو تدريب مطور الأداء Full HD')) return;
       if (frames.length < 2) return alert('الرجاء حفظ إطارين على الأقل لتصدير الفيديو.');
-      if (!window.MediaRecorder) return alert('متصفحك الحالي لا يدعم تسجيل الفيديو المباشر.');
+
       deselectAll();
-      const modal = document.getElementById('exportProgressModal'), fill = document.getElementById('exportProgressFill'), pctTxt = document.getElementById('exportPercentText');
-      modal.style.display = 'flex'; fill.style.width = '0%'; pctTxt.textContent = '0%';
-      const { w, h, sf } = getHDConfig(), assets = await prepareAssets(), speedMs = parseInt(document.getElementById('animSpeed').value)||550;
-      const vC = document.createElement('canvas'); vC.width = w; vC.height = h; const vCtx = vC.getContext('2d');
-      const stream = vC.captureStream(60), mimeType = getBestExportMime();
+      const modal = document.getElementById('exportProgressModal');
+      const fill = document.getElementById('exportProgressFill');
+      const pctTxt = document.getElementById('exportPercentText');
+      modal.style.display = 'flex';
+      fill.style.width = '0%';
+      pctTxt.textContent = '0%';
 
-      let recorder;
       try {
-        recorder = mimeType ? new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 8000000 }) : new MediaRecorder(stream, { videoBitsPerSecond: 8000000 });
-      } catch (e) {
-        try { recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream); }
-        catch (e2) { recorder = new MediaRecorder(stream); }
-      }
-      const actualMime = recorder.mimeType || mimeType || 'video/webm';
-      const isMp4 = actualMime.includes('mp4'), usedMime = isMp4 ? 'video/mp4' : 'video/webm', usedExt = isMp4 ? 'mp4' : 'webm';
+        const { w, h, sf } = getHDConfig();
+        const outW = (w % 2 === 0) ? w : w - 1;
+        const outH = (h % 2 === 0) ? h : h - 1;
+        const assets = await prepareAssets();
+        const speedMs = parseInt(document.getElementById('animSpeed').value) || 550;
 
-      const chunks = []; recorder.ondataavailable = e => { if (e.data?.size) chunks.push(e.data); };
-      const startHold = 350, wpHold = 100, endHold = 700, segs = frames.length - 1, totalMs = startHold + segs*speedMs + Math.max(0, segs-1)*wpHold + endHold;
-      function getPosAt(el) {
-        const map = {}; assets.forEach(a => map[a.id] = { left: a.left, top: a.top });
-        let fA = frames[0], fB = frames[0], t = 0;
-        if (el >= totalMs - endHold) { fA = frames[frames.length-1]; fB = fA; }
-        else if (el > startHold) {
-          let cur = el - startHold;
-          for (let i = 0; i < segs; i++) {
-            if (cur <= speedMs) { fA = frames[i]; fB = frames[i+1]; t = easeInOutQuad(cur/speedMs); break; }
-            cur -= speedMs; if (i < segs - 1) { if (cur <= wpHold) { fA = frames[i+1]; fB = fA; break; } cur -= wpHold; }
+        const vC = document.createElement('canvas');
+        vC.width = outW;
+        vC.height = outH;
+        const vCtx = vC.getContext('2d', { alpha: false });
+
+        const startHold = 350, wpHold = 100, endHold = 700;
+        const segs = frames.length - 1;
+        const totalMs = startHold + segs * speedMs + Math.max(0, segs - 1) * wpHold + endHold;
+
+        function getPosAt(el) {
+          const map = {};
+          assets.forEach(a => map[a.id] = { left: a.left, top: a.top });
+          let fA = frames[0], fB = frames[0], t = 0;
+          if (el >= totalMs - endHold) {
+            fA = frames[frames.length - 1]; fB = fA;
+          } else if (el > startHold) {
+            let cur = el - startHold;
+            for (let i = 0; i < segs; i++) {
+              if (cur <= speedMs) { fA = frames[i]; fB = frames[i + 1]; t = easeInOutQuad(cur / speedMs); break; }
+              cur -= speedMs;
+              if (i < segs - 1) {
+                if (cur <= wpHold) { fA = frames[i + 1]; fB = fA; break; }
+                cur -= wpHold;
+              }
+            }
           }
+          fA.forEach(pA => {
+            const pB = fB.find(x => x.id === pA.id) || pA;
+            map[pA.id] = { left: pA.left + (pB.left - pA.left) * t, top: pA.top + (pB.top - pA.top) * t };
+          });
+          return map;
         }
-        fA.forEach(pA => { const pB = fB.find(x => x.id === pA.id) || pA; map[pA.id] = { left: pA.left + (pB.left - pA.left)*t, top: pA.top + (pB.top - pA.top)*t }; });
-        return map;
-      }
-      renderFrameHD(vCtx, w, h, sf, assets, getPosAt(0));
-      const t0 = performance.now(); recorder.start();
-      await new Promise(resolve => {
-        function tick(now) {
-          const el = now - t0; renderFrameHD(vCtx, w, h, sf, assets, getPosAt(Math.min(el, totalMs)));
-          const pct = Math.min(99, Math.round((el/totalMs)*100)); fill.style.width = `${pct}%`; pctTxt.textContent = `${pct}%`;
-          if (el < totalMs) requestAnimationFrame(tick); else resolve();
-        }
-        requestAnimationFrame(tick);
-      });
-      const dur = Math.round(performance.now() - t0);
-      recorder.onstop = () => {
-        const raw = new Blob(chunks, { type: usedMime });
-        const done = b => {
-          const dlUrl = URL.createObjectURL(b);
-          const a = document.createElement('a'); a.href = dlUrl;
-          a.download = `Ziada_PerfDev_HD_${Date.now()}.${usedExt}`; a.click();
+
+        const downloadBlob = (blob, ext) => {
+          if (!blob || blob.size === 0) throw new Error('تعذر توليد ملف الفيديو (حجم الملف 0 بايت).');
+          const dlUrl = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = dlUrl;
+          a.download = `Ziada_PerfDev_HD_${Date.now()}.${ext}`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
           setTimeout(() => URL.revokeObjectURL(dlUrl), 15000);
-          fill.style.width = '100%'; pctTxt.textContent = '100%';
-          setTimeout(() => { modal.style.display = 'none'; showToast(`تم تصدير الفيديو (${usedExt.toUpperCase()}) Full HD ✓`); }, 350);
+          fill.style.width = '100%';
+          pctTxt.textContent = '100%';
+          setTimeout(() => {
+            modal.style.display = 'none';
+            showToast(`تم تصدير الفيديو (${ext.toUpperCase()}) Full HD بنجاح ✓`);
+          }, 300);
         };
-        if (!isMp4 && typeof ysFixWebmDuration === 'function') ysFixWebmDuration(raw, dur, done); else done(raw);
-      };
-      recorder.stop();
+
+        const hasMuxer = await ensurePerfMp4Muxer();
+        const FPS = 30;
+        const h264Cfg = hasMuxer ? await findPerfH264Config(outW, outH, 6000000, FPS) : null;
+
+        if (hasMuxer && h264Cfg) {
+          const target = new Mp4Muxer.ArrayBufferTarget();
+          const muxer = new Mp4Muxer.Muxer({
+            target,
+            video: { codec: 'avc', width: outW, height: outH },
+            fastStart: 'in-memory',
+            firstTimestampBehavior: 'offset'
+          });
+
+          let encErr = null;
+          const encoder = new VideoEncoder({
+            output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+            error: (err) => { encErr = err; }
+          });
+          encoder.configure(h264Cfg);
+
+          const totalFrames = Math.max(10, Math.ceil((totalMs / 1000) * FPS));
+          const frameUs = Math.round(1000000 / FPS);
+
+          for (let f = 0; f <= totalFrames; f++) {
+            if (encErr) throw encErr;
+            const elMs = Math.min(totalMs, (f / FPS) * 1000);
+            renderFrameHD(vCtx, outW, outH, sf, assets, getPosAt(elMs));
+
+            while (encoder.encodeQueueSize > 8) await new Promise(r => setTimeout(r, 10));
+            const vf = new VideoFrame(vC, { timestamp: f * frameUs, duration: frameUs });
+            try {
+              encoder.encode(vf, { keyFrame: f % (FPS * 2) === 0 });
+            } finally {
+              vf.close();
+            }
+
+            if (f % 3 === 0 || f === totalFrames) {
+              const pct = Math.min(99, Math.round((f / totalFrames) * 100));
+              fill.style.width = `${pct}%`;
+              pctTxt.textContent = `${pct}%`;
+              await new Promise(r => setTimeout(r, 0));
+            }
+          }
+
+          await encoder.flush();
+          if (encErr) throw encErr;
+          encoder.close();
+          muxer.finalize();
+
+          downloadBlob(new Blob([target.buffer], { type: 'video/mp4' }), 'mp4');
+          return;
+        }
+
+        if (!window.MediaRecorder) throw new Error('متصفحك لا يدعم تصدير الفيديو.');
+        const stream = vC.captureStream(30);
+        const mimeType = getBestWebmMime();
+        const recorder = mimeType
+          ? new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 5000000 })
+          : new MediaRecorder(stream);
+
+        const chunks = [];
+        recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+        const stopped = new Promise(res => { recorder.onstop = res; });
+
+        renderFrameHD(vCtx, outW, outH, sf, assets, getPosAt(0));
+        const t0 = performance.now();
+        recorder.start(250);
+
+        await new Promise(resolve => {
+          function tick(now) {
+            const el = now - t0;
+            renderFrameHD(vCtx, outW, outH, sf, assets, getPosAt(Math.min(el, totalMs)));
+            const pct = Math.min(99, Math.round((el / totalMs) * 100));
+            fill.style.width = `${pct}%`;
+            pctTxt.textContent = `${pct}%`;
+            if (el < totalMs) requestAnimationFrame(tick);
+            else resolve();
+          }
+          requestAnimationFrame(tick);
+        });
+
+        const dur = Math.round(performance.now() - t0);
+        recorder.stop();
+        await stopped;
+        stream.getTracks().forEach(t => t.stop());
+
+        const raw = new Blob(chunks, { type: 'video/webm' });
+        if (typeof ysFixWebmDuration === 'function') {
+          ysFixWebmDuration(raw, dur, fixed => downloadBlob(fixed, 'webm'));
+        } else {
+          downloadBlob(raw, 'webm');
+        }
+      } catch (err) {
+        modal.style.display = 'none';
+        alert('تعذر تصدير الفيديو: ' + err.message);
+      }
     }
 
     // محرك التدريب الذهني + مزامنة الـ QR (مربوط بإعدادات باقة Gold)
