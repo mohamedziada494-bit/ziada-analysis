@@ -1829,7 +1829,7 @@
     });
 
     // ==========================================
-    // محرك تصدير MP4 القياسي (فولدرات حسب التصنيف + تنزيل فردي + إصلاح التوقف)
+    // محرك تصدير MP4 القياسي (سرعة 1x طبيعية تماماً + فولدرات حسب التصنيف + تنزيل فردي)
     // ==========================================
     function updateExportUI() {
       const ovMode = document.querySelector('input[name="exportOverlayMode"]:checked').value;
@@ -2020,25 +2020,28 @@
           };
 
           await drawAndPush(segStart, true);
+          let segFramesWritten = 1;
+
           rVideo.playbackRate = 1.0;
           await rVideo.play().catch(() => {});
 
-          let nextSampleT = segStart + (1 / FPS);
           let lastVt = rVideo.currentTime;
           let lastProgressMs = Date.now();
 
           while (!exportCancelRequested) {
-            const vt = rVideo.currentTime;
-            if (vt >= segEnd - 0.015 || rVideo.ended) break;
+            const vt = Math.min(segEnd, rVideo.currentTime);
+            const targetFrames = Math.floor((vt - segStart) * FPS) + 1;
 
-            if (vt >= nextSampleT) {
-              const gapFrames = Math.min(3, Math.max(1, Math.round((vt - nextSampleT) * FPS) + 1));
-              for (let k = 0; k < gapFrames; k++) {
+            if (targetFrames > segFramesWritten) {
+              const needed = targetFrames - segFramesWritten;
+              for (let k = 0; k < needed; k++) {
                 if (exportCancelRequested) break;
                 await drawAndPush(vt, false);
+                segFramesWritten++;
               }
-              nextSampleT = vt + (1 / FPS);
             }
+
+            if (vt >= segEnd - 0.015 || rVideo.ended) break;
 
             if (Math.abs(vt - lastVt) > 0.005) {
               lastVt = vt;
@@ -2046,10 +2049,8 @@
             } else {
               if (rVideo.paused) rVideo.play().catch(() => {});
               if (Date.now() - lastProgressMs > 1200) {
-                const nudge = Math.min(segEnd, nextSampleT + 0.04);
+                const nudge = Math.min(segEnd, segStart + (segFramesWritten / FPS) + 0.04);
                 await waitVideoSeeked(rVideo, nudge);
-                await drawAndPush(nudge, false);
-                nextSampleT = nudge + (1 / FPS);
                 lastVt = rVideo.currentTime;
                 lastProgressMs = Date.now();
                 await rVideo.play().catch(() => {});
