@@ -169,6 +169,24 @@
     .timeline-content { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
     .btn-del-item { background:transparent; border:none; color:#dc2626; cursor:pointer; font-size:13px; padding:2px 6px; }
 
+    /* قسم شبكة التمريرات وأكثر اللاعبين تواصلاً */
+    .pass-network-section { margin-top:20px; padding-top:16px; border-top:2px solid #e2e8f0; }
+    .pass-net-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+    .pass-net-header h3 { font-size:16px; font-weight:900; color:#0969da; display:flex; align-items:center; gap:8px; }
+    .pass-net-grid { display:grid; grid-template-columns:280px 1fr; gap:18px; align-items:start; }
+    .pass-net-map-box { text-align:center; }
+    .pass-net-sub { font-size:11px; color:#64748b; font-weight:700; margin-top:6px; }
+    .top-receivers-card { background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px; }
+    .top-receivers-title { font-size:13.5px; font-weight:800; color:#1e293b; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; }
+    .top-receivers-list { display:flex; flex-direction:column; gap:8px; }
+    .receiver-row { background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:8px 11px; display:flex; flex-direction:column; gap:5px; }
+    .receiver-row-top { display:flex; justify-content:space-between; align-items:center; font-size:12.5px; font-weight:800; color:#0f172a; }
+    .receiver-rank { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; background:#0969da; color:#fff; font-size:11px; font-weight:900; margin-left:7px; }
+    .receiver-rank.top1 { background:#eab308; color:#070b12; }
+    .receiver-count-badge { color:#0969da; font-weight:900; font-size:12.5px; }
+    .receiver-bar-bg { width:100%; height:7px; background:#e2e8f0; border-radius:999px; overflow:hidden; }
+    .receiver-bar-fill { height:100%; background:linear-gradient(90deg,#1f6feb,#38bdf8); border-radius:999px; }
+
     .modal-overlay { display:none; position:fixed; inset:0; background:rgba(2,6,23,0.86); backdrop-filter:blur(4px); z-index:1000; justify-content:center; align-items:center; padding:14px; }
     .modal-content { background:var(--card-bg); padding:22px; border-radius:14px; text-align:center; border:1px solid #334155; max-height:92vh; overflow-y:auto; width:100%; max-width:480px; box-shadow:0 20px 55px rgba(0,0,0,0.85); }
     .modal-content.wide { max-width:600px; text-align:right; }
@@ -200,7 +218,7 @@
       .bottom-operations-grid { grid-template-columns:1fr; }
       .physical-metrics-container { grid-template-columns:repeat(2,1fr); }
       .metric-card.rating-card { grid-column:1 / -1; }
-      .report-card-body { grid-template-columns:1fr; }
+      .report-card-body, .pass-net-grid { grid-template-columns:1fr; }
       #reportSheet { padding:16px; }
       video { height:36vh; min-height:210px; }
     }
@@ -459,6 +477,29 @@
           <div class="timeline-box" id="activeTimelineBox"></div>
         </div>
       </div>
+
+      <!-- قسم شبكة التمريرات وأكثر اللاعبين تواصلاً -->
+      <div class="pass-network-section" id="passNetworkSection">
+        <div class="pass-net-header">
+          <h3><i class="fa-solid fa-diagram-project"></i> <span id="passNetTitle">شبكة التمريرات وأكثر اللاعبين تواصلاً (Passing Network)</span></h3>
+          <span style="font-size:12px; color:#64748b; font-weight:700;" id="passNetSummary">إجمالي التمريرات المرتبطة: 0</span>
+        </div>
+        <div class="pass-net-grid">
+          <div class="pass-net-map-box">
+            <canvas id="passNetworkCanvas" class="single-pitch-canvas" width="260" height="390"></canvas>
+            <div class="pass-net-sub">سُمك الخط يعكس عدد التمريرات بين اللاعبين</div>
+          </div>
+          <div class="top-receivers-card">
+            <div class="top-receivers-title">
+              <span id="topReceiversHeading"><i class="fa-solid fa-ranking-star" style="color:#eab308;"></i> أكثر اللاعبين استقبالاً لتمريراته</span>
+              <span style="font-size:11px; color:#64748b;">مرتّب من الأكثر للأقل</span>
+            </div>
+            <div class="top-receivers-list" id="topReceiversList">
+              <div style="color:#64748b; text-align:center; padding:18px; font-size:12.5px;">عند تسجيل «باص صح» أو «كروس صح»، اختر اللاعب المستلم لتظهر شبكة التمريرات هنا.</div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
   <!-- مودال إعداد الفريق والمباراة -->
@@ -515,7 +556,7 @@
     <div class="modal-content">
       <h3 style="color:#ec4899; margin-bottom:10px;"><i class="fa-solid fa-wand-magic-sparkles"></i> محاكاة الرصد الذكي (عرض تجريبي)</h3>
       <div style="background:var(--panel-bg); border:1px solid var(--border); border-radius:8px; padding:11px; margin-bottom:14px; font-size:12.5px; text-align:right; line-height:1.8;">
-        <b style="color:var(--primary);">ملاحظة:</b> هذه الأداة تولّد بيانات محاكاة تجريبية لاختبار التقارير والخريطة الحرارية.<br>
+        <b style="color:var(--primary);">ملاحظة:</b> هذه الأداة تولّد بيانات محاكاة تجريبية لاختبار التقارير وشبكة الباصات والخريطة الحرارية.<br>
         • لون التيشيرت: <span class="color-dot" id="modalKitDot" style="width:13px; height:13px;"></span> | المراكز: <b id="modalPlayersCount">20</b>
       </div>
       <div class="form-group">
@@ -607,7 +648,14 @@
   <!-- مودال تحديد مكان الحدث على الملعب -->
   <div class="modal-overlay" id="pitchModal">
     <div class="modal-content">
-      <div class="modal-player-box"><label style="font-weight:700; color:var(--primary); font-size:13px; display:block; margin-bottom:5px;">حدد اللاعب / المركز المنفذ للحدث:</label><select id="modalPlayerSelect"></select></div>
+      <div class="modal-player-box">
+        <label style="font-weight:700; color:var(--primary); font-size:13px; display:block; margin-bottom:5px;">حدد اللاعب / المركز المنفذ للحدث:</label>
+        <select id="modalPlayerSelect"></select>
+      </div>
+      <div class="modal-player-box" id="modalReceiverBox" style="display:none; border-color:rgba(16,185,129,0.5);">
+        <label style="font-weight:700; color:#4ade80; font-size:13px; display:block; margin-bottom:5px;"><i class="fa-solid fa-diagram-project"></i> اللاعب المستلم للكرة (لشبكة الباصات):</label>
+        <select id="modalReceiverSelect"></select>
+      </div>
       <div id="modalInstructions" style="color:var(--accent); font-weight:800; font-size:14px; margin-bottom:10px;">الخطوة 1: اضغط على مكان الحدث بالملعب</div>
       <canvas id="modalCanvas" width="300" height="450"></canvas>
       <div style="margin-top:12px;"><button style="background:#334155; color:#fff; padding:8px 24px; border:none; border-radius:7px; cursor:pointer; font-weight:700;" onclick="cancelPitchEvent()">إلغاء ومتابعة الفيديو</button></div>
@@ -624,11 +672,13 @@
     const mainVideoContainer = document.getElementById('mainVideoContainer'), fsDrawer = document.getElementById('fsDrawer'), fsHoverZone = document.getElementById('fsHoverZone'), fsPlayerSelect = document.getElementById('fsPlayerSelect');
     const receiveChoiceModal = document.getElementById('receiveChoiceModal'), duelChoiceModal = document.getElementById('duelChoiceModal'), crossChoiceModal = document.getElementById('crossChoiceModal'), dribbleChoiceModal = document.getElementById('dribbleChoiceModal'), setPieceChoiceModal = document.getElementById('setPieceChoiceModal'), gkChoiceModal = document.getElementById('gkChoiceModal'), teamSetupModal = document.getElementById('teamSetupModal'), aiAutoModal = document.getElementById('aiAutoModal');
     const modalCanvas = document.getElementById('modalCanvas'), modalCtx = modalCanvas.getContext('2d'), activeCanvas = document.getElementById('activePitchCanvas'), activeCtx = activeCanvas.getContext('2d');
-    const pSelect = document.getElementById('playerSelect'), modalPSelect = document.getElementById('modalPlayerSelect'), dribblePSelect = document.getElementById('dribblePlayerSelect');
+    const passNetCanvas = document.getElementById('passNetworkCanvas'), passNetCtx = passNetCanvas.getContext('2d');
+    const pSelect = document.getElementById('playerSelect'), modalPSelect = document.getElementById('modalPlayerSelect'), modalReceiverSelect = document.getElementById('modalReceiverSelect'), dribblePSelect = document.getElementById('dribblePlayerSelect');
     const btnPlayPause = document.getElementById('btnPlayPause'), seekSlider = document.getElementById('videoSeekSlider'), currentTimeText = document.getElementById('currentTimeText'), totalTimeText = document.getElementById('totalTimeText');
     let isSeeking = false, isAnalystFs = false, fsDrawerHideTimer = null;
 
     const LINE_EVENT_TYPES = new Set(['باص صحيح', 'باص خاطئ', 'كروس صحيح', 'كروس خاطئ', 'ركنية (كورنر)', 'كرة ثابتة', 'رمية تماس']);
+    const PASS_RECEIVER_TYPES = new Set(['باص صحيح', 'كروس صحيح']);
     function isLineEventType(type) { return LINE_EVENT_TYPES.has(type); }
 
     function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
@@ -780,7 +830,9 @@
     function rebuildPlayerDropdowns(preserve = null) {
       const prev = preserve || pSelect.value;
       pSelect.innerHTML = ''; modalPSelect.innerHTML = ''; dribblePSelect.innerHTML = '';
+      if (modalReceiverSelect) modalReceiverSelect.innerHTML = '';
       if (fsPlayerSelect) fsPlayerSelect.innerHTML = '';
+
       const allOpt = document.createElement('option'); allOpt.value = '__ALL__'; allOpt.innerText = `📊 الفريق بالكامل (${matchConfig.myTeam})`; pSelect.appendChild(allOpt);
       const makeGroups = () => {
         const g1 = document.createElement('optgroup'); g1.label = `--- التشكيل الأساسي (${matchConfig.starters.length}) - ${matchConfig.myTeam} ---`;
@@ -792,6 +844,11 @@
       const [a1, a2] = makeGroups(); pSelect.appendChild(a1); pSelect.appendChild(a2);
       const [b1, b2] = makeGroups(); modalPSelect.appendChild(b1); modalPSelect.appendChild(b2);
       const [c1, c2] = makeGroups(); dribblePSelect.appendChild(c1); dribblePSelect.appendChild(c2);
+
+      if (modalReceiverSelect) {
+        const noneOpt = document.createElement('option'); noneOpt.value = ''; noneOpt.innerText = '-- غير محدد (اختياري) --'; modalReceiverSelect.appendChild(noneOpt);
+        const [r1, r2] = makeGroups(); modalReceiverSelect.appendChild(r1); modalReceiverSelect.appendChild(r2);
+      }
       if (fsPlayerSelect) {
         const allOpt2 = document.createElement('option'); allOpt2.value = '__ALL__'; allOpt2.innerText = `📊 الفريق بالكامل`; fsPlayerSelect.appendChild(allOpt2);
         const [d1, d2] = makeGroups(); fsPlayerSelect.appendChild(d1); fsPlayerSelect.appendChild(d2);
@@ -862,17 +919,17 @@
       const progressBox = document.getElementById('aiProgressBox'), progressFill = document.getElementById('aiProgressFill'), statusLbl = document.getElementById('aiStatusText');
       document.getElementById('btnStartAI').style.display = 'none'; progressBox.style.display = 'block';
       let progress = 0; const duration = Math.min(video.duration || 120, 120);
-      const steps = [`تجهيز بيانات محاكاة ${matchConfig.myTeam}...`, 'توليد مسارات التمرير والتحركات...', 'حساب الالتحامات والاستخلاصات والكرات الثابتة...', 'تحديث الخريطة الحرارية والتقييم الفني...'];
+      const steps = [`تجهيز بيانات محاكاة ${matchConfig.myTeam}...`, 'توليد مسارات التمرير وشبكة الباصات...', 'حساب الالتحامات والاستخلاصات والكرات الثابتة...', 'تحديث الخريطة الحرارية والتقييم الفني...'];
       const iv = setInterval(() => {
         progress += 5; progressFill.style.width = progress + '%'; statusLbl.innerText = steps[Math.min(Math.floor(progress/25), steps.length-1)];
-        if (progress >= 100) { clearInterval(iv); setTimeout(() => { generateAIEvents(mode, targetPlayer, duration); closeAIAutoModal(); showToast('تم توليد بيانات المحاكاة التجريبية ✓'); }, 300); }
+        if (progress >= 100) { clearInterval(iv); setTimeout(() => { generateAIEvents(mode, targetPlayer, duration); closeAIAutoModal(); showToast('تم توليد بيانات المحاكاة وشبكة الباصات ✓'); }, 300); }
       }, 70);
     }
 
     function generateAIEvents(mode, targetPlayer, maxDuration) {
       const samplePlayers = mode === 'player' ? [targetPlayer] : [...matchConfig.starters];
-      const eventTypes = ['باص صحيح','باص صحيح','باص خاطئ','استلام صحيح','استخلاص كرة','تشتيت كرة','مراوغة ناجحة','تسديدة','كروس صحيح','التحام هوائي فائز','التحام أرضي فائز','ركنية (كورنر)','كرة ثابتة','رمية تماس'];
-      let numEvents = Math.floor(Math.random() * 8) + 14;
+      const eventTypes = ['باص صحيح','باص صحيح','باص صحيح','باص خاطئ','استلام صحيح','استخلاص كرة','تشتيت كرة','مراوغة ناجحة','تسديدة','كروس صحيح','التحام هوائي فائز','التحام أرضي فائز','ركنية (كورنر)','كرة ثابتة','رمية تماس'];
+      let numEvents = Math.floor(Math.random() * 8) + 16;
       if (window.ZiadaPlan && !ZiadaPlan.isGold()) {
         const maxAllowed = parseInt(ZiadaPlan.getConfig().maxIndividualEvents, 10) || 0;
         if (maxAllowed > 0) numEvents = Math.max(0, Math.min(numEvents, maxAllowed - eventsData.length));
@@ -880,7 +937,12 @@
       for (let i = 0; i < numEvents; i++) {
         const p = samplePlayers[Math.floor(Math.random() * samplePlayers.length)], evType = eventTypes[Math.floor(Math.random() * eventTypes.length)];
         const time = Math.floor(Math.random() * (maxDuration * 0.9)) + 2, isLine = isLineEventType(evType);
-        eventsData.push({ id:'evt_'+Date.now()+'_'+i+'_'+Math.floor(Math.random()*999), type:evType, player:p, time, fromX:isLine?Math.random()*0.7+0.15:null, fromY:isLine?Math.random()*0.7+0.15:null, toX:isLine?Math.random()*0.7+0.15:null, toY:isLine?Math.random()*0.7+0.15:null, x:!isLine?Math.random()*0.7+0.15:null, y:!isLine?Math.random()*0.7+0.15:null });
+        let receiver = '';
+        if (PASS_RECEIVER_TYPES.has(evType) && matchConfig.starters.length > 1) {
+          const teammates = matchConfig.starters.filter(tm => tm !== p);
+          receiver = teammates[Math.floor(Math.random() * teammates.length)] || '';
+        }
+        eventsData.push({ id:'evt_'+Date.now()+'_'+i+'_'+Math.floor(Math.random()*999), type:evType, player:p, receiver, time, fromX:isLine?Math.random()*0.7+0.15:null, fromY:isLine?Math.random()*0.7+0.15:null, toX:isLine?Math.random()*0.7+0.15:null, toY:isLine?Math.random()*0.7+0.15:null, x:!isLine?Math.random()*0.7+0.15:null, y:!isLine?Math.random()*0.7+0.15:null });
       }
       eventsData.sort((a, b) => a.time - b.time); renderCurrentPlayerView(); scheduleAutoSave();
     }
@@ -953,7 +1015,13 @@
       if (!canAddNewEvent()) return;
       video.pause();
       modalPSelect.value = preSelectedPlayer || getDefaultTagPlayer();
-      currentEvent = { id:'evt_'+Date.now(), type, time:Math.floor(video.currentTime||0), fromX:null, fromY:null, toX:null, toY:null, x:null, y:null };
+      const recBox = document.getElementById('modalReceiverBox');
+      if (recBox) {
+        const showRec = PASS_RECEIVER_TYPES.has(type);
+        recBox.style.display = showRec ? 'block' : 'none';
+        if (modalReceiverSelect) modalReceiverSelect.value = '';
+      }
+      currentEvent = { id:'evt_'+Date.now(), type, receiver:'', time:Math.floor(video.currentTime||0), fromX:null, fromY:null, toX:null, toY:null, x:null, y:null };
       clickStep = 0;
       const inst = document.getElementById('modalInstructions');
       if (isLineEventType(type)) { inst.innerText = `[${type}] — الخطوة 1: اضغط مكان بداية الكرة`; inst.style.color = type.includes('خاطئ') ? '#f87171' : '#38bdf8'; }
@@ -967,6 +1035,10 @@
       const rect = modalCanvas.getBoundingClientRect(), cx = e.touches ? e.touches[0].clientX : e.clientX, cy = e.touches ? e.touches[0].clientY : e.clientY;
       const nx = Math.max(0, Math.min(1, (cx - rect.left)/rect.width)), ny = Math.max(0, Math.min(1, (cy - rect.top)/rect.height));
       currentEvent.player = modalPSelect.value;
+      if (PASS_RECEIVER_TYPES.has(currentEvent.type) && modalReceiverSelect) {
+        const rec = modalReceiverSelect.value;
+        currentEvent.receiver = (rec && rec !== currentEvent.player) ? rec : '';
+      }
       if (isLineEventType(currentEvent.type)) {
         if (clickStep === 0) {
           currentEvent.fromX = nx; currentEvent.fromY = ny; clickStep = 1;
@@ -1028,6 +1100,159 @@
       const a = Math.atan2(y2-y1, x2-x1); ctx.beginPath(); ctx.moveTo(x2, y2);
       ctx.lineTo(x2 - 8*Math.cos(a - Math.PI/6), y2 - 8*Math.sin(a - Math.PI/6));
       ctx.lineTo(x2 - 8*Math.cos(a + Math.PI/6), y2 - 8*Math.sin(a + Math.PI/6)); ctx.closePath(); ctx.fill(); ctx.restore();
+    }
+
+    // ==========================================
+    // محرك خريطة وشبكة التمريرات (Passing Network)
+    // ==========================================
+    function getShortPlayerTag(name) {
+      const s = String(name || '').trim();
+      const m = s.match(/^(\d{1,2})\b/);
+      if (m) return m[1];
+      return s.slice(0, 3);
+    }
+
+    function getDefaultPosForPlayer(playerName, idxFallback = 0) {
+      const p = String(playerName || '');
+      if (p.includes('حارس')) return { x: 0.50, y: 0.88 };
+      if (p.includes('ظهير أيمن')) return { x: 0.82, y: 0.72 };
+      if (p.includes('ظهير أيسر')) return { x: 0.18, y: 0.72 };
+      if (p.includes('قلب دفاع') && p.includes('يمين')) return { x: 0.62, y: 0.75 };
+      if (p.includes('قلب دفاع') && p.includes('يسار')) return { x: 0.38, y: 0.75 };
+      if (p.includes('قلب دفاع')) return { x: 0.50, y: 0.76 };
+      if (p.includes('وسط مدافع')) return { x: 0.50, y: 0.58 };
+      if (p.includes('وسط ملعب')) return { x: 0.68, y: 0.48 };
+      if (p.includes('صانع')) return { x: 0.34, y: 0.42 };
+      if (p.includes('جناح أيمن')) return { x: 0.80, y: 0.28 };
+      if (p.includes('جناح أيسر')) return { x: 0.20, y: 0.28 };
+      if (p.includes('مهاجم')) return { x: 0.50, y: 0.20 };
+      const slots = [[0.5,0.86],[0.8,0.72],[0.6,0.74],[0.4,0.74],[0.2,0.72],[0.5,0.58],[0.7,0.48],[0.3,0.46],[0.8,0.28],[0.2,0.28],[0.5,0.20]];
+      const s = slots[idxFallback % slots.length];
+      return { x: s[0], y: s[1] };
+    }
+
+    function computeAveragePlayerPositions() {
+      const accum = {};
+      const addPt = (name, x, y) => {
+        if (!name || typeof x !== 'number' || typeof y !== 'number') return;
+        if (!accum[name]) accum[name] = { sx: 0, sy: 0, n: 0 };
+        accum[name].sx += x; accum[name].sy += y; accum[name].n++;
+      };
+      eventsData.forEach(ev => {
+        if (typeof ev.x === 'number' && typeof ev.y === 'number') addPt(ev.player, ev.x, ev.y);
+        else if (typeof ev.fromX === 'number' && typeof ev.fromY === 'number') {
+          addPt(ev.player, ev.fromX, ev.fromY);
+          if (ev.receiver && typeof ev.toX === 'number' && typeof ev.toY === 'number') addPt(ev.receiver, ev.toX, ev.toY);
+        }
+      });
+      const res = {};
+      const allKnown = [...new Set([...matchConfig.starters, ...matchConfig.subs, ...Object.keys(accum)])];
+      allKnown.forEach((p, idx) => {
+        if (accum[p] && accum[p].n > 0) {
+          res[p] = { x: Math.max(0.12, Math.min(0.88, accum[p].sx / accum[p].n)), y: Math.max(0.12, Math.min(0.88, accum[p].sy / accum[p].n)) };
+        } else {
+          res[p] = getDefaultPosForPlayer(p, idx);
+        }
+      });
+      return res;
+    }
+
+    function renderPassNetwork(sel, isTeamAll) {
+      if (!passNetCanvas || !passNetCtx) return;
+      const W = passNetCanvas.width, H = passNetCanvas.height;
+      drawVerticalPitch(passNetCtx, W, H);
+
+      const titleEl = document.getElementById('passNetTitle');
+      const sumEl = document.getElementById('passNetSummary');
+      const headEl = document.getElementById('topReceiversHeading');
+      const listEl = document.getElementById('topReceiversList');
+
+      const posMap = computeAveragePlayerPositions();
+      const passEvents = eventsData.filter(ev => PASS_RECEIVER_TYPES.has(ev.type) && ev.receiver && ev.receiver !== ev.player);
+      const relevant = isTeamAll ? passEvents : passEvents.filter(ev => ev.player === sel);
+
+      titleEl.textContent = isTeamAll ? 'شبكة تمريرات الفريق بالكامل (Team Passing Network)' : `شبكة تمريرات اللاعب: ${sel}`;
+      headEl.innerHTML = isTeamAll
+        ? '<i class="fa-solid fa-ranking-star" style="color:#eab308;"></i> أقوى ثنائيات التمرير في الفريق'
+        : '<i class="fa-solid fa-ranking-star" style="color:#eab308;"></i> أكثر اللاعبين استقبالاً لتمريراته';
+      sumEl.textContent = `إجمالي التمريرات المرتبطة: ${relevant.length}`;
+
+      if (!relevant.length) {
+        listEl.innerHTML = '<div style="color:#64748b; text-align:center; padding:18px; font-size:12.5px;">لا توجد تمريرات مرتبطة بمستلم حتى الآن.<br>عند تسجيل «باص صح» أو «كروس صح» اختر <b>اللاعب المستلم</b> لتظهر الشبكة فوراً.</div>';
+        return;
+      }
+
+      const linksMap = {};
+      relevant.forEach(ev => {
+        const key = `${ev.player}|||${ev.receiver}`;
+        linksMap[key] = (linksMap[key] || 0) + 1;
+      });
+      const sortedLinks = Object.entries(linksMap).map(([k, count]) => {
+        const [from, to] = k.split('|||');
+        return { from, to, count };
+      }).sort((a, b) => b.count - a.count);
+
+      const maxCnt = sortedLinks[0].count || 1;
+      const involvedPlayers = new Set();
+      sortedLinks.forEach(l => { involvedPlayers.add(l.from); involvedPlayers.add(l.to); });
+
+      // رسم خطوط شبكة الباصات
+      sortedLinks.forEach(l => {
+        const p1 = posMap[l.from] || { x: 0.5, y: 0.5 }, p2 = posMap[l.to] || { x: 0.5, y: 0.5 };
+        const x1 = p1.x * W, y1 = p1.y * H, x2 = p2.x * W, y2 = p2.y * H;
+        const lw = 1.8 + (l.count / maxCnt) * 5.2;
+
+        passNetCtx.save();
+        passNetCtx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+        passNetCtx.lineWidth = lw;
+        passNetCtx.lineCap = 'round';
+        passNetCtx.beginPath(); passNetCtx.moveTo(x1, y1); passNetCtx.lineTo(x2, y2); passNetCtx.stroke();
+
+        // سهم صغير في منتصف الخط
+        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+        passNetCtx.fillStyle = '#0f172a';
+        passNetCtx.beginPath(); passNetCtx.arc(mx, my, 8.5, 0, Math.PI * 2); passNetCtx.fill();
+        passNetCtx.strokeStyle = '#facc15'; passNetCtx.lineWidth = 1.4; passNetCtx.stroke();
+        passNetCtx.fillStyle = '#facc15'; passNetCtx.font = 'bold 9.5px Cairo, Arial';
+        passNetCtx.textAlign = 'center'; passNetCtx.textBaseline = 'middle';
+        passNetCtx.fillText(String(l.count), mx, my + 0.5);
+        passNetCtx.restore();
+      });
+
+      // رسم دوائر اللاعبين
+      involvedPlayers.forEach(pName => {
+        const pt = posMap[pName] || { x: 0.5, y: 0.5 };
+        const cx = pt.x * W, cy = pt.y * H;
+        const isFocus = (!isTeamAll && pName === sel);
+        const r = isFocus ? 14 : 11.5;
+
+        passNetCtx.save();
+        passNetCtx.fillStyle = isFocus ? '#f59e0b' : (matchConfig.primaryKitColor || '#1e3a8a');
+        passNetCtx.strokeStyle = '#ffffff';
+        passNetCtx.lineWidth = isFocus ? 2.5 : 2;
+        passNetCtx.beginPath(); passNetCtx.arc(cx, cy, r, 0, Math.PI * 2); passNetCtx.fill(); passNetCtx.stroke();
+
+        passNetCtx.fillStyle = isFocus ? '#070b12' : '#ffffff';
+        passNetCtx.font = `900 ${isFocus ? 11 : 9.5}px Cairo, Arial`;
+        passNetCtx.textAlign = 'center'; passNetCtx.textBaseline = 'middle';
+        passNetCtx.fillText(getShortPlayerTag(pName), cx, cy + 0.5);
+        passNetCtx.restore();
+      });
+
+      // قائمة الأكثر تواصلاً
+      const totalRel = relevant.length;
+      listEl.innerHTML = sortedLinks.slice(0, 8).map((item, idx) => {
+        const pctVal = Math.round((item.count / totalRel) * 100);
+        const label = isTeamAll ? `${escapeHtml(item.from)} ⬅ ${escapeHtml(item.to)}` : escapeHtml(item.to);
+        return `
+          <div class="receiver-row">
+            <div class="receiver-row-top">
+              <span><span class="receiver-rank ${idx === 0 ? 'top1' : ''}">${idx + 1}</span>${label}</span>
+              <span class="receiver-count-badge">${item.count} باص (${pctVal}%)</span>
+            </div>
+            <div class="receiver-bar-bg"><div class="receiver-bar-fill" style="width:${Math.round((item.count / maxCnt) * 100)}%;"></div></div>
+          </div>`;
+      }).join('');
     }
 
     function computeStatsForEvents(list) {
@@ -1136,7 +1361,9 @@
       const tBox = document.getElementById('activeTimelineBox');
       tBox.innerHTML = !filteredEvents.length
         ? '<div style="color:#64748b; text-align:center; padding:18px;">لا توجد أحداث مسجلة حتى الآن.</div>'
-        : filteredEvents.slice().reverse().map(e => `<div class="timeline-row"><div class="timeline-content" onclick="jumpToVideoTime(${e.time})"><span style="color:#0284c7; font-weight:800; direction:ltr;">▶ [${formatTime(e.time)}]</span><b>${escapeHtml(e.type)}</b>${isTeamAll ? `<span style="color:#64748b; font-size:11px;">(${escapeHtml(e.player)})</span>` : ''}</div><button class="btn-del-item" title="حذف الحدث" onclick="deleteEventById('${e.id}')"><i class="fa-solid fa-trash"></i></button></div>`).join('');
+        : filteredEvents.slice().reverse().map(e => `<div class="timeline-row"><div class="timeline-content" onclick="jumpToVideoTime(${e.time})"><span style="color:#0284c7; font-weight:800; direction:ltr;">▶ [${formatTime(e.time)}]</span><b>${escapeHtml(e.type)}</b>${e.receiver ? `<span style="color:#16a34a; font-size:11px; font-weight:800;">⬅ ${escapeHtml(e.receiver)}</span>` : ''}${isTeamAll ? `<span style="color:#64748b; font-size:11px;">(${escapeHtml(e.player)})</span>` : ''}</div><button class="btn-del-item" title="حذف الحدث" onclick="deleteEventById('${e.id}')"><i class="fa-solid fa-trash"></i></button></div>`).join('');
+
+      renderPassNetwork(sel, isTeamAll);
     }
 
     async function exportToPDF(scope = 'current') {
@@ -1148,7 +1375,7 @@
 
       const progModal = document.getElementById('pdfProgressModal'), progFill = document.getElementById('pdfProgressFill'), progTxt = document.getElementById('pdfStatusText');
       progModal.style.display = 'flex'; progFill.style.width = '5%';
-      const pdf = new jsPDF('p', 'mm', 'a4'), pageW = pdf.internal.pageSize.getWidth(), pageH = pdf.internal.pageSize.getHeight(), margin = 10;
+      const pdf = new jsPDF('p', 'mm', 'a4'), pageW = pdf.internal.pageSize.getWidth(), pageH = pdf.internal.pageSize.getHeight(), margin = 8;
       try {
         for (let i = 0; i < targets.length; i++) {
           progTxt.innerText = `جاري تجهيز صفحة ${i+1} من ${targets.length}...`; progFill.style.width = `${Math.round(((i+0.5)/targets.length)*100)}%`;
